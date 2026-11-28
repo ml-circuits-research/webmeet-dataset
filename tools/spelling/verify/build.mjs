@@ -41,7 +41,7 @@ function firstCells(text) {
   }
   return out.slice(1)
 }
-const texts = new Set(csvFiles(join(root, 'semantic')).flatMap(f => firstCells(readFileSync(f, 'utf8'))))
+const texts = new Set(csvFiles(join(root, 'legacy/semantic')).flatMap(f => firstCells(readFileSync(f, 'utf8'))))
 
 // a block that changes word boundaries, split into its smallest parts: a word edit at either end that the space
 // change does not need is its own pair ("ofthe roundd" -> "of the round" gives "ofthe" -> "of the" and "roundd" -> "round")

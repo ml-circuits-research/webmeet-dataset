@@ -177,7 +177,7 @@ function fixSyntactic(sop, pairs) {
 
 // --- load
 const corrections = readFileSync(file, 'utf8').split('\n').filter(l => l.trim()).map(l => JSON.parse(l))
-const layers = {semantic: join(root, 'semantic'), syntactic: join(root, 'syntactic')}
+const layers = {semantic: join(root, 'legacy/semantic'), syntactic: join(root, 'syntactic')}
 const files = {}          // path -> {rows, header, changed}
 const where = {semantic: new Map(), syntactic: new Map()}   // text -> [{path, k}]
 for (const [layer, dir] of Object.entries(layers)) for (const path of csvFiles(dir)) {

@@ -9,19 +9,19 @@ one independent circuit (an interpretation), an empty or whitespace-only cell me
 names are canonical (`sop1`, never `sop01`), the first column after `text` (`sop`) is required and no column labels or
 ranks the alternatives. Every checker and review diagnostic names the numeric record, the line it starts on and the
 SOP column. Packing repeated rows into those columns keeps the set of (text, circuit) pairs: `node tools/review.mjs`
-compares that set, so nothing is lost and no alternative is preferred. Use the [shared grading legend](semantic/LEGEND.md) to
+compares that set, so nothing is lost and no alternative is preferred. Use the [shared grading legend](legacy/semantic/LEGEND.md) to
 report formaliser quality.
 
 ## Two layers of labels
 
 | Folder | Contents |
 | --- | --- |
-| `semantic/` | The messages with their semantic circuits (`w.request` and related worlds): what was asked. Everything this dataset held before 2026-11-27 is here, with `LEGEND.md` and `NAMES.md`. |
+| `legacy/semantic/` | **Legacy** (moved here on 2026-11-28): the messages with their semantic circuits (`w.request` and related worlds) on the extended schema, which mixes several kinds of things. Everything this dataset held before 2026-11-27 is here, with `LEGEND.md` and `NAMES.md`. The dataset proper is `syntactic/`, on the schema of the formalization strategies. |
 | `syntactic/` | The same messages with their syntactic circuits (`syntax` schema): clauses, nominals and how they are tied. Filled file by file; see `syntactic/README.md`. |
 
-The two folders mirror each other: a file of `syntactic/` has the path of its file in `semantic/` and holds the same messages in the same order; only the circuits differ. No file holds more than 100 messages (since 2026-11-28, so that a 1% sample spreads over many files and agents work on small files; every message text is unique, so tools find a message by its text, never by file and row). A larger source is split into parts `<name>.01.csv`, `<name>.02.csv`, … in the order of its rows (`node tools/layers.mjs split --max 100`), and `node tools/layers.mjs check` checks the mirror. Neither uses a language model.
+The two folders mirror each other: a file of `syntactic/` has the path of its file in `legacy/semantic/` and holds the same messages in the same order; only the circuits differ. No file holds more than 100 messages (since 2026-11-28, so that a 1% sample spreads over many files and agents work on small files; every message text is unique, so tools find a message by its text, never by file and row). A larger source is split into parts `<name>.01.csv`, `<name>.02.csv`, … in the order of its rows (`node tools/layers.mjs split --max 100`), and `node tools/layers.mjs check` checks the mirror. Neither uses a language model.
 
-The sections below describe the semantic layer. Its paths are relative to `semantic/`.
+The sections below describe the legacy semantic layer. Its paths are relative to `legacy/semantic/`.
 
 ## Layout
 

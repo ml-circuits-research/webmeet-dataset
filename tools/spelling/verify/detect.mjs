@@ -37,7 +37,7 @@ if (process.env.DETECT_WORKER) {
     }
     return out.slice(1)
   }
-  const texts = [...new Set(files(join(root, 'semantic')).flatMap(f => firstCells(readFileSync(f, 'utf8'))))]
+  const texts = [...new Set(files(join(root, 'legacy/semantic')).flatMap(f => firstCells(readFileSync(f, 'utf8'))))]
   const W = Number(named.workers ?? 4)
   const parts = await Promise.all(Array.from({length: W}, (_, k) => new Promise(done => {
     const child = fork(fileURLToPath(import.meta.url), args, {env: {...process.env, DETECT_WORKER: '1'}})

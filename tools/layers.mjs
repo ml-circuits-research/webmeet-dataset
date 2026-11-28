@@ -15,7 +15,7 @@ import {dirname, join, relative} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const LAYERS = {semantic: join(root, 'semantic'), syntactic: join(root, 'syntactic')}
+const LAYERS = {semantic: join(root, 'legacy/semantic'), syntactic: join(root, 'syntactic')}
 
 /** The rows of a CSV text as they are written, each with its line ending; a line break inside quotes does not end a row. */
 export function rawRows(text) {
