@@ -50,3 +50,12 @@ rest much more cheaply.
    "keep only natural, sensible messages"; import the kept ones with `node tools/import-general.mjs`.
 6. **Label the general messages** (`soplang-nlu/tests/benchmark/syntax/vibe/general.mjs`, spaCy and hmm-rules first,
    no model), then judge their easy and hard parts like webmeet's.
+
+## What to generate next (rVSS's weak spots, 2026-11-28)
+
+rVSS a17's remaining faults on fresh sample e (231 rejected of 2,542) and on the head-to-head, largest first: names and
+nominal boundaries (a name split or merged with its noun, the wrong head: "a heading Idea", "on Tom warm red"),
+question and clause form (questions written as statements, "Let us …", embedded questions), words that look like a
+verb but are not (and the reverse), linking words and stranded prepositions ("what you can help with"), coordination,
+auxiliary versus main verb, clock times and measures ("quarter past 2", "4 out of 6"). Generate, spelled correctly,
+batches of messages rich in exactly these, in all areas, then label them through the usual pipeline.
