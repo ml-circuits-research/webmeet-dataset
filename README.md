@@ -20,6 +20,15 @@ report formaliser quality.
 | `syntactic/` | The same messages with their syntactic circuits (`syntax` schema): clauses, nominals and how they are tied. Filled file by file; see `syntactic/README.md`. |
 | `nlu/` | **Held out** (since 2026-11-29): about 16,000 messages of public corpora with permissive licences, in the files of `syntactic/general/` (`nlu/<source>/NNNN.csv`, at most 100 messages each). They are never trained on. Their circuits are written by Codex only, never by spaCy or rVSS, and no text of `nlu/` is in `syntactic/` or `legacy/`; see `nlu/README.md`. |
 
+**The columns of `syntactic/`** (and `nlu/`): `text,sop,source,accepted_by`, and, only in a file where a row has more
+than one acceptable circuit, the optional columns `sop2,source2,accepted_by2,sop3,source3,accepted_by3`. A message may
+have up to three acceptable syntactic circuits (owner's decision of 2026-11-29): `sop` is the primary one and `sop2`,
+`sop3` hold the further variants, each with its own source and acceptance. A row never has `sop2` without `sop`, and no
+two variants of a row are the same circuit. A reader is right on a message when it writes any variant. The full header
+is `text,sop,source,accepted_by,sop2,source2,accepted_by2,sop3,source3,accepted_by3`; a file with no further variant
+keeps the four columns. Note the numbering differs from the legacy semantic layer above, where `sop1` is the second
+reading: in `syntactic/` the number is the place of the variant and `sop` is variant 1. Details in `syntactic/README.md`.
+
 The two folders mirror each other: a file of `syntactic/` has the path of its file in `legacy/semantic/` and holds the same messages in the same order; only the circuits differ. No file holds more than 100 messages (since 2026-11-28, so that a 1% sample spreads over many files and agents work on small files; every message text is unique, so tools find a message by its text, never by file and row). A larger source is split into parts `<name>.01.csv`, `<name>.02.csv`, … in the order of its rows (`node tools/layers.mjs split --max 100`), and `node tools/layers.mjs check` checks the mirror. Neither uses a language model.
 
 The sections below describe the legacy semantic layer. Its paths are relative to `legacy/semantic/`.

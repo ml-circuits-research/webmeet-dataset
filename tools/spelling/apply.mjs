@@ -11,7 +11,8 @@
 //                  the message (words, predicate, text, sort, value, name, description, …) in every sop column; then a
 //                  key that now repeats another is removed, as tools/check.mjs asks (words = value, sort_words = sort,
 //                  name_words = name, a request's words = the whole text);
-//       syntactic/ the wrong word is replaced inside the quoted values of the `sop` cell (verb="mkae" -> verb="make");
+//       syntactic/ the wrong word is replaced inside the quoted values of every circuit cell: `sop` and, in a file that has
+//                  them, the further variants `sop2`, `sop3` (verb="mkae" -> verb="make");
 //   - an inflected word also corrects its stem where a value quotes the stem (coluds -> clouds: sort_words=colud -> cloud);
 //   - a semantic row is reported for a human look when a filler wire held the misspelled word alone and its right
 //     spelling is not a grammar or filler word of w.lang.en (text=roteight -> rotate: it may be a content word), or when one wrong word is corrected in two ways (cae -> car, cae -> cat: that row's
@@ -19,7 +20,8 @@
 //   - a pair that changes where words begin and end (split, merge, moved space: "av atar" -> "avatar"):
 //       semantic/  the wrong span is replaced where a value quotes it whole; a row where a part of it is still quoted
 //                  alone is reported for a human look;
-//       syntactic/ the cells sop, source and accepted_by are emptied, so that the message is labelled again.
+//       syntactic/ the cells sop, source and accepted_by, and those of the further variants (sop2, source2,
+//                  accepted_by2, sop3, source3, accepted_by3), are emptied, so that the message is labelled again.
 // A correction whose `new` is already the text of another message is skipped and reported (texts stay unique).
 // Only the files that change are written, and in them only the cells that change; every other byte stays as it is.
 // Afterwards `node tools/layers.mjs check` runs on the same root.
@@ -220,13 +222,16 @@ for (const c of corrections) {
     } else {
       report.syntacticRows++
       const col = name => f.header.indexOf(name)
-      const sop = cells[col('sop')]
+      // the primary circuit and the further variants of the row, each with its source and accepted_by
+      const VARIANTS = [['sop', 'source', 'accepted_by'], ['sop2', 'source2', 'accepted_by2'], ['sop3', 'source3', 'accepted_by3']]
+      const circuits = VARIANTS.map(([name]) => cells[col(name)]).filter(cell => cell?.value)
       if (boundary.length) {
-        if (sop?.value) report.syntacticEmptied.push({file: relative(root, path), row: k, old: c.old, new: c.new})
-        for (const name of ['sop', 'source', 'accepted_by']) if (cells[col(name)]) setCell(cells[col(name)], '')
-      } else if (sop?.value) {
-        const next = fixSyntactic(sop.value, withStems(word))
-        if (setCell(sop, next)) report.syntacticSopChanged++
+        if (circuits.length) report.syntacticEmptied.push({file: relative(root, path), row: k, old: c.old, new: c.new})
+        for (const name of VARIANTS.flat()) if (cells[col(name)]) setCell(cells[col(name)], '')
+      } else if (circuits.length) {
+        let fixed = false
+        for (const cell of circuits) if (setCell(cell, fixSyntactic(cell.value, withStems(word)))) fixed = true
+        if (fixed) report.syntacticSopChanged++
         else report.syntacticWordNotInCircuit++
       }
     }
