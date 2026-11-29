@@ -74,7 +74,18 @@ the parts' circuits are joined. The cuts follow three rules (owner, 2026-11-29):
 
 Codex (`soplang-nlu/tests/benchmark/syntax/codex/write-batch.mjs`) gets each part with the previous part of the same
 text as read-only `context`: it writes no wire for the context. `long-label.mjs prepare` makes the parts,
-`combine` joins the circuits and `publish` writes them here. Thresholds: see "Labels".
+`combine` joins the circuits and `publish` writes them here.
+
+**When a text is cut.** A pilot on 40 texts of 40 to 400 words (10 per length band), written once whole and once cut
+into parts of about 60 words, gave the same validity both ways (39 of 40; the one failure was a text of code output,
+now filtered out), and Codex wrote whole texts faster per word than parts. A judge pass (`judge-batch.mjs --mode
+full`) on the 20 texts of 150 to 400 words accepted 15 of 17 whole circuits and 8 of 19 cut ones; most rejections, in
+both, were an "and" between two modifiers of one noun ("political and economic differences") written as a discourse
+word. So only very long texts are cut: a text of
+more than 250 words is cut into parts of about 150 words (`--max-words 250 --part-words 150`); a part never starts or
+ends at a point other than the cut points above, and a text with no cut point stays whole. In this import 36 of 6,364
+texts were cut (most of them long paragraphs of Gutenberg documents). The pilot is in
+`soplang-nlu/eval-results/2026-11-29-long-texts-codex/pilot/`.
 
 ## Labels
 
