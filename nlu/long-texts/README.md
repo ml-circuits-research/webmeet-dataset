@@ -1,0 +1,32 @@
+# nlu/long-texts: 100 held-out long texts
+
+This folder holds **exactly 100 long texts** of public corpora with permissive licences: 95 paragraphs of 40 to 400
+words and 5 whole documents of 1,000 to 3,000 words. They are held out like the rest of `nlu/` (see `../README.md`):
+never trained on, formalized by Codex only. They are a fixed part of the official benchmark (owner, 2026-11-29). The
+other long texts of the same import are in `syntactic/general/long-texts/` (training); its README describes the
+sources, the cleaning, the documents and how long texts are cut for formalization.
+
+## How the 100 were chosen
+
+The criterion was fixed before any of these texts had a circuit, and nothing in it looks at labels, formalizer output
+or results. It is the held-out step of `tools/long-texts/select.mjs` (seed `long-2026-11-29`). No language model is
+involved.
+
+| Step | Rule |
+| --- | --- |
+| Units | A text is a paragraph (one row) or a whole document (one row per paragraph, in order, listed in `documents.jsonl`). A dialogue tree, meeting, article, book or photograph is on one side only. When one of its texts is held out, its other rows are left out of the training import. |
+| Documents | 5 documents, one from each of: an AMI meeting transcript, a Simple English Wikipedia article, an English Wikipedia article, a Wikibooks how-to (a Wikinews article when no how-to document is available), and a Project Gutenberg story chapter. Within a source, the document is a seeded random choice. |
+| Kinds | 95 paragraphs in quotas fixed per kind of text: requests 19 (OpenAssistant, Dolly instructions), meeting notes 10 (AMI summaries), meeting transcripts 8 (AMI speaker turns), how-tos 12 (Wikibooks recipes, Gutenberg instructions), news reports 10 (Wikinews), answer and e-mail-like prose 9 (Dolly responses), scene descriptions 12 (DOCCI), encyclopedic 10 (Wikipedia, Simple English Wikipedia, Dolly contexts), stories 5 (Gutenberg). |
+| Lengths | Within a kind, the k-th paragraph is drawn from length band k mod 5: 40–59, 60–89, 90–139, 140–219 and 220–400 words, so every kind spreads from the shortest to the longest. |
+| Sources | Within a kind, the sources take turns (the k-th paragraph from source k mod n). |
+| Topics | Within a slot (kind, band, source), up to 400 candidates in seeded order are compared, and the paragraph whose content words are farthest from every text chosen so far is taken: distance 1 − Jaccard overlap of the sets of words of four or more letters, function words left out. |
+
+No source of diagram descriptions with a permissive licence was found, so scene descriptions stand for that kind.
+The texts, their kinds, lengths and the documents chosen are listed in the report of the run, written to
+`imported/_work/long-texts/select-report.json` (`heldOut`), and summarised below once labelled.
+
+## Layout
+
+`nlu/long-texts/<source>/NNNN.csv`, columns `text,sop,source,accepted_by`, as in the rest of `nlu/`. A folder with a
+held-out document has its `documents.jsonl`; a folder with a text cut for formalization has its `cuts.jsonl` (see the
+training README).
