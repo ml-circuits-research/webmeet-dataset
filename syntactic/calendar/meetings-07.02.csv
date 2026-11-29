@@ -1,13 +1,16 @@
 text,sop,source,accepted_by
-"add my plumber, Gary",,,
+"add my plumber, Gary","@c1 syntax.clause form=imperative verb=""add"" complement=$n1
+@n1 syntax.nominal dependent=""my"" head=""plumber""
+@n2 syntax.nominal head=""Gary""
+@r1 syntax.relation from=$n1 to=$n2",spacy,judge
 put Zoe in people,"@c1 syntax.clause form=imperative verb=""put"" complement=$n1
 @n1 syntax.nominal head=""Zoe""
-@r1 syntax.relation marker=""in"" from=$c1 to=$n2
-@n2 syntax.nominal head=""people""",spacy-direct+hmm-rules,agreement
+@r1 syntax.relation attachment=ambiguous marker=""in"" from=$c1 to=$n2
+@n2 syntax.nominal head=""people""",spacy+rvss,agreement
 rename Lee to Lee Chen,"@c1 syntax.clause form=imperative verb=""rename"" complement=$n1
 @n1 syntax.nominal head=""Lee""
-@r1 syntax.relation marker=""to"" from=$c1 to=$n2
-@n2 syntax.nominal head=""Lee Chen""",hmm-rules,agreement
+@r1 syntax.relation attachment=ambiguous marker=""to"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""Lee"" head=""Chen""",spacy,judge
 change Priya to Priya Nair,"@c1 syntax.clause form=imperative verb=""change"" complement=$n1
 @n1 syntax.nominal head=""Priya""
 @r1 syntax.relation marker=""to"" from=$c1 to=$n2
@@ -26,14 +29,26 @@ can you change the name of Ana to Ana Ionescu?,"@c1 syntax.clause form=interroga
 @n3 syntax.nominal head=""Ana""
 @r2 syntax.relation marker=""to"" from=$c1 to=$n4
 @n4 syntax.nominal head=""Ana Ionescu""",hmm-rules,agreement
-list Lee as Dr. Lee from now on,,,
+list Lee as Dr. Lee from now on,"@c1 syntax.clause form=imperative verb=""list"" modifier=""on"" complement=$n1
+@n1 syntax.nominal head=""Lee""
+@r1 syntax.relation attachment=ambiguous marker=""as"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""Dr"" head=""Lee""
+@r2 syntax.relation marker=""from"" from=$c1 to=$n3
+@n3 syntax.nominal head=""now""",spacy,judge
 I'd like Priya renamed to Priya S.,,,
 edit the person Mihai so the name reads Mihai Popa,,,
-please call Ana Annie in the people list,"@c1 syntax.clause form=imperative discourse=""please"" verb=""call"" complement=$n1
-@n1 syntax.nominal head=""Ana Annie""
-@r1 syntax.relation marker=""in"" from=$c1 to=$n2
-@n2 syntax.nominal dependent=""the"" dependent=""people"" head=""list""",hmm-rules,agreement
-"Priya got married last month, so her name should be Priya Shah now",,,
+please call Ana Annie in the people list,"@c1 syntax.clause form=imperative discourse=""please"" verb=""call"" complement=$n1 complement=$n2
+@n1 syntax.nominal head=""Ana""
+@n2 syntax.nominal head=""Annie""
+@r1 syntax.relation marker=""in"" from=$c1 to=$n3
+@n3 syntax.nominal dependent=""the"" dependent=""people"" head=""list""",judge,written
+"Priya got married last month, so her name should be Priya Shah now","@n1 syntax.nominal head=""Priya""
+@c1 syntax.clause form=declarative auxiliary=""got"" verb=""married"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""last"" head=""month""
+@k1 syntax.coordination conjunction=""so"" conjunct=$c1 conjunct=$c2
+@n3 syntax.nominal dependent=""her"" head=""name""
+@c2 syntax.clause form=declarative auxiliary=""should"" verb=""be"" modifier=""now"" subject=$n3 complement=$n4
+@n4 syntax.nominal dependent=""Priya"" head=""Shah""",spacy,judge
 there are two Lees in the office. Could you rename ours to Lee from Sales?,"@n1 syntax.nominal head=""there""
 @c1 syntax.clause form=declarative verb=""are"" subject=$n1 complement=$n2
 @n2 syntax.nominal dependent=""two"" head=""Lees""
@@ -46,7 +61,15 @@ there are two Lees in the office. Could you rename ours to Lee from Sales?,"@n1 
 @n6 syntax.nominal head=""Lee""
 @r3 syntax.relation marker=""from"" from=$c2 to=$n7
 @n7 syntax.nominal head=""Sales""",spacy-direct+hmm-rules,agreement
-"I spelled Tom wrong, it's actually Thom - would you fix that?",,,
+"I spelled Tom wrong, it's actually Thom - would you fix that?","@n1 syntax.nominal head=""I""
+@c1 syntax.clause form=declarative verb=""spelled"" modifier=""wrong"" subject=$n1 complement=$n2
+@n2 syntax.nominal head=""Tom""
+@n3 syntax.nominal head=""it""
+@c2 syntax.clause form=declarative verb=""'s"" modifier=""actually"" subject=$n3 complement=$n4
+@n4 syntax.nominal head=""Thom""
+@c3 syntax.clause form=interrogative auxiliary=""would"" verb=""fix"" subject=$n5 complement=$n6
+@n5 syntax.nominal head=""you""
+@n6 syntax.nominal head=""that""",judge,written
 rename Mihai to Mihai B. and add him to the weekly review,,,
 when I search for Ana I get confused with the client; can we change our Ana to Ana (design)?,,,
 "hey, Lee prefers his full name, so please make it Leeroy Jenkins","@c1 syntax.clause form=declarative discourse=""hey"" verb=""prefers"" subject=$n1 complement=$n2
@@ -56,7 +79,10 @@ when I search for Ana I get confused with the client; can we change our Ana to A
 @c2 syntax.clause form=imperative discourse=""please"" verb=""make"" complement=$n3 complement=$n4
 @n3 syntax.nominal head=""it""
 @n4 syntax.nominal head=""Leeroy Jenkins""",hmm-rules,judge
-Mihai -> Michael,,,
+Mihai -> Michael,"@n1 syntax.nominal head=""Mihai""
+@r1 syntax.relation marker="">"" from=$n1 to=$n2
+@n2 syntax.nominal head=""Michael""
+@c1 syntax.clause form=fragment complement=$n1",judge,written
 rename this person to Pri,"@c1 syntax.clause form=imperative verb=""rename"" complement=$n1
 @n1 syntax.nominal dependent=""this"" head=""person""
 @r1 syntax.relation marker=""to"" from=$c1 to=$n2
@@ -69,16 +95,19 @@ call him Lenny instead,"@c1 syntax.clause form=imperative verb=""call"" modifier
 @n2 syntax.nominal head=""Lenny""",spacy+spacy-direct+hmm-rules,agreement
 Lee should read Lee K.,"@n1 syntax.nominal head=""Lee""
 @c1 syntax.clause form=declarative auxiliary=""should"" verb=""read"" subject=$n1 complement=$n2
-@n2 syntax.nominal head=""Lee K""",hmm-rules,agreement
+@n2 syntax.nominal dependent=""Lee"" head=""K""",spacy,judge
 change her name to Ana Maria,"@c1 syntax.clause form=imperative verb=""change"" complement=$n1
 @n1 syntax.nominal dependent=""her"" head=""name""
 @r1 syntax.relation marker=""to"" from=$c1 to=$n2
 @n2 syntax.nominal head=""Ana Maria""",hmm-rules,agreement
-"Mihai, rename to Mihai Dan",,,
+"Mihai, rename to Mihai Dan","@n1 syntax.nominal head=""Mihai""
+@c1 syntax.clause form=imperative verb=""rename"" complement=$n1
+@r1 syntax.relation marker=""to"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""Mihai"" head=""Dan""",spacy,judge
 remove Lee from my people,"@c1 syntax.clause form=imperative verb=""remove"" complement=$n1
 @n1 syntax.nominal head=""Lee""
-@r1 syntax.relation marker=""from"" from=$c1 to=$n2
-@n2 syntax.nominal dependent=""my"" head=""people""",spacy-direct+hmm-rules,agreement
+@r1 syntax.relation attachment=ambiguous marker=""from"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""my"" head=""people""",spacy+rvss,agreement
 please take Mihai off the people list,"@c1 syntax.clause form=imperative discourse=""please"" verb=""take"" complement=$n1
 @n1 syntax.nominal head=""Mihai""
 @r1 syntax.relation marker=""off"" from=$c1 to=$n2
@@ -92,10 +121,27 @@ get rid of the person called Tom,,,
 I want Lee removed as a person,,,
 erase Priya from people,"@c1 syntax.clause form=imperative verb=""erase"" complement=$n1
 @n1 syntax.nominal head=""Priya""
-@r1 syntax.relation marker=""from"" from=$c1 to=$n2
-@n2 syntax.nominal head=""people""",spacy-direct+hmm-rules,agreement
-"Lee left the company on Friday, so please remove him from my people",,,
-I added Gary by mistake last week. Could you delete him?,,,
+@r1 syntax.relation attachment=ambiguous marker=""from"" from=$c1 to=$n2
+@n2 syntax.nominal head=""people""",spacy+rvss,agreement
+"Lee left the company on Friday, so please remove him from my people","@n1 syntax.nominal head=""Lee""
+@c1 syntax.clause form=declarative verb=""left"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""the"" head=""company""
+@r1 syntax.relation marker=""on"" from=$c1 to=$n3
+@n3 syntax.nominal head=""Friday""
+@k1 syntax.coordination conjunction=""so"" conjunct=$c1 conjunct=$c2
+@c2 syntax.clause form=imperative discourse=""please"" verb=""remove"" complement=$n4
+@n4 syntax.nominal head=""him""
+@r2 syntax.relation marker=""from"" from=$c2 to=$n5
+@n5 syntax.nominal dependent=""my"" head=""people""",spacy,judge
+I added Gary by mistake last week. Could you delete him?,"@n1 syntax.nominal head=""I""
+@c1 syntax.clause form=declarative verb=""added"" subject=$n1 complement=$n2 complement=$n4
+@n2 syntax.nominal head=""Gary""
+@r1 syntax.relation marker=""by"" from=$c1 to=$n3
+@n3 syntax.nominal head=""mistake""
+@n4 syntax.nominal dependent=""last"" head=""week""
+@c2 syntax.clause form=interrogative auxiliary=""Could"" verb=""delete"" subject=$n5 complement=$n6
+@n5 syntax.nominal head=""you""
+@n6 syntax.nominal head=""him""",spacy,judge
 rename Priya to Priya Nair and delete the duplicate Priya N.,,,
 "if Mihai isn't on any meetings anymore, you can remove him from people","@r1 syntax.relation marker=""if"" from=$c2 to=$c1
 @n1 syntax.nominal head=""Mihai""
@@ -106,9 +152,20 @@ rename Priya to Priya Nair and delete the duplicate Priya N.,,,
 @c2 syntax.clause form=declarative auxiliary=""can"" verb=""remove"" subject=$n3 complement=$n4
 @n4 syntax.nominal head=""him""
 @r3 syntax.relation marker=""from"" from=$c2 to=$n5
-@n5 syntax.nominal head=""people""",spacy+spacy-direct+hmm-rules,agreement
-our contractor Olga finished her project; would you mind deleting her contact?,,,
-no more Lee,,,
+@n5 syntax.nominal head=""people""",spacy,judge
+our contractor Olga finished her project; would you mind deleting her contact?,"@n1 syntax.nominal dependent=""our"" head=""contractor""
+@n2 syntax.nominal head=""Olga""
+@c1 syntax.clause form=declarative verb=""finished"" subject=$n1 complement=$n3
+@n3 syntax.nominal dependent=""her"" head=""project""
+@c2 syntax.clause form=interrogative auxiliary=""would"" verb=""mind"" subject=$n4
+@n4 syntax.nominal head=""you""
+@c3 syntax.clause form=nonfinite verb=""deleting"" complement=$n5
+@n5 syntax.nominal dependent=""her"" head=""contact""
+@r1 syntax.relation from=$n1 to=$n2
+@k1 syntax.coordination conjunct=$c1 conjunct=$c2
+@r2 syntax.relation from=$c2 to=$c3",spacy,judge
+no more Lee,"@n1 syntax.nominal dependent=""no"" dependent=""more"" head=""Lee""
+@c1 syntax.clause form=fragment complement=$n1",spacy,judge
 remove her from contacts,"@c1 syntax.clause form=imperative verb=""remove"" complement=$n1
 @n1 syntax.nominal head=""her""
 @r1 syntax.relation marker=""from"" from=$c1 to=$n2
@@ -145,8 +202,8 @@ add another room,"@c1 syntax.clause form=imperative verb=""add"" complement=$n1
 I need the Phone booth as a room,"@n1 syntax.nominal head=""I""
 @c1 syntax.clause form=declarative verb=""need"" subject=$n1 complement=$n2
 @n2 syntax.nominal dependent=""the"" dependent=""Phone"" head=""booth""
-@r1 syntax.relation marker=""as"" from=$c1 to=$n3
-@n3 syntax.nominal dependent=""a"" head=""room""",spacy-direct+hmm-rules,agreement
+@r1 syntax.relation attachment=ambiguous marker=""as"" from=$c1 to=$n3
+@n3 syntax.nominal dependent=""a"" head=""room""",spacy+rvss,agreement
 add a room called Willow with 12 seats,"@c1 syntax.clause form=imperative verb=""add"" complement=$n1
 @n1 syntax.nominal dependent=""a"" head=""room""
 @c2 syntax.clause form=nonfinite verb=""called"" complement=$n2
@@ -155,7 +212,21 @@ add a room called Willow with 12 seats,"@c1 syntax.clause form=imperative verb="
 @n3 syntax.nominal dependent=""12"" head=""seats""
 @r2 syntax.relation from=$n1 to=$c2",spacy-direct+hmm-rules,agreement
 "create a meeting room, Harbour, that fits 8 people",,,
-"we converted the old storeroom into a small huddle space - could you add it as Nook, it seats four?",,,
+"we converted the old storeroom into a small huddle space - could you add it as Nook, it seats four?","@n1 syntax.nominal head=""we""
+@c1 syntax.clause form=declarative verb=""converted"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""the"" dependent=""old"" head=""storeroom""
+@r1 syntax.relation marker=""into"" from=$c1 to=$n3
+@n3 syntax.nominal dependent=""a"" dependent=""small"" dependent=""huddle"" head=""space""
+@c2 syntax.clause form=interrogative auxiliary=""could"" verb=""add"" subject=$n4 complement=$n5
+@n4 syntax.nominal head=""you""
+@n5 syntax.nominal head=""it""
+@r2 syntax.relation marker=""as"" from=$c2 to=$n6
+@n6 syntax.nominal head=""Nook""
+@n7 syntax.nominal head=""it""
+@c3 syntax.clause form=interrogative verb=""seats"" subject=$n7 complement=$n8
+@n8 syntax.nominal head=""four""
+@r3 syntax.relation from=$c3 to=$c1
+@r4 syntax.relation from=$c3 to=$c2",spacy,judge
 room for 6 called Birch,,,
 add a big room,"@c1 syntax.clause form=imperative verb=""add"" complement=$n1
 @n1 syntax.nominal dependent=""a"" dependent=""big"" head=""room""",spacy+spacy-direct+hmm-rules,agreement
@@ -163,37 +234,59 @@ new 10-seat room please,,,
 add a room called Oak room on the 3rd floor,"@c1 syntax.clause form=imperative verb=""add"" complement=$n1
 @n1 syntax.nominal dependent=""a"" head=""room""
 @c2 syntax.clause form=nonfinite verb=""called"" complement=$n2
-@n2 syntax.nominal head=""Oak room""
-@r1 syntax.relation marker=""on"" from=$n2 to=$n3
+@n2 syntax.nominal dependent=""Oak"" head=""room""
+@r1 syntax.relation marker=""on"" from=$c1 to=$n3
 @n3 syntax.nominal dependent=""the"" dependent=""3rd"" head=""floor""
-@r2 syntax.relation from=$n1 to=$c2",hmm-rules,agreement
-create a room named Studio B in building B,,,
-"please add the Garden room, which is on the ground floor",,,
+@r2 syntax.relation from=$n1 to=$c2",spacy,judge
+create a room named Studio B in building B,"@c1 syntax.clause form=imperative verb=""create"" complement=$n1
+@n1 syntax.nominal dependent=""a"" head=""room""
+@c2 syntax.clause form=nonfinite verb=""named"" complement=$n2
+@n2 syntax.nominal dependent=""Studio"" head=""B""
+@r1 syntax.relation attachment=ambiguous marker=""in"" from=$c1 to=$n3
+@n3 syntax.nominal dependent=""building"" head=""B""
+@r2 syntax.relation from=$n1 to=$c2",spacy,judge
+"please add the Garden room, which is on the ground floor","@c1 syntax.clause form=imperative discourse=""please"" verb=""add"" complement=$n1
+@n1 syntax.nominal dependent=""the"" dependent=""Garden"" head=""room""
+@r1 syntax.relation marker=""which"" from=$n1 to=$c2
+@c2 syntax.clause form=declarative verb=""is""
+@r2 syntax.relation marker=""on"" from=$c2 to=$n2
+@n2 syntax.nominal dependent=""the"" dependent=""ground"" head=""floor""",spacy,judge
 "I'd like a new room, Lighthouse, located in the east wing",,,
 can you add a meeting room called Kepler next to the kitchen?,"@c1 syntax.clause form=interrogative auxiliary=""can"" verb=""add"" subject=$n1 complement=$n2
 @n1 syntax.nominal head=""you""
 @n2 syntax.nominal dependent=""a"" dependent=""meeting"" head=""room""
 @c2 syntax.clause form=nonfinite verb=""called"" complement=$n3
 @n3 syntax.nominal head=""Kepler""
-@r1 syntax.relation marker=""next to"" from=$c2 to=$n4
+@r1 syntax.relation attachment=ambiguous marker=""next to"" from=$c1 to=$n4
 @n4 syntax.nominal dependent=""the"" head=""kitchen""
-@r2 syntax.relation from=$n2 to=$c2",spacy-direct+hmm-rules,agreement
+@r2 syntax.relation from=$n2 to=$c2",spacy,judge
 "set up a room, Orion, at the Cluj office",,,
 "new meeting room Hazel, location: level 2, by the lifts",,,
 register a room called Summit up on the 7th floor,,,
-"we rented extra space downtown, so could you add a room called Annex at 12 Market Street?",,,
+"we rented extra space downtown, so could you add a room called Annex at 12 Market Street?","@n1 syntax.nominal head=""we""
+@c1 syntax.clause form=declarative verb=""rented"" modifier=""downtown"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""extra"" head=""space""
+@k1 syntax.coordination conjunction=""so"" conjunct=$c1 conjunct=$c2
+@c2 syntax.clause form=interrogative auxiliary=""could"" verb=""add"" subject=$n3 complement=$n4
+@n3 syntax.nominal head=""you""
+@n4 syntax.nominal dependent=""a"" head=""room""
+@c3 syntax.clause form=nonfinite verb=""called"" complement=$n5
+@n5 syntax.nominal head=""Annex""
+@r1 syntax.relation marker=""at"" from=$c2 to=$n6
+@n6 syntax.nominal dependent=""12"" dependent=""Market"" head=""Street""
+@r2 syntax.relation from=$n4 to=$c3",spacy,judge
 "visitors always get lost, so when you add the Welcome room please note it's right by reception",,,
 add a room named Vault in the basement and give it 6 seats,"@c1 syntax.clause form=imperative verb=""add"" complement=$n1
 @n1 syntax.nominal dependent=""a"" head=""room""
 @c2 syntax.clause form=nonfinite verb=""named"" complement=$n2
 @n2 syntax.nominal head=""Vault""
-@r1 syntax.relation marker=""in"" from=$c2 to=$n3
+@r2 syntax.relation attachment=ambiguous marker=""in"" from=$c1 to=$n3
 @n3 syntax.nominal dependent=""the"" head=""basement""
 @k1 syntax.coordination conjunction=""and"" conjunct=$c1 conjunct=$c3
 @c3 syntax.clause form=imperative verb=""give"" complement=$n4 complement=$n5
 @n4 syntax.nominal head=""it""
 @n5 syntax.nominal dependent=""6"" head=""seats""
-@r2 syntax.relation from=$n1 to=$c2",spacy-direct+hmm-rules,agreement
+@r1 syntax.relation from=$n1 to=$c2",spacy+rvss,agreement
 there's a new focus room on the mezzanine. Could you add it as Perch?,"@n1 syntax.nominal head=""there""
 @c1 syntax.clause form=declarative verb=""'s"" subject=$n1 complement=$n2
 @n2 syntax.nominal dependent=""a"" dependent=""new"" dependent=""focus"" head=""room""
@@ -215,7 +308,13 @@ there's a new focus room on the mezzanine. Could you add it as Perch?,"@n1 synta
 @r3 syntax.relation marker=""above"" from=$n3 to=$n4
 @n4 syntax.nominal dependent=""the"" head=""canteen""
 @r4 syntax.relation from=$c2 to=$c3",hmm-rules,agreement
-room on the 2nd floor called Fern,,,
+room on the 2nd floor called Fern,"@n1 syntax.nominal head=""room""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" dependent=""2nd"" head=""floor""
+@c1 syntax.clause form=nonfinite verb=""called"" complement=$n3
+@n3 syntax.nominal head=""Fern""
+@c2 syntax.clause form=fragment complement=$n1
+@r2 syntax.relation from=$n1 to=$c1",spacy,judge
 add a room upstairs,,,
 new room in the west wing,"@n1 syntax.nominal dependent=""new"" head=""room""
 @r1 syntax.relation marker=""in"" from=$n1 to=$n2
@@ -245,7 +344,15 @@ relabel the cedar room as Room 301,"@c1 syntax.clause form=imperative verb=""rel
 @n1 syntax.nominal dependent=""the"" dependent=""cedar"" head=""room""
 @r1 syntax.relation marker=""as"" from=$c1 to=$n2
 @n2 syntax.nominal head=""Room 301""",hmm-rules,agreement
-"facilities renamed all the rooms after rivers, so the Board room is now Danube",,,
+"facilities renamed all the rooms after rivers, so the Board room is now Danube","@n1 syntax.nominal head=""facilities""
+@c1 syntax.clause form=declarative verb=""renamed"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""all"" dependent=""the"" head=""rooms""
+@r1 syntax.relation marker=""after"" from=$c1 to=$n3
+@n3 syntax.nominal head=""rivers""
+@r2 syntax.relation marker=""so"" from=$c1 to=$c2
+@n4 syntax.nominal dependent=""the"" dependent=""Board"" head=""room""
+@c2 syntax.clause form=declarative verb=""is"" modifier=""now"" subject=$n4 complement=$n5
+@n5 syntax.nominal head=""Danube""",spacy,judge
 people keep confusing it with the board room. Could you rename the Cedar room to Cedar studio?,"@n1 syntax.nominal head=""people""
 @c1 syntax.clause form=declarative verb=""keep"" subject=$n1
 @c2 syntax.clause form=nonfinite verb=""confusing"" complement=$n2
@@ -261,34 +368,54 @@ people keep confusing it with the board room. Could you rename the Cedar room to
 rename the Focus pod to Phone booth and set its seats to 1,"@c1 syntax.clause form=imperative verb=""rename"" complement=$n1
 @n1 syntax.nominal dependent=""the"" dependent=""Focus"" head=""pod""
 @r1 syntax.relation marker=""to"" from=$c1 to=$n2
-@n2 syntax.nominal head=""Phone booth""
+@n2 syntax.nominal dependent=""Phone"" head=""booth""
 @k1 syntax.coordination conjunction=""and"" conjunct=$c1 conjunct=$c2
 @c2 syntax.clause form=imperative verb=""set"" complement=$n3
 @n3 syntax.nominal dependent=""its"" head=""seats""
 @r2 syntax.relation marker=""to"" from=$c2 to=$n4
-@n4 syntax.nominal head=""1""",hmm-rules,agreement
-"hmm, Focus pod sounds odd to clients - let's go with Think tank instead",,,
-"ok so the sign outside now says Cedar 2, please update the cedar room to match",,,
+@n4 syntax.nominal head=""1""",spacy+rvss,agreement
+"hmm, Focus pod sounds odd to clients - let's go with Think tank instead","@c1 syntax.clause form=declarative discourse=""hmm"" verb=""sounds"" modifier=""odd"" subject=$n1
+@n1 syntax.nominal dependent=""Focus"" head=""pod""
+@r1 syntax.relation marker=""to"" from=$c1 to=$n2
+@n2 syntax.nominal head=""clients""
+@c2 syntax.clause form=imperative verb=""let"" complement=$n3
+@n3 syntax.nominal head=""'s""
+@c3 syntax.clause form=nonfinite verb=""go"" modifier=""instead""
+@r2 syntax.relation marker=""with"" from=$c3 to=$n4
+@n4 syntax.nominal dependent=""Think"" head=""tank""
+@r3 syntax.relation from=$c2 to=$c3",judge,written
+"ok so the sign outside now says Cedar 2, please update the cedar room to match","@c1 syntax.clause form=declarative discourse=""ok"" discourse=""so"" modifier=""outside"" modifier=""now"" verb=""says"" subject=$n1 complement=$n2
+@n1 syntax.nominal dependent=""the"" head=""sign""
+@n2 syntax.nominal head=""Cedar 2""
+@c2 syntax.clause form=imperative discourse=""please"" verb=""update"" complement=$n3
+@n3 syntax.nominal dependent=""the"" dependent=""cedar"" head=""room""
+@r1 syntax.relation marker=""to"" from=$c2 to=$c3
+@c3 syntax.clause form=nonfinite verb=""match""",judge,written
 Board room -> Main room,,,
 rename this room Atlas,"@c1 syntax.clause form=imperative verb=""rename"" complement=$n1 complement=$n2
 @n1 syntax.nominal dependent=""this"" head=""room""
-@n2 syntax.nominal head=""Atlas""",spacy+spacy-direct+hmm-rules,agreement
+@n2 syntax.nominal head=""Atlas""",spacy,judge
 call it the Hive,"@c1 syntax.clause form=imperative verb=""call"" complement=$n1 complement=$n2
 @n1 syntax.nominal head=""it""
 @n2 syntax.nominal dependent=""the"" head=""Hive""",spacy+spacy-direct+hmm-rules,agreement
 focus pod becomes Pod A,"@n1 syntax.nominal dependent=""focus"" head=""pod""
 @c1 syntax.clause form=declarative verb=""becomes"" subject=$n1 complement=$n2
-@n2 syntax.nominal head=""Pod A""",hmm-rules,agreement
+@n2 syntax.nominal dependent=""Pod"" head=""A""",spacy,judge
 new name for the cedar room: Spruce,"@n1 syntax.nominal dependent=""new"" head=""name""
 @r1 syntax.relation marker=""for"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" dependent=""cedar"" head=""room""
 @n3 syntax.nominal head=""Spruce""
 @c1 syntax.clause form=fragment complement=$n1
-@r2 syntax.relation from=$n1 to=$n3",spacy+spacy-direct+hmm-rules,agreement
+@r2 syntax.relation from=$n1 to=$n3",spacy,judge
 give the board room a shorter name,"@c1 syntax.clause form=imperative verb=""give"" complement=$n1 complement=$n2
 @n1 syntax.nominal dependent=""the"" dependent=""board"" head=""room""
 @n2 syntax.nominal dependent=""a"" dependent=""shorter"" head=""name""",spacy+spacy-direct+hmm-rules,agreement
-"Cedar room, rename to Willow",,,
+"Cedar room, rename to Willow","@n1 syntax.nominal dependent=""Cedar"" head=""room""
+@c1 syntax.clause form=imperative verb=""rename""
+@r1 syntax.relation marker=""to"" from=$c1 to=$n2
+@n2 syntax.nominal head=""Willow""
+@c2 syntax.clause form=fragment complement=$n1
+@k1 syntax.coordination conjunct=$c2 conjunct=$c1",spacy,judge
 set the Board room to 14 seats,"@c1 syntax.clause form=imperative verb=""set"" complement=$n1
 @n1 syntax.nominal dependent=""the"" dependent=""Board"" head=""room""
 @r1 syntax.relation marker=""to"" from=$c1 to=$n2
@@ -302,12 +429,20 @@ change the capacity of the Focus pod to 2,"@c1 syntax.clause form=imperative ver
 @n2 syntax.nominal dependent=""the"" dependent=""Focus"" head=""pod""
 @r2 syntax.relation marker=""to"" from=$c1 to=$n3
 @n3 syntax.nominal head=""2""",spacy-direct+hmm-rules,agreement
-can you update the board room so it seats 16?,,,
+can you update the board room so it seats 16?,"@c1 syntax.clause form=interrogative auxiliary=""can"" verb=""update"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""you""
+@n2 syntax.nominal dependent=""the"" dependent=""board"" head=""room""
+@r1 syntax.relation marker=""so"" from=$c1 to=$c2
+@n3 syntax.nominal head=""it""
+@c2 syntax.clause form=declarative verb=""seats"" subject=$n3 complement=$n4
+@n4 syntax.nominal head=""16""",spacy,judge
 please make the Cedar room a six-seater,"@c1 syntax.clause form=imperative discourse=""please"" verb=""make"" complement=$n1 complement=$n2
 @n1 syntax.nominal dependent=""the"" dependent=""Cedar"" head=""room""
 @n2 syntax.nominal dependent=""a"" head=""six-seater""",spacy+spacy-direct+hmm-rules,agreement
-Focus pod capacity should be 3 people,,,
+Focus pod capacity should be 3 people,"@n1 syntax.nominal dependent=""Focus"" dependent=""pod"" head=""capacity""
+@c1 syntax.clause form=declarative auxiliary=""should"" verb=""be"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""3"" head=""people""",spacy,judge
 reduce the cedar room to 8 seats,"@c1 syntax.clause form=imperative verb=""reduce"" complement=$n1
 @n1 syntax.nominal dependent=""the"" dependent=""cedar"" head=""room""
 @r1 syntax.relation marker=""to"" from=$c1 to=$n2
-@n2 syntax.nominal dependent=""8"" head=""seats""",spacy+spacy-direct+hmm-rules,agreement
+@n2 syntax.nominal dependent=""8"" head=""seats""",spacy,judge
