@@ -14,8 +14,8 @@ involved.
 
 | Step | Rule |
 | --- | --- |
-| Units | A text is a paragraph (one row) or a whole document (one row per paragraph, in order, listed in `documents.jsonl`). A dialogue tree, meeting, article, book or photograph is on one side only. When one of its texts is held out, its other rows are left out of the training import. |
-| Documents | 5 documents, one from each of: an AMI meeting transcript, a Simple English Wikipedia article, an English Wikipedia article, a Wikibooks how-to (a Wikinews article when no how-to document is available), and a Project Gutenberg story chapter. Within a source, the document is a seeded random choice. |
+| Units | A text is a paragraph (one row) or a whole document (one row per paragraph, in order, listed in `documents.jsonl`). A dialogue tree, meeting, article, book chapter or photograph is on one side only. When one of its texts is held out, its other rows are left out of the training import. |
+| Documents | 5 documents, one from each of: an AMI meeting transcript, a Simple English Wikipedia article, an English Wikipedia article, a how-to (a Wikibooks page; when none qualifies, a chapter of a Gutenberg instruction book; else a Wikinews article), and a Project Gutenberg story chapter. (The fallback for the how-to was added before any labelling, when the run showed that no Wikibooks page reaches 1,000 words.) Within a source, the document is a seeded random choice. |
 | Kinds | 95 paragraphs in quotas fixed per kind of text: requests 19 (OpenAssistant, Dolly instructions), meeting notes 10 (AMI summaries), meeting transcripts 8 (AMI speaker turns), how-tos 12 (Wikibooks recipes, Gutenberg instructions), news reports 10 (Wikinews), answer and e-mail-like prose 9 (Dolly responses), scene descriptions 12 (DOCCI), encyclopedic 10 (Wikipedia, Simple English Wikipedia, Dolly contexts), stories 5 (Gutenberg). |
 | Lengths | Within a kind, the k-th paragraph is drawn from length band k mod 5: 40–59, 60–89, 90–139, 140–219 and 220–400 words, so every kind spreads from the shortest to the longest. |
 | Sources | Within a kind, the sources take turns (the k-th paragraph from source k mod n). |

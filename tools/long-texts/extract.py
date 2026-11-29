@@ -32,6 +32,7 @@ def para_ok(text, lo=40, hi=400, end=True):
     if re.search(r'https?://|www\.|@\w+\.\w|```|\{\{|\}\}|<[a-z/][^>]*>|\|\s*\||\t', text): return False   # links, code, markup, tables
     if re.search(r'[Ѐ-ӿ֐-ۿऀ-෿฀-๿぀-ヿ㐀-鿿가-힯]', text): return False
     if sum(c.isdigit() for c in text) > 0.15 * len(text): return False
+    if re.search(r'[=^<>{}\\]|\(\(|\)\)| [*/+] ', text): return False                                  # formulas, code
     if end and not re.search(r'[.!?]["”’)]?$', text): return False                                                     # a broken-off end
     return True
 
@@ -247,8 +248,8 @@ def gutenberg():
         if current: chapters.append(current)
         for c, paras in enumerate(chapters, 1):
             for p in paras:
-                if para_ok(p): put(meta['kind'], f'gutenberg-{bid}', p, meta['title'], url)
-            put_doc(meta['kind'], f'gutenberg-{bid}', f'gutenberg-{bid}-ch{c}', paras, f'{meta["title"]}, chapter {c}', url)
+                if para_ok(p): put(meta['kind'], f'gutenberg-{bid}-ch{c}', p, meta['title'], url)        # a chapter is the unit kept on one side
+            put_doc(meta['kind'], f'gutenberg-{bid}-ch{c}', f'gutenberg-{bid}-ch{c}', paras, f'{meta["title"]}, chapter {c}', url)
     f.close(); return counts
 
 

@@ -1,0 +1,84 @@
+# syntactic/general/long-texts: paragraphs and documents
+
+Most messages of the dataset are short: in 2026-11 the median was 11 words in webmeet, 9 in `syntactic/general/` and
+7 in `nlu/`, and only about 1% of webmeet messages had more than 50 words. An assistant also gets longer inputs: a
+request of several sentences, meeting notes, a procedure, a report, a description of a scene, an encyclopedic
+paragraph. This folder holds such texts from public corpora with permissive licences (owner, 2026-11-29), for
+training. Exactly 100 texts of the same import are held out in `nlu/long-texts/` (see its README).
+
+## What is here
+
+| Folder | Kind of text | Licence |
+| --- | --- | --- |
+| `oasst2/` | requests written by people to an assistant (OpenAssistant), first messages and follow-ups | Apache-2.0 |
+| `dolly-15k/` | long instructions, reference contexts and human-written answers (Databricks Dolly) | CC BY-SA 3.0 |
+| `ami/` | meeting notes (summaries, decisions, actions, problems) and transcripts (speaker turns) of the AMI Meeting Corpus | CC BY 4.0 |
+| `docci/` | detailed descriptions of photographs (DOCCI) | CC BY 4.0 |
+| `simple-wikipedia/` | encyclopedic paragraphs and articles, Simple English Wikipedia | CC BY-SA |
+| `wikipedia/` | encyclopedic paragraphs and articles, English Wikipedia | CC BY-SA |
+| `wikinews/` | news reports (Wikinews) | CC BY 2.5 / 4.0 |
+| `wikibooks/` | how-tos: recipe procedures and descriptions (Wikibooks Cookbook) | CC BY-SA 4.0 |
+| `gutenberg/` | stories and instruction books in the public domain (Project Gutenberg) | public domain (USA) |
+
+Each folder has a `SOURCE.md` with the URL, the licence quoted from its primary source, the citation, what was taken
+and the counts. Not used: WikiHow (its licence is non-commercial) and every other set without a permissive licence.
+
+## The rows
+
+A row is a paragraph of 40 to 400 words, or one paragraph of a document. The columns are those of the rest of
+`syntactic/` (`text,sop,source,accepted_by`), at most 100 rows per file, every text unique in the dataset (also up to
+case, spaces and punctuation, and against `nlu/` and `legacy/`). As in the earlier imports, a text the symbolic-spell
+checker would change is left out; its proposal is kept for verification in
+`imported/_work/long-texts/spell-candidates.jsonl` and is not sent to symbolic-spell. Texts with links, code,
+formulas, tables, e-mail addresses or phone numbers are left out, and so are messages flagged by the source as
+personal information.
+
+The candidates come from `tools/long-texts/extract.py` (reads the downloaded data files, never their code), the rows
+from `tools/long-texts/select.mjs` (seed `long-2026-11-29`): within a source, the kinds of text take turns, with a cap
+of rows per dialogue, article or meeting. The downloads stay out of the repository, in
+`imported/_downloads/<source>/`.
+
+## Documents
+
+Some rows are the paragraphs of a whole document of 1,000 to 3,000 words (an article, a story chapter, the opening of a
+meeting transcript; a longer text is taken up to 3,000 words, in whole paragraphs). They come after the paragraph rows
+of their folder, in the order of the text, and `documents.jsonl` beside the files lists each document:
+
+```json
+{"doc": "simple-wikipedia-12345", "title": "...", "url": "...", "kind": "encyclopedic", "words": 1834,
+ "paragraphs": [{"n": 1, "text": "...", "row": true}, {"n": 2, "text": "...", "row": false, "reason": "spelling"}]}
+```
+
+A paragraph with `row` false is not a row: it is already in the dataset or repeated in the text (a short reply in a
+transcript), or the spell checker would change it. It stays in the list so the order of the text is kept. Rows are
+found by their text, never by file and line.
+
+## Cutting a long text for formalization
+
+A circuit of a long text is written in one piece when the text is short enough; a longer text is cut into parts, and
+the parts' circuits are joined. The cuts follow three rules (owner, 2026-11-29):
+
+1. **A cut is made only where no wire crosses**: at a top-level boundary, where no relation, coordination, tie or
+   pointer would span it. The candidate points come from the reader's own structure, not from punctuation: the
+   sentences of spaCy's parse (`en_core_web_lg`), each with its own root, and a candidate is kept only when no
+   dependency arc of the parse spans it and it is not inside a quotation or a bracket that opens before it and closes
+   after it (a quoted sentence is the complement of the verb that introduces it). Punctuation is evidence of such a
+   span, never a reason to cut. `soplang-nlu/tests/benchmark/syntax/codex/long-cuts.py` finds the points.
+2. **The order of the wires stays the order of the text.** The parts' circuits are concatenated in order, their wire
+   ids renamed so they stay unique (an id `n3` of the second part continues the numbering of `n`); nothing is
+   reordered. The joined circuit must pass `validateSyntax` for the whole text.
+3. **Ties across a cut** (a pronoun, an ellipsis, "then" or "so" at the start of a sentence) are recommended, not
+   required, as for any two sentences (rule L6 of the judges). Every cut is recorded in `cuts.jsonl` beside the files,
+   `{"text": ..., "cuts": [{"at": <character offset>, "before": <last wire of the part before>, "after": <first wire
+   of the part after>}]}`, so a later pass can read the two neighbouring parts together and add the ties.
+
+Codex (`soplang-nlu/tests/benchmark/syntax/codex/write-batch.mjs`) gets each part with the previous part of the same
+text as read-only `context`: it writes no wire for the context. `long-label.mjs prepare` makes the parts,
+`combine` joins the circuits and `publish` writes them here. Thresholds: see "Labels".
+
+## Labels
+
+The circuits are written by Codex and kept only when `validateSyntax(text, sop).valid`; `source` and `accepted_by`
+are `codex`. A judge pass (`judge-batch.mjs --mode full`, the same model) reads all of `nlu/long-texts/` and a random
+sample of 300 rows of this folder; a rejected circuit is replaced by the judge's valid correction. Rows without a
+valid circuit keep an empty `sop`.

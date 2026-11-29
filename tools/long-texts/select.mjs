@@ -4,7 +4,7 @@
 // Reads imported/_work/long-texts/<source>.jsonl ({source, kind, group, text, words, title, url, doc, para}) of every
 // source. Writes syntactic/general/long-texts/<source>/NNNN.csv (training) and nlu/long-texts/<source>/NNNN.csv (held
 // out, never trained on): at most 100 rows per file, columns text,sop,source,accepted_by, sop empty. A group (a dialogue
-// tree, a meeting, an article, a book, a photograph) is on one side only: the other rows of a held-out group are left
+// tree, a meeting, an article, a book chapter, a photograph) is on one side only: the other rows of a held-out group are left
 // out of the import (listed in imported/_work/long-texts/dropped-for-held-out-groups.jsonl). Paragraph rows come first,
 // then the documents, each document's paragraphs in order; documents.jsonl beside the files lists every document:
 // {doc, title, url, kind, words, paragraphs: [{n, text, row[, reason]}]} in the order of the text (the rows are found by
@@ -33,11 +33,11 @@ const PLAN = {
   'dolly-15k': {paragraphs: 450, documents: 0, groupCap: 1},
   'ami': {paragraphs: 700, documents: 5, groupCap: 6},
   'docci': {paragraphs: 450, documents: 0, groupCap: 1},
-  'simple-wikipedia': {paragraphs: 300, documents: 12, groupCap: 3},
-  'wikipedia': {paragraphs: 250, documents: 10, groupCap: 2},
-  'wikinews': {paragraphs: 300, documents: 3, groupCap: 2},
-  'wikibooks': {paragraphs: 250, documents: 2, groupCap: 2},
-  'gutenberg': {paragraphs: 300, documents: 15, groupCap: 40},
+  'simple-wikipedia': {paragraphs: 300, documents: 16, groupCap: 3},
+  'wikipedia': {paragraphs: 250, documents: 12, groupCap: 2},
+  'wikinews': {paragraphs: 300, documents: 4, groupCap: 2},
+  'wikibooks': {paragraphs: 250, documents: 0, groupCap: 2},
+  'gutenberg': {paragraphs: 300, documents: 20, groupCap: 3},
 }
 
 if (process.env.SPELL_WORKER) {
@@ -116,7 +116,12 @@ async function main() {
     const docs = new Map()
     for (const r of all.filter(r => r.doc)) { if (!docs.has(r.doc)) docs.set(r.doc, []); docs.get(r.doc).push(r) }
     const docsOut = [], docGroups = new Set()
-    for (const [id, paras] of shuffle([...docs.entries()].map(([id, paras]) => ({id, paras})), 'docs-' + source).map(d => [d.id, d.paras])) {
+    // in seeded order, the kinds of document taking turns (a source with stories and instruction books gives both)
+    const byKind = new Map()
+    for (const d of shuffle([...docs.entries()].map(([id, paras]) => ({id, paras})), 'docs-' + source)) { const k = d.paras[0].kind; if (!byKind.has(k)) byKind.set(k, []); byKind.get(k).push(d) }
+    const docOrder = []
+    for (let i = 0, lists = [...byKind.values()]; lists.some(l => i < l.length); i++) for (const l of lists) if (i < l.length) docOrder.push(l[i])
+    for (const [id, paras] of docOrder.map(d => [d.id, d.paras])) {
       if (docsOut.length >= plan.documents) break
       if (docGroups.has(paras[0].group)) continue                                                  // one document per group
       paras.sort((a, b) => a.para - b.para)
@@ -155,7 +160,7 @@ async function main() {
 
   // ---- the held-out set: exactly 100 texts (owner, 2026-11-29), chosen for diversity by a criterion fixed in advance
   // (nlu/long-texts/README.md): 5 whole documents (one each of a meeting transcript, a Simple English and an English
-  // Wikipedia article, a how-to or news article, a story chapter) and 95 paragraphs in fixed quotas per kind of text,
+  // Wikipedia article, a how-to (Wikibooks, else a chapter of a Gutenberg instruction book, else a news article), a story chapter) and 95 paragraphs in fixed quotas per kind of text,
   // each kind spread over five length bands and its sources in turn, and within a slot the paragraph whose content words
   // are farthest (Jaccard) from every text chosen so far. Nothing here looks at labels or results.
   const CLASS = r => ({'oasst2': 'request', 'docci': 'scene description', 'wikinews': 'news report', 'wikibooks': 'how-to',
@@ -166,15 +171,20 @@ async function main() {
   const QUOTA = {'request': 19, 'meeting notes': 10, 'meeting transcript': 8, 'how-to': 12, 'news report': 10, 'answer prose': 9,
     'scene description': 12, 'encyclopedic': 10, 'story': 5}
   const BANDS = [[40, 60], [60, 90], [90, 140], [140, 220], [220, 401]]
-  const DOC_SOURCES = [['ami'], ['simple-wikipedia'], ['wikipedia'], ['wikibooks', 'wikinews'], ['gutenberg']]
+  // the document slots, each a list of choices tried in order: the first choice with a document fills the slot
+  const DOC_SLOTS = [
+    [d => d.source === 'ami'], [d => d.source === 'simple-wikipedia'], [d => d.source === 'wikipedia'],
+    [d => d.source === 'wikibooks', d => d.source === 'gutenberg' && d.kind === 'instructions', d => d.source === 'wikinews'],
+    [d => d.source === 'gutenberg' && d.kind === 'story']]
   const FUNCTION = new Set('about above after again against also among and another any are around because been before being below between both but can could did does doing down during each either even every from further had has have having here hers herself himself however into itself just many more most much must neither never none nor not now often once only other others ought ours ourselves over own same shall should since some such than that their theirs them themselves then there these they this those though through thus together under until upon very was were what when where whether which while whom whose will with within without would your yours yourself yourselves'.split(' '))
   const content = text => new Set((text.toLowerCase().match(/\p{L}{4,}/gu) ?? []).filter(w => !FUNCTION.has(w)))
   const distance = (a, b) => { let inter = 0; for (const w of a) if (b.has(w)) inter++; return 1 - inter / ((a.size + b.size - inter) || 1) }
   const heldGroups = new Set(), heldTexts = [], heldDocs = [], picked = []
-  for (const sources of DOC_SOURCES) {
-    const docs = pools.filter(p => sources.includes(p.source)).flatMap(p => p.docsOut)
-    if (!docs.length) continue
-    const d = shuffle(docs.map(d => ({text: d.doc, d})), 'held-doc-' + sources.join('+'))[0].d
+  const allDocs = pools.flatMap(p => p.docsOut.map(d => ({...d, source: p.source})))
+  for (const [slot, choices] of DOC_SLOTS.entries()) {
+    const docs = choices.map(choice => allDocs.filter(choice)).find(list => list.length)
+    if (!docs) continue
+    const d = pools.flatMap(p => p.docsOut).find(x => x.doc === shuffle(docs.map(d => ({text: d.doc, d})), 'held-doc-' + slot)[0].d.doc)
     heldDocs.push(d); heldGroups.add(d.group); picked.push(content(d.rows.map(r => r.text).join(' ')))
   }
   const allParas = pools.flatMap(p => p.parasOut)
