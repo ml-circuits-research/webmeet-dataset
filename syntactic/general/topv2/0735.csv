@@ -3,8 +3,14 @@ text,sop,source,accepted_by
 "What is the route with the least amount of traffic from Baltimore to Washington, DC during the average PM rush hour",,topv2,
 Help me find a good concert for this weekend in OKC,,topv2,
 What kind of traffic can I expect tomorrow morning,,topv2,
-restart timer for 20 seconds,,topv2,
-start a new timer for 10 minutes,,topv2,
+restart timer for 20 seconds,"@n1 syntax.nominal dependent=""restart"" head=""timer""
+@r1 syntax.relation marker=""for"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""20"" head=""seconds""
+@c1 syntax.clause form=fragment complement=$n1",spacy+rvss,pick
+start a new timer for 10 minutes,"@c1 syntax.clause form=imperative verb=""start"" complement=$n1
+@n1 syntax.nominal dependent=""a"" dependent=""new"" head=""timer""
+@r1 syntax.relation attachment=ambiguous marker=""for"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""10"" head=""minutes""",spacy,pick
 What is the quickest way to work today to avoid traffic,"@n1 syntax.nominal head=""What""
 @c1 syntax.clause form=interrogative verb=""is"" modifier=""today"" subject=$n2 complement=$n1
 @n2 syntax.nominal dependent=""the"" dependent=""quickest"" head=""way""
@@ -21,13 +27,37 @@ Tell me the weather report for 5pm.,"@c1 syntax.clause form=imperative verb=""Te
 @n2 syntax.nominal dependent=""the"" dependent=""weather"" head=""report""
 @r1 syntax.relation marker=""for"" from=$n2 to=$n3
 @n3 syntax.nominal head=""5pm""",spacy+rvss,agreement
-Create repeating alarms for every Saturday at 9am,,topv2,
-Greenfield Village events next week,,topv2,
+Create repeating alarms for every Saturday at 9am,"@c1 syntax.clause form=imperative verb=""Create"" complement=$n1
+@n1 syntax.nominal dependent=""repeating"" head=""alarms""
+@r1 syntax.relation marker=""for"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""every"" head=""Saturday""
+@r2 syntax.relation marker=""at"" from=$n2 to=$n3
+@n3 syntax.nominal head=""9am""",spacy,pick
+Greenfield Village events next week,"@n1 syntax.nominal dependent=""Greenfield"" dependent=""Village"" head=""events""
+@n2 syntax.nominal dependent=""next"" head=""week""
+@c1 syntax.clause form=fragment complement=$n1
+@r1 syntax.relation from=$n1 to=$n2",spacy,pick
 Show all reminders for the home school co-op.,,topv2,
-Set a reminder for my shower at 6:30 AM,,topv2,
-message my boss that my dog is sick.,,topv2,
-New Year's Eve parties in San Francisco,,topv2,
-What are my alarms for weekend,,topv2,
+Set a reminder for my shower at 6:30 AM,"@c1 syntax.clause form=imperative verb=""Set"" complement=$n1
+@n1 syntax.nominal dependent=""a"" head=""reminder""
+@r1 syntax.relation marker=""for"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""my"" head=""shower""
+@r2 syntax.relation attachment=ambiguous marker=""at"" from=$c1 to=$n3
+@n3 syntax.nominal dependent=""6:30"" head=""AM""",rvss,pick
+message my boss that my dog is sick.,"@c1 syntax.clause form=imperative verb=""message"" complement=$n1
+@n1 syntax.nominal dependent=""my"" head=""boss""
+@r1 syntax.relation marker=""that"" from=$c1 to=$c2
+@n2 syntax.nominal dependent=""my"" head=""dog""
+@c2 syntax.clause form=declarative verb=""is"" modifier=""sick"" subject=$n2",spacy,pick
+New Year's Eve parties in San Francisco,"@n1 syntax.nominal dependent=""New"" dependent=""Year"" dependent=""'s"" dependent=""Eve"" head=""parties""
+@r1 syntax.relation marker=""in"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""San"" head=""Francisco""
+@c1 syntax.clause form=fragment complement=$n1",spacy,pick
+What are my alarms for weekend,"@n1 syntax.nominal head=""What""
+@c1 syntax.clause form=interrogative verb=""are"" subject=$n2 complement=$n1
+@n2 syntax.nominal dependent=""my"" head=""alarms""
+@r1 syntax.relation marker=""for"" from=$n2 to=$n3
+@n3 syntax.nominal head=""weekend""",spacy+rvss,pick
 Set another timer for the same amount of time.,,topv2,
 how warm will it be today in Hampton?,"@c1 syntax.clause form=interrogative modifier=""how"" modifier=""warm"" auxiliary=""will"" verb=""be"" modifier=""today"" subject=$n1
 @n1 syntax.nominal head=""it""
@@ -40,9 +70,20 @@ Athletic events in New York,"@n1 syntax.nominal dependent=""Athletic"" head=""ev
 Cancel all alarms for Monday next week.,,topv2,
 Is there water on the road between Riverside Drive and Vrooman Road in Painesville that would cause delays?,,topv2,
 Let Jill know that the party is tomorrow at 9pm.,,topv2,
-Put alarm for 8am,,topv2,
-Alarm needs to be set for 5 am,,topv2,
-when is the rainy season in the Virgin Islands,,topv2,
+Put alarm for 8am,"@c1 syntax.clause form=imperative verb=""Put"" complement=$n1
+@n1 syntax.nominal head=""alarm""
+@r1 syntax.relation marker=""for"" from=$n1 to=$n2
+@n2 syntax.nominal head=""8am""",spacy+rvss,pick
+Alarm needs to be set for 5 am,"@n1 syntax.nominal head=""Alarm""
+@c1 syntax.clause form=declarative verb=""needs"" subject=$n1
+@r1 syntax.relation marker=""to"" from=$c1 to=$c2
+@c2 syntax.clause form=nonfinite auxiliary=""be"" verb=""set""
+@r2 syntax.relation marker=""for"" from=$c2 to=$n2
+@n2 syntax.nominal dependent=""5"" head=""am""",spacy+rvss,pick
+when is the rainy season in the Virgin Islands,"@c1 syntax.clause form=interrogative modifier=""when"" verb=""is"" subject=$n1
+@n1 syntax.nominal dependent=""the"" dependent=""rainy"" head=""season""
+@r1 syntax.relation marker=""in"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" dependent=""Virgin"" head=""Islands""",spacy+rvss,pick
 what's the weather like locally for the next three days,"@n1 syntax.nominal head=""what""
 @c1 syntax.clause form=interrogative verb=""'s"" subject=$n2 modifier=""locally""
 @n2 syntax.nominal dependent=""the"" head=""weather""
@@ -50,25 +91,49 @@ what's the weather like locally for the next three days,"@n1 syntax.nominal head
 @r2 syntax.relation from=$c1 to=$n3 marker=""for""
 @n3 syntax.nominal dependent=""the"" dependent=""next"" dependent=""three"" head=""days""",codex,codex
 Cancel the reminder for the vet.,,topv2,
-Storm starting time?,,topv2,
-is Christmas Carol playing downtown milwaukee tonight,,topv2,
-Stop playing this current track,,topv2,
+Storm starting time?,"@n1 syntax.nominal dependent=""Storm"" dependent=""starting"" head=""time""
+@c1 syntax.clause form=fragment complement=$n1",spacy+rvss,pick
+is Christmas Carol playing downtown milwaukee tonight,"@c1 syntax.clause form=interrogative auxiliary=""is"" verb=""playing"" modifier=""tonight"" subject=$n1 complement=$n2
+@n1 syntax.nominal dependent=""Christmas"" head=""Carol""
+@n2 syntax.nominal dependent=""downtown"" head=""milwaukee""",spacy+rvss,pick
+Stop playing this current track,"@c1 syntax.clause form=imperative verb=""Stop""
+@c2 syntax.clause form=nonfinite verb=""playing"" complement=$n1
+@n1 syntax.nominal dependent=""this"" dependent=""current"" head=""track""
+@r1 syntax.relation from=$c1 to=$c2",spacy+rvss,pick
 Will I run into traffic this morning,,topv2,
 liquidate all alarms,"@c1 syntax.clause form=imperative verb=""liquidate"" complement=$n1
 @n1 syntax.nominal dependent=""all"" head=""alarms""",codex,codex
-Play the oldies channel on Pandora,,topv2,
-how bad is the traffic this morning,,topv2,
+Play the oldies channel on Pandora,"@c1 syntax.clause form=imperative verb=""Play"" complement=$n1
+@n1 syntax.nominal dependent=""the"" dependent=""oldies"" head=""channel""
+@r1 syntax.relation attachment=ambiguous marker=""on"" from=$c1 to=$n2
+@n2 syntax.nominal head=""Pandora""",spacy,pick
+how bad is the traffic this morning,"@c1 syntax.clause form=interrogative modifier=""how"" modifier=""bad"" verb=""is"" subject=$n1 complement=$n2
+@n1 syntax.nominal dependent=""the"" head=""traffic""
+@n2 syntax.nominal dependent=""this"" head=""morning""",spacy+rvss,pick
 repeat this album,,topv2,
-How far is ocean city from here,,topv2,
+How far is ocean city from here,"@c1 syntax.clause form=interrogative modifier=""How"" modifier=""far"" verb=""is"" subject=$n1
+@n1 syntax.nominal dependent=""ocean"" head=""city""
+@r1 syntax.relation marker=""from"" from=$c1 to=$n2
+@n2 syntax.nominal head=""here""",spacy,pick
 Start a lunch timer for one hour.,,topv2,
-Remind to get milk tonight,,topv2,
+Remind to get milk tonight,"@c1 syntax.clause form=imperative verb=""Remind""
+@r1 syntax.relation marker=""to"" from=$c1 to=$c2
+@c2 syntax.clause form=nonfinite verb=""get"" modifier=""tonight"" complement=$n1
+@n1 syntax.nominal head=""milk""",spacy+rvss,pick
 Remove the alert 30 minutes before the JUMW meeting.,"@c1 syntax.clause form=imperative verb=""Remove"" complement=$n1 complement=$n2
 @n1 syntax.nominal dependent=""the"" head=""alert""
 @n2 syntax.nominal dependent=""30"" head=""minutes""
 @r1 syntax.relation marker=""before"" from=$n2 to=$n3
 @n3 syntax.nominal dependent=""the"" dependent=""JUMW"" head=""meeting""",spacy,judge
 What is the temperature at Fairfax Lake today,,topv2,
-Is there going to be a change in the humidity any time soon,,topv2,
+Is there going to be a change in the humidity any time soon,"@c1 syntax.clause form=interrogative auxiliary=""Is"" verb=""going"" subject=$n1
+@n1 syntax.nominal head=""there""
+@r1 syntax.relation marker=""to"" from=$c1 to=$c2
+@c2 syntax.clause form=nonfinite verb=""be"" modifier=""soon"" complement=$n2 complement=$n4
+@n2 syntax.nominal dependent=""a"" head=""change""
+@r2 syntax.relation marker=""in"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""humidity""
+@n4 syntax.nominal dependent=""any"" head=""time""",spacy,pick
 Is it faster to walk,"@c1 syntax.clause form=interrogative verb=""Is"" modifier=""faster"" subject=$n1
 @n1 syntax.nominal head=""it""
 @r1 syntax.relation marker=""to"" from=$c1 to=$c2
@@ -76,10 +141,22 @@ Is it faster to walk,"@c1 syntax.clause form=interrogative verb=""Is"" modifier=
 what is the expected low tonight,"@n1 syntax.nominal head=""what""
 @c1 syntax.clause form=interrogative verb=""is"" modifier=""tonight"" subject=$n2 complement=$n1
 @n2 syntax.nominal dependent=""the"" dependent=""expected"" head=""low""",spacy,judge
-Can you clear all my alarms?,,topv2,
-What times will Santa be at the mall on Saturday,,topv2,
+Can you clear all my alarms?,"@c1 syntax.clause form=interrogative auxiliary=""Can"" verb=""clear"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""you""
+@n2 syntax.nominal dependent=""all"" dependent=""my"" head=""alarms""",spacy+rvss,pick
+What times will Santa be at the mall on Saturday,"@n1 syntax.nominal dependent=""What"" head=""times""
+@c1 syntax.clause form=interrogative auxiliary=""will"" verb=""be"" subject=$n2 complement=$n1
+@n2 syntax.nominal head=""Santa""
+@r1 syntax.relation marker=""at"" from=$c1 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""mall""
+@r2 syntax.relation marker=""on"" from=$c1 to=$n4
+@n4 syntax.nominal head=""Saturday""",rvss,pick
 Things to do in Orlando FL within a month,,topv2,
-holiday wine tastings near me this weekend,,topv2,
+holiday wine tastings near me this weekend,"@n1 syntax.nominal dependent=""holiday"" dependent=""wine"" head=""tastings""
+@r1 syntax.relation marker=""near"" from=$n1 to=$n2
+@n2 syntax.nominal head=""me""
+@n3 syntax.nominal dependent=""this"" head=""weekend""
+@c1 syntax.clause form=fragment complement=$n1 complement=$n3",spacy,pick
 Switch my alarm to 2.15pm instead of 3.15pm.,,topv2,
 how long is a walk from my house to work,"@c1 syntax.clause form=interrogative modifier=""how"" modifier=""long"" verb=""is"" subject=$n1
 @n1 syntax.nominal dependent=""a"" head=""walk""
@@ -87,46 +164,131 @@ how long is a walk from my house to work,"@c1 syntax.clause form=interrogative m
 @n2 syntax.nominal dependent=""my"" head=""house""
 @r2 syntax.relation marker=""to"" from=$n1 to=$n3
 @n3 syntax.nominal head=""work""",spacy,judge
-is there any craft fairs this weekend in portland,,topv2,
-what route to the jazz fest saves the most gas,,topv2,
-where is the christmas parties in mobile today,,topv2,
-Check the forecast for me for 3pm in Krakow,,topv2,
-Can you snooze my alarm for 5 more minutes?,,topv2,
-stop reminding me of work tasks,,topv2,
+is there any craft fairs this weekend in portland,"@c1 syntax.clause form=interrogative verb=""is"" subject=$n1 complement=$n2 complement=$n3
+@n1 syntax.nominal head=""there""
+@n2 syntax.nominal dependent=""any"" dependent=""craft"" head=""fairs""
+@n3 syntax.nominal dependent=""this"" head=""weekend""
+@r1 syntax.relation attachment=ambiguous marker=""in"" from=$c1 to=$n4
+@n4 syntax.nominal head=""portland""",rvss,pick
+what route to the jazz fest saves the most gas,"@n1 syntax.nominal dependent=""what"" head=""route""
+@r1 syntax.relation marker=""to"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" dependent=""jazz"" head=""fest""
+@c1 syntax.clause form=interrogative verb=""saves"" subject=$n1 complement=$n3
+@n3 syntax.nominal dependent=""the"" dependent=""most"" head=""gas""",spacy+rvss,pick
+where is the christmas parties in mobile today,"@c1 syntax.clause form=interrogative modifier=""where"" verb=""is"" modifier=""today"" subject=$n1
+@n1 syntax.nominal dependent=""the"" dependent=""christmas"" head=""parties""
+@r1 syntax.relation marker=""in"" from=$n1 to=$n2
+@n2 syntax.nominal head=""mobile""",spacy,pick
+Check the forecast for me for 3pm in Krakow,"@c1 syntax.clause form=imperative verb=""Check"" complement=$n1
+@n1 syntax.nominal dependent=""the"" head=""forecast""
+@r1 syntax.relation attachment=ambiguous marker=""for"" from=$c1 to=$n2
+@n2 syntax.nominal head=""me""
+@r2 syntax.relation marker=""for"" from=$c1 to=$n3
+@n3 syntax.nominal head=""3pm""
+@r3 syntax.relation marker=""in"" from=$c1 to=$n4
+@n4 syntax.nominal head=""Krakow""",spacy,pick
+Can you snooze my alarm for 5 more minutes?,"@c1 syntax.clause form=interrogative auxiliary=""Can"" verb=""snooze"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""you""
+@n2 syntax.nominal dependent=""my"" head=""alarm""
+@r1 syntax.relation marker=""for"" from=$c1 to=$n3
+@n3 syntax.nominal dependent=""5"" dependent=""more"" head=""minutes""",spacy,pick
+stop reminding me of work tasks,"@c1 syntax.clause form=imperative verb=""stop""
+@c2 syntax.clause form=nonfinite verb=""reminding"" complement=$n1
+@n1 syntax.nominal head=""me""
+@r1 syntax.relation marker=""of"" from=$c2 to=$n2
+@n2 syntax.nominal dependent=""work"" head=""tasks""
+@r2 syntax.relation from=$c1 to=$c2",rvss,pick
 amend my alarm at 4pm to 5pm,,topv2,
 Please play me some blues,,topv2,
 Please play Barry Manilow.,"@c1 syntax.clause form=imperative discourse=""Please"" verb=""play"" complement=$n1
 @n1 syntax.nominal dependent=""Barry"" head=""Manilow""",spacy+rvss,agreement
 send a hug gif to mum.,,topv2,
 put on my 10 am alarm,,topv2,
-102.5 on iheartradio,,topv2,
-Send my brother a reminder we are coming next week with our flight number.,,topv2,
-New York- Next week,,topv2,
+102.5 on iheartradio,"@n1 syntax.nominal head=""102.5""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal head=""iheartradio""
+@c1 syntax.clause form=fragment complement=$n1",spacy+rvss,pick
+Send my brother a reminder we are coming next week with our flight number.,"@c1 syntax.clause form=imperative verb=""Send"" complement=$n1 complement=$n2
+@n1 syntax.nominal dependent=""my"" head=""brother""
+@n2 syntax.nominal dependent=""a"" head=""reminder""
+@n3 syntax.nominal head=""we""
+@c2 syntax.clause form=declarative auxiliary=""are"" verb=""coming"" subject=$n3 complement=$n4
+@n4 syntax.nominal dependent=""next"" head=""week""
+@r1 syntax.relation marker=""with"" from=$c2 to=$n5
+@n5 syntax.nominal dependent=""our"" dependent=""flight"" head=""number""
+@r2 syntax.relation from=$n2 to=$c2",rvss,pick
+New York- Next week,"@n1 syntax.nominal dependent=""New"" head=""York""
+@n2 syntax.nominal dependent=""Next"" head=""week""
+@c1 syntax.clause form=fragment complement=$n1
+@r1 syntax.relation from=$n1 to=$n2",spacy,pick
 country music concerts in Nashville this Saturday,,topv2,
 events in kansas,,topv2,
 please make the time for thirty seconds,"@c1 syntax.clause form=imperative discourse=""please"" verb=""make"" complement=$n1
 @n1 syntax.nominal dependent=""the"" head=""time""
 @r1 syntax.relation marker=""for"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""thirty"" head=""seconds""",spacy,judge
-How warm is it tonight around Mumbai in fahrenheit,,topv2,
+How warm is it tonight around Mumbai in fahrenheit,"@c1 syntax.clause form=interrogative modifier=""How"" modifier=""warm"" verb=""is"" modifier=""tonight"" subject=$n1
+@n1 syntax.nominal head=""it""
+@r1 syntax.relation marker=""around"" from=$c1 to=$n2
+@n2 syntax.nominal head=""Mumbai""
+@r2 syntax.relation marker=""in"" from=$n2 to=$n3
+@n3 syntax.nominal head=""fahrenheit""",rvss,pick
 Rewind Stay Ready by Jhene Aiko,"@c1 syntax.clause form=imperative verb=""Rewind"" complement=$n1
 @n1 syntax.nominal head=""Stay Ready""
 @r1 syntax.relation from=$n1 to=$n2 marker=""by""
 @n2 syntax.nominal head=""Jhene Aiko""",codex,codex
-What concerts are coming to New England this month,,topv2,
+What concerts are coming to New England this month,"@n1 syntax.nominal dependent=""What"" head=""concerts""
+@c1 syntax.clause form=interrogative auxiliary=""are"" verb=""coming"" subject=$n1 complement=$n3
+@r1 syntax.relation marker=""to"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""New"" head=""England""
+@n3 syntax.nominal dependent=""this"" head=""month""",spacy+rvss,pick
 Resume timer in one minute thanks,,topv2,
 Is there heavy traffic at 8pm,,topv2,
-Show me the fastest way to get to,,topv2,
-show reminders with the name Kris in them,,topv2,
+Show me the fastest way to get to,"@c1 syntax.clause form=imperative verb=""Show"" complement=$n1 complement=$n2
+@n1 syntax.nominal head=""me""
+@n2 syntax.nominal dependent=""the"" dependent=""fastest"" head=""way""
+@r1 syntax.relation marker=""to"" from=$n2 to=$c2
+@c2 syntax.clause form=nonfinite verb=""get""
+@r2 syntax.relation marker=""to"" from=$c2 to=$n2",spacy+rvss,pick
+show reminders with the name Kris in them,"@c1 syntax.clause form=imperative verb=""show"" complement=$n1
+@n1 syntax.nominal head=""reminders""
+@r1 syntax.relation marker=""with"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""name""
+@n3 syntax.nominal head=""Kris""
+@r2 syntax.relation marker=""in"" from=$n3 to=$n4
+@n4 syntax.nominal head=""them""
+@r3 syntax.relation from=$n2 to=$n3",rvss,pick
 How far is Bollywood from Japan,"@c1 syntax.clause form=interrogative modifier=""How"" modifier=""far"" verb=""is"" subject=$n1
 @n1 syntax.nominal head=""Bollywood""
 @r1 syntax.relation marker=""from"" from=$c1 to=$n2
 @n2 syntax.nominal head=""Japan""",spacy,judge
-Any Christmas programs in Kansas City next week,,topv2,
+Any Christmas programs in Kansas City next week,"@n1 syntax.nominal dependent=""Any"" dependent=""Christmas"" head=""programs""
+@r1 syntax.relation marker=""in"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""Kansas"" head=""City""
+@n3 syntax.nominal dependent=""next"" head=""week""
+@c1 syntax.clause form=fragment complement=$n1
+@r2 syntax.relation from=$n1 to=$n3",spacy+rvss,pick
 Create new alarms for 8am and 10am today,,topv2,
-is there any weather update for today,,topv2,
-How do I get to Mom's house from here,,topv2,
-What is the traffic on Peachtree Road in Atlanta,,topv2,
+is there any weather update for today,"@c1 syntax.clause form=interrogative verb=""is"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""there""
+@n2 syntax.nominal dependent=""any"" dependent=""weather"" head=""update""
+@r1 syntax.relation marker=""for"" from=$n2 to=$n3
+@n3 syntax.nominal head=""today""",spacy+rvss,pick
+How do I get to Mom's house from here,"@c1 syntax.clause form=interrogative modifier=""How"" auxiliary=""do"" verb=""get"" subject=$n1
+@n1 syntax.nominal head=""I""
+@r1 syntax.relation marker=""to"" from=$c1 to=$n3
+@n2 syntax.nominal head=""Mom""
+@r2 syntax.relation marker=""'s"" from=$n3 to=$n2
+@n3 syntax.nominal head=""house""
+@r3 syntax.relation marker=""from"" from=$c1 to=$n4
+@n4 syntax.nominal head=""here""",spacy+rvss,pick
+What is the traffic on Peachtree Road in Atlanta,"@n1 syntax.nominal head=""What""
+@c1 syntax.clause form=interrogative verb=""is"" subject=$n2 complement=$n1
+@n2 syntax.nominal dependent=""the"" head=""traffic""
+@r1 syntax.relation marker=""on"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""Peachtree"" head=""Road""
+@r2 syntax.relation attachment=ambiguous marker=""in"" from=$c1 to=$n4
+@n4 syntax.nominal head=""Atlanta""",spacy+rvss,pick
 end that timer,"@c1 syntax.clause form=imperative verb=""end"" complement=$n1
 @n1 syntax.nominal dependent=""that"" head=""timer""",spacy+rvss,agreement
 reset stop clock,"@c1 syntax.clause form=imperative verb=""reset"" complement=$n1
@@ -137,9 +299,21 @@ Find the closest parking lot from my location,"@c1 syntax.clause form=imperative
 @n1 syntax.nominal dependent=""the"" dependent=""closest"" dependent=""parking"" head=""lot""
 @r1 syntax.relation attachment=ambiguous marker=""from"" from=$c1 to=$n2
 @n2 syntax.nominal dependent=""my"" head=""location""",spacy+rvss,agreement
-Remind me to make a grocery list on payday.,,topv2,
-Should I expect snow on Thursday?,,topv2,
-Stop it alarm.,,topv2,
+Remind me to make a grocery list on payday.,"@c1 syntax.clause form=imperative verb=""Remind"" complement=$n1
+@n1 syntax.nominal head=""me""
+@r1 syntax.relation marker=""to"" from=$c1 to=$c2
+@c2 syntax.clause form=nonfinite verb=""make"" complement=$n2
+@n2 syntax.nominal dependent=""a"" dependent=""grocery"" head=""list""
+@r2 syntax.relation marker=""on"" from=$c2 to=$n3
+@n3 syntax.nominal head=""payday""",spacy,pick
+Should I expect snow on Thursday?,"@c1 syntax.clause form=interrogative auxiliary=""Should"" verb=""expect"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""I""
+@n2 syntax.nominal head=""snow""
+@r1 syntax.relation attachment=ambiguous marker=""on"" from=$c1 to=$n3
+@n3 syntax.nominal head=""Thursday""",spacy,pick
+Stop it alarm.,"@c1 syntax.clause form=imperative verb=""Stop"" complement=$n1 complement=$n2
+@n1 syntax.nominal head=""it""
+@n2 syntax.nominal head=""alarm""",spacy+rvss,pick
 Send Sally that she needs to choose a different route to work today because,"@c1 syntax.clause form=imperative verb=""Send"" complement=$n1
 @n1 syntax.nominal head=""Sally""
 @r1 syntax.relation marker=""that"" from=$c1 to=$c2
@@ -152,13 +326,27 @@ Send Sally that she needs to choose a different route to work today because,"@c1
 @n4 syntax.nominal head=""work""
 @c4 syntax.clause form=fragment discourse=""because""",spacy,judge
 Set a timer for 2 hours from now.,,topv2,
-can you play my dmx album,,topv2,
-How many inches of rainfall will we get this weekend?,,topv2,
+can you play my dmx album,"@c1 syntax.clause form=interrogative auxiliary=""can"" verb=""play"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""you""
+@n2 syntax.nominal dependent=""my"" dependent=""dmx"" head=""album""",spacy+rvss,pick
+How many inches of rainfall will we get this weekend?,"@n1 syntax.nominal dependent=""How"" dependent=""many"" head=""inches""
+@r1 syntax.relation marker=""of"" from=$n1 to=$n2
+@n2 syntax.nominal head=""rainfall""
+@c1 syntax.clause form=interrogative auxiliary=""will"" verb=""get"" subject=$n3 complement=$n1 complement=$n4
+@n3 syntax.nominal head=""we""
+@n4 syntax.nominal dependent=""this"" head=""weekend""",spacy+rvss,pick
 set alarm 5.30pm,,topv2,
 How is the traffic to the airport from here,,topv2,
 Are there any music festivals in Tampa next weekend,,topv2,
 How cold is it at Dublin tomorrow morning degree C,,topv2,
-What freeway would be best to get to Pasadena by 9:00 pm tomorrow?,,topv2,
+What freeway would be best to get to Pasadena by 9:00 pm tomorrow?,"@n1 syntax.nominal dependent=""What"" head=""freeway""
+@c1 syntax.clause form=interrogative auxiliary=""would"" verb=""be"" modifier=""best"" subject=$n1
+@r1 syntax.relation marker=""to"" from=$c1 to=$c2
+@c2 syntax.clause form=nonfinite verb=""get"" modifier=""tomorrow""
+@r2 syntax.relation marker=""to"" from=$c2 to=$n2
+@n2 syntax.nominal head=""Pasadena""
+@r3 syntax.relation marker=""by"" from=$c2 to=$n3
+@n3 syntax.nominal dependent=""9:00"" head=""pm""",spacy+rvss,pick
 Christmas parties in Portland please,,topv2,
 Give an alarm that goes off in the evenings,"@c1 syntax.clause form=imperative verb=""Give"" complement=$n1
 @n1 syntax.nominal dependent=""an"" head=""alarm""

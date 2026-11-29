@@ -1,12 +1,42 @@
 text,sop,source,accepted_by
 What was before lunch?,,smcalflow,
 Can you add a dentist appointment?,,smcalflow,
-Who is my next meeting with?,,smcalflow,
-Last one please.,,smcalflow,
-Add play date on Saturday at 10 am.,,smcalflow,
-Meeting with Coach jones at 5 on friday,,smcalflow,
-Please add lunch meeting with Cher Roydon to my schedule on the 20th at 1 PM.,,smcalflow,
-Do I have multiple meetings with Frank within two weeks?,,smcalflow,
+Who is my next meeting with?,"@n1 syntax.nominal head=""Who""
+@c1 syntax.clause form=interrogative verb=""is"" subject=$n2
+@n2 syntax.nominal dependent=""my"" dependent=""next"" head=""meeting""
+@r1 syntax.relation marker=""with"" from=$n2 to=$n1",spacy,pick
+Last one please.,"@n1 syntax.nominal dependent=""Last"" head=""one""
+@c1 syntax.clause form=fragment discourse=""please"" complement=$n1",spacy+rvss,pick
+Add play date on Saturday at 10 am.,"@c1 syntax.clause form=imperative verb=""Add"" complement=$n1
+@n1 syntax.nominal dependent=""play"" head=""date""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal head=""Saturday""
+@r2 syntax.relation attachment=ambiguous marker=""at"" from=$c1 to=$n3
+@n3 syntax.nominal dependent=""10"" head=""am""",rvss,pick
+Meeting with Coach jones at 5 on friday,"@c1 syntax.clause form=nonfinite verb=""Meeting""
+@r1 syntax.relation marker=""with"" from=$c1 to=$n1
+@n1 syntax.nominal dependent=""Coach"" head=""jones""
+@r2 syntax.relation marker=""at"" from=$c1 to=$n2
+@n2 syntax.nominal head=""5""
+@r3 syntax.relation attachment=ambiguous marker=""on"" from=$c1 to=$n3
+@n3 syntax.nominal head=""friday""",spacy+rvss,pick
+Please add lunch meeting with Cher Roydon to my schedule on the 20th at 1 PM.,"@c1 syntax.clause form=imperative discourse=""Please"" verb=""add"" complement=$n1
+@n1 syntax.nominal dependent=""lunch"" head=""meeting""
+@r1 syntax.relation marker=""with"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""Cher"" head=""Roydon""
+@r2 syntax.relation marker=""to"" from=$c1 to=$n3
+@n3 syntax.nominal dependent=""my"" head=""schedule""
+@r3 syntax.relation marker=""on"" from=$n3 to=$n4
+@n4 syntax.nominal dependent=""the"" head=""20th""
+@r4 syntax.relation marker=""at"" from=$c1 to=$n5
+@n5 syntax.nominal dependent=""1"" head=""PM""",rvss,pick
+Do I have multiple meetings with Frank within two weeks?,"@c1 syntax.clause form=interrogative auxiliary=""Do"" verb=""have"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""I""
+@n2 syntax.nominal dependent=""multiple"" head=""meetings""
+@r1 syntax.relation marker=""with"" from=$n2 to=$n3
+@n3 syntax.nominal head=""Frank""
+@r2 syntax.relation marker=""within"" from=$n3 to=$n4
+@n4 syntax.nominal dependent=""two"" head=""weeks""",rvss,pick
 Can you change that to the second Saturday of the next month?,"@c1 syntax.clause form=interrogative auxiliary=""Can"" verb=""change"" subject=$n1 complement=$n2
 @n1 syntax.nominal head=""you""
 @n2 syntax.nominal head=""that""
@@ -18,13 +48,28 @@ Move the first one to the next day.,"@c1 syntax.clause form=imperative verb=""Mo
 @n1 syntax.nominal dependent=""the"" dependent=""first"" head=""one""
 @r1 syntax.relation marker=""to"" from=$c1 to=$n2
 @n2 syntax.nominal dependent=""the"" dependent=""next"" head=""day""",spacy+rvss,agreement
-that's all for me :),,smcalflow,
+that's all for me :),"@n1 syntax.nominal head=""that""
+@c1 syntax.clause form=declarative verb=""'s"" subject=$n1 complement=$n2
+@n2 syntax.nominal head=""all""
+@r1 syntax.relation marker=""for"" from=$c1 to=$n3
+@n3 syntax.nominal head=""me""",spacy,pick
 Great can you make a recurring event for gym time from 2PM to 4 PM every Monday - Friday.,,smcalflow,
 I want you to change the doctor appointment to move it up to 11 AM.,,smcalflow,
-"Hang on, someone's on the phone.",,smcalflow,
+"Hang on, someone's on the phone.","@c1 syntax.clause form=imperative verb=""Hang"" modifier=""on""
+@n1 syntax.nominal head=""someone""
+@c2 syntax.clause form=declarative verb=""'s"" subject=$n1
+@r1 syntax.relation marker=""on"" from=$c2 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""phone""",rvss,pick
 "Hello, Where was my party last June?",,smcalflow,
-It will last until 12:30 pm actually.,,smcalflow,
-"Friday March 1st, but make it for 6pm.",,smcalflow,
+It will last until 12:30 pm actually.,"@n1 syntax.nominal head=""It""
+@c1 syntax.clause form=declarative auxiliary=""will"" verb=""last"" modifier=""actually"" subject=$n1
+@r1 syntax.relation marker=""until"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""12:30"" head=""pm""",spacy+rvss,pick
+"Friday March 1st, but make it for 6pm.","@n1 syntax.nominal dependent=""Friday"" dependent=""March"" head=""1st""
+@c1 syntax.clause form=imperative discourse=""but"" verb=""make"" complement=$n1 complement=$n2
+@n2 syntax.nominal head=""it""
+@r1 syntax.relation marker=""for"" from=$c1 to=$n3
+@n3 syntax.nominal head=""6pm""",spacy,pick
 Yes april 30th,,smcalflow,
 Can you make that an hour instead?,"@c1 syntax.clause form=interrogative auxiliary=""Can"" verb=""make"" modifier=""instead"" subject=$n1 complement=$n2 complement=$n3
 @n1 syntax.nominal head=""you""
@@ -32,55 +77,140 @@ Can you make that an hour instead?,"@c1 syntax.clause form=interrogative auxilia
 @n3 syntax.nominal dependent=""an"" head=""hour""",spacy+rvss,agreement
 cancel these meetings,"@c1 syntax.clause form=imperative verb=""cancel"" complement=$n1
 @n1 syntax.nominal dependent=""these"" head=""meetings""",spacy+rvss,agreement
-Do I have a dentist appointment on August 10th next year?,,smcalflow,
+Do I have a dentist appointment on August 10th next year?,"@c1 syntax.clause form=interrogative auxiliary=""Do"" verb=""have"" subject=$n1 complement=$n2 complement=$n4
+@n1 syntax.nominal head=""I""
+@n2 syntax.nominal dependent=""a"" dependent=""dentist"" head=""appointment""
+@r1 syntax.relation marker=""on"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""August"" head=""10th""
+@n4 syntax.nominal dependent=""next"" head=""year""",spacy+rvss,pick
 What number do I call to talk to PC Gamerz in Hawaii?,,smcalflow,
-put Jane Foster back as attending.,,smcalflow,
-yes that looks good. and wait my Coffee Date should be to AM not PM.,,smcalflow,
+put Jane Foster back as attending.,"@c1 syntax.clause form=imperative verb=""put"" modifier=""back"" complement=$n1
+@n1 syntax.nominal dependent=""Jane"" head=""Foster""
+@r1 syntax.relation marker=""as"" from=$c1 to=$c2
+@c2 syntax.clause form=nonfinite verb=""attending""",spacy+rvss,pick
+yes that looks good. and wait my Coffee Date should be to AM not PM.,"@c1 syntax.clause form=declarative discourse=""yes"" verb=""looks"" modifier=""good"" subject=$n1
+@n1 syntax.nominal head=""that""
+@c2 syntax.clause form=declarative discourse=""and"" discourse=""wait"" auxiliary=""should"" verb=""be"" subject=$n2
+@n2 syntax.nominal dependent=""my"" dependent=""Coffee"" head=""Date""
+@r1 syntax.relation marker=""to"" from=$c2 to=$n3
+@n3 syntax.nominal head=""AM""
+@n4 syntax.nominal dependent=""not"" head=""PM""
+@r2 syntax.relation from=$n3 to=$n4",spacy,pick
 add an appointment with Andrew on Friday at 4am. name it coffee break,,smcalflow,
 "Oh, I meant a doctor's appointment.",,smcalflow,
-Schedule Sarah's dinner party for Saturday at The Bookstore for 8pm with a 30 minute reminder ahead of time.,,smcalflow,
+Schedule Sarah's dinner party for Saturday at The Bookstore for 8pm with a 30 minute reminder ahead of time.,"@c1 syntax.clause form=imperative verb=""Schedule"" complement=$n2
+@n1 syntax.nominal head=""Sarah""
+@r1 syntax.relation marker=""'s"" from=$n2 to=$n1
+@n2 syntax.nominal dependent=""dinner"" head=""party""
+@r2 syntax.relation marker=""for"" from=$n2 to=$n3
+@n3 syntax.nominal head=""Saturday""
+@r3 syntax.relation attachment=ambiguous marker=""at"" from=$c1 to=$n4
+@n4 syntax.nominal dependent=""The"" head=""Bookstore""
+@r4 syntax.relation marker=""for"" from=$c1 to=$n5
+@n5 syntax.nominal head=""8pm""
+@r5 syntax.relation marker=""with"" from=$c1 to=$n6
+@n6 syntax.nominal dependent=""a"" dependent=""30"" dependent=""minute"" head=""reminder""
+@r6 syntax.relation marker=""ahead of"" from=$n6 to=$n7
+@n7 syntax.nominal head=""time""",spacy,pick
 "Yes that is great, thank you so much.","@c1 syntax.clause form=declarative discourse=""Yes"" verb=""is"" modifier=""great"" subject=$n1
 @n1 syntax.nominal head=""that""
 @c2 syntax.clause form=fragment discourse=""thank"" discourse=""you"" modifier=""so"" modifier=""much""",judge,written
-the event needs to be 8 hours,,smcalflow,
-Please cancel my meeting this afternoon.,,smcalflow,
+the event needs to be 8 hours,"@n1 syntax.nominal dependent=""the"" head=""event""
+@c1 syntax.clause form=declarative verb=""needs"" subject=$n1
+@r1 syntax.relation marker=""to"" from=$c1 to=$c2
+@c2 syntax.clause form=nonfinite verb=""be"" complement=$n2
+@n2 syntax.nominal dependent=""8"" head=""hours""",spacy+rvss,pick
+Please cancel my meeting this afternoon.,"@c1 syntax.clause form=imperative discourse=""Please"" verb=""cancel"" complement=$n1 complement=$n2
+@n1 syntax.nominal dependent=""my"" head=""meeting""
+@n2 syntax.nominal dependent=""this"" head=""afternoon""",spacy+rvss,pick
 I'd like to change my date with Paul this evening.,,smcalflow,
-When am I going fishing with Edward?,,smcalflow,
-What time is sunrise tomorrow?,,smcalflow,
+When am I going fishing with Edward?,"@c1 syntax.clause form=interrogative modifier=""When"" auxiliary=""am"" verb=""going"" subject=$n1
+@n1 syntax.nominal head=""I""
+@c2 syntax.clause form=nonfinite verb=""fishing""
+@r1 syntax.relation marker=""with"" from=$c2 to=$n2
+@n2 syntax.nominal head=""Edward""
+@r2 syntax.relation from=$c1 to=$c2",rvss,pick
+What time is sunrise tomorrow?,"@n1 syntax.nominal dependent=""What"" head=""time""
+@c1 syntax.clause form=interrogative verb=""is"" subject=$n2
+@n2 syntax.nominal head=""sunrise""
+@r1 syntax.relation marker=""tomorrow"" from=$c1 to=$n1",rvss,pick
 Schedule lunch with Chris tomorrow,,smcalflow,
 add an hour to meeting with Liz,,smcalflow,
-schedule studying time tomorrow from 8 pm to 1 am,,smcalflow,
+schedule studying time tomorrow from 8 pm to 1 am,"@c1 syntax.clause form=imperative verb=""schedule"" modifier=""tomorrow"" complement=$n1
+@n1 syntax.nominal dependent=""studying"" head=""time""
+@r1 syntax.relation marker=""from"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""8"" head=""pm""
+@r2 syntax.relation marker=""to"" from=$c1 to=$n3
+@n3 syntax.nominal dependent=""1"" head=""am""",rvss,pick
 I like the later one,,smcalflow,
 "Thanks, those are right.",,smcalflow,
 Of course you can.,,smcalflow,
 No. God no. I'll be hungover. Please move buy birthday card to June 6 at 11:30.,,smcalflow,
-When am I meeting next with Erica?,,smcalflow,
+When am I meeting next with Erica?,"@c1 syntax.clause form=interrogative modifier=""When"" auxiliary=""am"" verb=""meeting"" modifier=""next"" subject=$n1
+@n1 syntax.nominal head=""I""
+@r1 syntax.relation marker=""with"" from=$c1 to=$n2
+@n2 syntax.nominal head=""Erica""",spacy+rvss,pick
 Thank you that works.,"@c1 syntax.clause form=fragment discourse=""Thank"" discourse=""you""
 @n1 syntax.nominal head=""that""
 @c2 syntax.clause form=declarative verb=""works"" subject=$n1
 @k1 syntax.coordination conjunct=$c1 conjunct=$c2",spacy,judge
 Yes. Schedule a meeting with Alex at 9 am today,,smcalflow,
 "Hi, what time is Xochi's birthday party at Ijji 2 be on Saturday?",,smcalflow,
-"Can you add Dave, Herb, and Collin to that event?",,smcalflow,
-what is my second Event next Saturday?,,smcalflow,
-Change the date to July 21st.,,smcalflow,
-put big race on my schedule saturday,,smcalflow,
+"Can you add Dave, Herb, and Collin to that event?","@c1 syntax.clause form=interrogative auxiliary=""Can"" verb=""add"" subject=$n1 complement=$k1
+@n1 syntax.nominal head=""you""
+@n2 syntax.nominal head=""Dave""
+@n3 syntax.nominal head=""Herb""
+@k1 syntax.coordination conjunction=""and"" conjunct=$n2 conjunct=$n3 conjunct=$n4
+@n4 syntax.nominal head=""Collin""
+@r1 syntax.relation marker=""to"" from=$c1 to=$n5
+@n5 syntax.nominal dependent=""that"" head=""event""",spacy+rvss,pick
+what is my second Event next Saturday?,"@n1 syntax.nominal head=""what""
+@c1 syntax.clause form=interrogative verb=""is"" subject=$n2 complement=$n1 complement=$n3
+@n2 syntax.nominal dependent=""my"" dependent=""second"" head=""Event""
+@n3 syntax.nominal dependent=""next"" head=""Saturday""",spacy+rvss,pick
+Change the date to July 21st.,"@c1 syntax.clause form=imperative verb=""Change"" complement=$n1
+@n1 syntax.nominal dependent=""the"" head=""date""
+@r1 syntax.relation attachment=ambiguous marker=""to"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""July"" head=""21st""",rvss,pick
+put big race on my schedule saturday,"@c1 syntax.clause form=imperative verb=""put"" complement=$n1 complement=$n3
+@n1 syntax.nominal dependent=""big"" head=""race""
+@r1 syntax.relation marker=""on"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""my"" head=""schedule""
+@n3 syntax.nominal head=""saturday""",spacy,pick
 create doctors appointment at dr. rocks on monday,,smcalflow,
 What's my next meeting involving coffee this week?,,smcalflow,
-Yea that looks good.,,smcalflow,
+Yea that looks good.,"@c1 syntax.clause form=declarative discourse=""Yea"" verb=""looks"" modifier=""good"" subject=$n1
+@n1 syntax.nominal head=""that""",spacy,pick
 "Enter 333 Brown Street next to an event entitled ""dentist appointment"" and remind me on the day of the appointment.",,smcalflow,
 Update the location of Chelsea's graduation to the Grand Opera House,,smcalflow,
 Can you schedule the meeting with Cher Roydon,,smcalflow,
 I'd like the meeting to end at 12:30.,,smcalflow,
 Is Blue Coyote in Truckee family friendly?,,smcalflow,
-"On Friday, what do I have planned?",,smcalflow,
+"On Friday, what do I have planned?","@r1 syntax.relation marker=""On"" from=$c1 to=$n1
+@n1 syntax.nominal head=""Friday""
+@n2 syntax.nominal head=""what""
+@c1 syntax.clause form=interrogative auxiliary=""do"" verb=""have"" subject=$n3 complement=$n2
+@n3 syntax.nominal head=""I""
+@c2 syntax.clause form=nonfinite verb=""planned""
+@r2 syntax.relation from=$c1 to=$c2",spacy,pick
 Does Eatos Burritos in Culver City have waiter service?,"@c1 syntax.clause form=interrogative auxiliary=""Does"" verb=""have"" subject=$n1 complement=$n3
 @n1 syntax.nominal dependent=""Eatos"" head=""Burritos""
 @r1 syntax.relation marker=""in"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""Culver"" head=""City""
 @n3 syntax.nominal dependent=""waiter"" head=""service""",spacy,judge
-Move the one on one with George to Saturday.,,smcalflow,
-can you sync co worker to contacts,,smcalflow,
+Move the one on one with George to Saturday.,"@c1 syntax.clause form=imperative verb=""Move"" complement=$n1
+@n1 syntax.nominal dependent=""the"" head=""one""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal head=""one""
+@r2 syntax.relation attachment=ambiguous marker=""with"" from=$c1 to=$n3
+@n3 syntax.nominal head=""George""
+@r3 syntax.relation attachment=ambiguous marker=""to"" from=$c1 to=$n4
+@n4 syntax.nominal head=""Saturday""",rvss,pick
+can you sync co worker to contacts,"@c1 syntax.clause form=interrogative auxiliary=""can"" verb=""sync"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""you""
+@n2 syntax.nominal dependent=""co"" head=""worker""
+@r1 syntax.relation marker=""to"" from=$c1 to=$n3
+@n3 syntax.nominal head=""contacts""",spacy,pick
 Set up an event at 2:30 pm tomorrow with my Podiatrist.,,smcalflow,
 Create meeting for today at noon and make my ShowAs status Busy,"@c1 syntax.clause form=imperative verb=""Create"" complement=$n1
 @n1 syntax.nominal head=""meeting""
@@ -91,10 +221,20 @@ Create meeting for today at noon and make my ShowAs status Busy,"@c1 syntax.clau
 @k1 syntax.coordination conjunct=$c1 conjunction=""and"" conjunct=$c2
 @c2 syntax.clause form=imperative verb=""make"" complement=$n4 modifier=""Busy""
 @n4 syntax.nominal dependent=""my"" dependent=""ShowAs"" head=""status""",codex,codex
-Actually can you cancel my '11 Year High School Reunion!',,smcalflow,
-thursday april 4,,smcalflow,
-Yes I can't wait for the cake.,,smcalflow,
-Dis Kate accept my lunch request?,,smcalflow,
+Actually can you cancel my '11 Year High School Reunion!',"@c1 syntax.clause form=interrogative modifier=""Actually"" auxiliary=""can"" verb=""cancel"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""you""
+@n2 syntax.nominal dependent=""my"" dependent=""11"" dependent=""Year"" dependent=""High"" dependent=""School"" head=""Reunion""",rvss,pick
+thursday april 4,"@n1 syntax.nominal dependent=""thursday"" head=""april""
+@n2 syntax.nominal head=""4""
+@c1 syntax.clause form=fragment complement=$n1
+@r1 syntax.relation from=$n1 to=$n2",spacy+rvss,pick
+Yes I can't wait for the cake.,"@c1 syntax.clause form=declarative discourse=""Yes"" auxiliary=""ca"" negation=""n't"" verb=""wait"" subject=$n1
+@n1 syntax.nominal head=""I""
+@r1 syntax.relation marker=""for"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""cake""",spacy+rvss,pick
+Dis Kate accept my lunch request?,"@c1 syntax.clause form=interrogative discourse=""Dis"" verb=""accept"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""Kate""
+@n2 syntax.nominal dependent=""my"" dependent=""lunch"" head=""request""",spacy,pick
 Help me modify an event,"@c1 syntax.clause form=imperative verb=""Help"" complement=$n1
 @n1 syntax.nominal head=""me""
 @c2 syntax.clause form=nonfinite verb=""modify"" complement=$n2
@@ -105,16 +245,39 @@ Remove yesterday's staff meeting.,"@c1 syntax.clause form=imperative verb=""Remo
 @n1 syntax.nominal head=""yesterday""
 @r1 syntax.relation marker=""'s"" from=$n2 to=$n1
 @n2 syntax.nominal dependent=""staff"" head=""meeting""",spacy,judge
-Cancel my first one and schedule Prep PowerPoint in that time instead.,,smcalflow,
+Cancel my first one and schedule Prep PowerPoint in that time instead.,"@c1 syntax.clause form=imperative verb=""Cancel"" complement=$n1
+@n1 syntax.nominal dependent=""my"" dependent=""first"" head=""one""
+@k1 syntax.coordination conjunction=""and"" conjunct=$c1 conjunct=$c2
+@c2 syntax.clause form=imperative verb=""schedule"" modifier=""instead"" complement=$n2
+@n2 syntax.nominal dependent=""Prep"" head=""PowerPoint""
+@r1 syntax.relation marker=""in"" from=$c2 to=$n3
+@n3 syntax.nominal dependent=""that"" head=""time""",spacy+rvss,pick
 That looks great but make it an hour.,,smcalflow,
-I want to go to the white house with barack obama,,smcalflow,
+I want to go to the white house with barack obama,"@n1 syntax.nominal head=""I""
+@c1 syntax.clause form=declarative verb=""want"" subject=$n1
+@r1 syntax.relation marker=""to"" from=$c1 to=$c2
+@c2 syntax.clause form=nonfinite verb=""go""
+@r2 syntax.relation marker=""to"" from=$c2 to=$n2
+@n2 syntax.nominal dependent=""the"" dependent=""white"" head=""house""
+@r3 syntax.relation marker=""with"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""barack"" head=""obama""",rvss,pick
 That's good but Kim and Elli will be coming in place of Moe.,,smcalflow,
 That is accurate! Thanks.,"@n1 syntax.nominal head=""That""
 @c1 syntax.clause form=declarative verb=""is"" modifier=""accurate"" subject=$n1
 @c2 syntax.clause form=fragment discourse=""Thanks""",spacy,judge
 Change the location to building 2.,,smcalflow,
-"Yes, dentist appointment starts at 10.",,smcalflow,
-Can you tell me where the second event tomorrow is located?,,smcalflow,
+"Yes, dentist appointment starts at 10.","@c1 syntax.clause form=declarative discourse=""Yes"" verb=""starts"" subject=$n1
+@n1 syntax.nominal dependent=""dentist"" head=""appointment""
+@r1 syntax.relation marker=""at"" from=$c1 to=$n2
+@n2 syntax.nominal head=""10""",spacy,pick
+Can you tell me where the second event tomorrow is located?,"@c1 syntax.clause form=interrogative auxiliary=""Can"" verb=""tell"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""you""
+@n2 syntax.nominal head=""me""
+@c2 syntax.clause form=declarative modifier=""where"" auxiliary=""is"" verb=""located"" subject=$n3
+@n3 syntax.nominal dependent=""the"" dependent=""second"" head=""event""
+@n4 syntax.nominal head=""tomorrow""
+@r1 syntax.relation from=$c1 to=$c2
+@r2 syntax.relation from=$n3 to=$n4",spacy,pick
 Get a room in Cambridge,,smcalflow,
 work party sunday night,"@c1 syntax.clause form=imperative verb=""work"" complement=$n1
 @n1 syntax.nominal head=""party""
@@ -122,30 +285,83 @@ work party sunday night,"@c1 syntax.clause form=imperative verb=""work"" complem
 @r1 syntax.relation from=$n1 to=$n2",spacy,judge
 Add wedding last year,,smcalflow,
 What is the weather like at Mt. Rainier?,,smcalflow,
-I would like the second one.,,smcalflow,
+I would like the second one.,"@n1 syntax.nominal head=""I""
+@c1 syntax.clause form=declarative auxiliary=""would"" verb=""like"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""the"" dependent=""second"" head=""one""",spacy+rvss,pick
 I like the 2:30 option,,smcalflow,
 How about next weekend?,,smcalflow,
-did barney accept the meeting at the gravel factory?,,smcalflow,
-Has my doctor meeting started?,,smcalflow,
-I meant basketball practice,,smcalflow,
+did barney accept the meeting at the gravel factory?,"@c1 syntax.clause form=interrogative auxiliary=""did"" verb=""accept"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""barney""
+@n2 syntax.nominal dependent=""the"" head=""meeting""
+@r1 syntax.relation marker=""at"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" dependent=""gravel"" head=""factory""",spacy,pick
+Has my doctor meeting started?,"@c1 syntax.clause form=interrogative auxiliary=""Has"" verb=""started"" subject=$n1
+@n1 syntax.nominal dependent=""my"" dependent=""doctor"" head=""meeting""",spacy,pick
+I meant basketball practice,"@n1 syntax.nominal head=""I""
+@c1 syntax.clause form=declarative verb=""meant"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""basketball"" head=""practice""",spacy+rvss,pick
 Thank you. Please search for events for Monday.,"@c1 syntax.clause form=fragment discourse=""Thank"" discourse=""you""
 @c2 syntax.clause form=imperative discourse=""Please"" verb=""search""
 @r1 syntax.relation marker=""for"" from=$c2 to=$n1
 @n1 syntax.nominal head=""events""
 @r2 syntax.relation marker=""for"" from=$n1 to=$n2
 @n2 syntax.nominal head=""Monday""",spacy,judge
-The 2nd one works perfect,,smcalflow,
-Ok can you have that end at 9pm,,smcalflow,
-yes please cancel this meetings within my soul,,smcalflow,
+The 2nd one works perfect,"@n1 syntax.nominal dependent=""The"" dependent=""2nd"" head=""one""
+@c1 syntax.clause form=declarative verb=""works"" modifier=""perfect"" subject=$n1",spacy,pick
+Ok can you have that end at 9pm,"@c1 syntax.clause form=interrogative discourse=""Ok"" auxiliary=""can"" verb=""have"" subject=$n1 complement=$n2
+@n1 syntax.nominal head=""you""
+@n2 syntax.nominal dependent=""that"" head=""end""
+@r1 syntax.relation marker=""at"" from=$c1 to=$n3
+@n3 syntax.nominal head=""9pm""",rvss,pick
+yes please cancel this meetings within my soul,"@c1 syntax.clause form=imperative discourse=""yes"" discourse=""please"" verb=""cancel"" complement=$n1
+@n1 syntax.nominal dependent=""this"" head=""meetings""
+@r1 syntax.relation marker=""within"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""my"" head=""soul""",rvss,pick
 Change meeting with John to Wednesday at 4:00 pm.,,smcalflow,
 Is my supervisor in charge of the Company Quarterly Review?,"@c1 syntax.clause form=interrogative verb=""Is"" subject=$n1
 @n1 syntax.nominal dependent=""my"" head=""supervisor""
 @r1 syntax.relation from=$c1 to=$n2 marker=""in charge of""
 @n2 syntax.nominal dependent=""the"" dependent=""Company"" dependent=""Quarterly"" head=""Review""",codex,codex
-yesterday i watched how to get away with murder,,smcalflow,
-Add my team to that please,,smcalflow,
+yesterday i watched how to get away with murder,"@c1 syntax.clause form=declarative modifier=""yesterday"" verb=""watched"" modifier=""how"" subject=$n1
+@n1 syntax.nominal head=""i""
+@r1 syntax.relation marker=""to"" from=$c1 to=$c2
+@c2 syntax.clause form=nonfinite verb=""get"" modifier=""away""
+@r2 syntax.relation marker=""with"" from=$c2 to=$n2
+@n2 syntax.nominal head=""murder""",spacy+rvss,pick
+Add my team to that please,"@c1 syntax.clause form=imperative verb=""Add"" discourse=""please"" complement=$n1
+@n1 syntax.nominal dependent=""my"" head=""team""
+@r1 syntax.relation marker=""to"" from=$c1 to=$n2
+@n2 syntax.nominal head=""that""",spacy+rvss,pick
 Yes the last option works,,smcalflow,
-Change in to May 4th,,smcalflow,
-Can you go over to the other computer and login in for me?,,smcalflow,
-I need to meet my team in a room at NERD for Sat at 11 am.,,smcalflow,
-Let's make Doctor's appointment tomorrow afternoon instead.,,smcalflow,
+Change in to May 4th,"@c1 syntax.clause form=imperative verb=""Change"" modifier=""in""
+@r1 syntax.relation marker=""to"" from=$c1 to=$n1
+@n1 syntax.nominal dependent=""May"" head=""4th""",rvss,pick
+Can you go over to the other computer and login in for me?,"@c1 syntax.clause form=interrogative auxiliary=""Can"" verb=""go"" modifier=""over"" subject=$n1
+@n1 syntax.nominal head=""you""
+@r1 syntax.relation marker=""to"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""the"" dependent=""other"" head=""computer""
+@k1 syntax.coordination conjunction=""and"" conjunct=$c1 conjunct=$c2
+@c2 syntax.clause form=interrogative verb=""login"" modifier=""in""
+@r2 syntax.relation marker=""for"" from=$c2 to=$n3
+@n3 syntax.nominal head=""me""",spacy+rvss,pick
+I need to meet my team in a room at NERD for Sat at 11 am.,"@n1 syntax.nominal head=""I""
+@c1 syntax.clause form=declarative verb=""need"" subject=$n1
+@r1 syntax.relation marker=""to"" from=$c1 to=$c2
+@c2 syntax.clause form=nonfinite verb=""meet"" complement=$n2
+@n2 syntax.nominal dependent=""my"" head=""team""
+@r2 syntax.relation marker=""in"" from=$c2 to=$n3
+@n3 syntax.nominal dependent=""a"" head=""room""
+@r3 syntax.relation marker=""at"" from=$n3 to=$n4
+@n4 syntax.nominal head=""NERD""
+@r4 syntax.relation marker=""for"" from=$c2 to=$n5
+@n5 syntax.nominal head=""Sat""
+@r5 syntax.relation attachment=ambiguous marker=""at"" from=$c2 to=$n6
+@n6 syntax.nominal dependent=""11"" head=""am""",spacy,pick
+Let's make Doctor's appointment tomorrow afternoon instead.,"@c1 syntax.clause form=imperative verb=""Let"" complement=$n1
+@n1 syntax.nominal head=""'s""
+@c2 syntax.clause form=nonfinite verb=""make"" modifier=""instead"" complement=$n3 complement=$n4
+@n2 syntax.nominal head=""Doctor""
+@r1 syntax.relation marker=""'s"" from=$n3 to=$n2
+@n3 syntax.nominal head=""appointment""
+@n4 syntax.nominal dependent=""tomorrow"" head=""afternoon""
+@r2 syntax.relation from=$c1 to=$c2",spacy,pick
