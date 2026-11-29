@@ -50,3 +50,16 @@ heldout` chooses the messages. No language model is involved.
    change that touches only a hesitation word ("um", "uh") is not a typo. Candidates whose `source` is a held-out corpus (MASSIVE, PRESTO test, SMCalFlow validation, MTOP, MagicBrush, Banking77, nvBench, Taskmaster-1) must never be added to `syntactic/`, also after their spelling is corrected.
 
 The downloads stay out of the repository, in `imported/_downloads/<source>/`.
+
+## Labels (2026-11-29)
+
+| Count | What |
+| ---: | --- |
+| 15,987 | messages for which Codex (`gpt-6.2-sol`) wrote a circuit that passes the checker |
+| 15,767 | of those accepted by the self-check (a second Codex pass, `judge-batch.mjs --mode full`) |
+| 216 | of those rejected and replaced by the judge's correction |
+| 15,983 | labels in total |
+| 17 | messages with no label yet |
+
+The self-check is the same model judging its own circuits, so it is not an independent measure of quality. The
+details are in `soplang-nlu/eval-results/2026-11-29-nlu-codex/`.
