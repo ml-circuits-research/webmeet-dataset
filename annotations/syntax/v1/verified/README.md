@@ -7,7 +7,7 @@ with a score >= 0.99 (then the label was changed to spaCy's circuit, `accepted_b
 Estimated right 98.9% (lower bound 98.2%); a fresh random 300 judged by Codex: 295 accepted (98.3%), published in
 `judged/2026-11-29-codex-ruleb-check.jsonl`. Caveat: rVSS a19b had trained on these texts.
 
-`2026-11-29-bulk-general.jsonl`: messages of `syntactic/general/` labelled with spaCy's circuit without a judge (owner
+`2026-11-29-bulk-general-NN.jsonl` (parts of at most ~35 MB): messages of `syntactic/general/` labelled with spaCy's circuit without a judge (owner
 decision 2026-11-29, option b of the bulk calibration, soplang-nlu `eval-results/2026-11-29-bulk-general/`): spaCy and
 rVSS a19b write the same core and the ModernBERT verifier score reaches the corpus threshold (`rule.json` there: the 32
 agreeing corpus x score cells chosen greedily; presto, nlupp, generated-glm and snips-built-in-intents get none).
