@@ -18,6 +18,7 @@ report formaliser quality.
 | --- | --- |
 | `legacy/semantic/` | **Legacy** (moved here on 2026-11-28): the messages with their semantic circuits (`w.request` and related worlds) on the extended schema, which mixes several kinds of things. Everything this dataset held before 2026-11-27 is here, with `LEGEND.md` and `NAMES.md`. The dataset proper is `syntactic/`, on the schema of the formalization strategies. |
 | `syntactic/` | The same messages with their syntactic circuits (`syntax` schema): clauses, nominals and how they are tied. Filled file by file; see `syntactic/README.md`. |
+| `nlu/` | **Held out** (since 2026-11-29): about 16,000 messages of public corpora with permissive licences, in the files of `syntactic/general/` (`nlu/<source>/NNNN.csv`, at most 100 messages each). They are never trained on. Their circuits are written by Codex only, never by spaCy or rVSS, and no text of `nlu/` is in `syntactic/` or `legacy/`; see `nlu/README.md`. |
 
 The two folders mirror each other: a file of `syntactic/` has the path of its file in `legacy/semantic/` and holds the same messages in the same order; only the circuits differ. No file holds more than 100 messages (since 2026-11-28, so that a 1% sample spreads over many files and agents work on small files; every message text is unique, so tools find a message by its text, never by file and row). A larger source is split into parts `<name>.01.csv`, `<name>.02.csv`, … in the order of its rows (`node tools/layers.mjs split --max 100`), and `node tools/layers.mjs check` checks the mirror. Neither uses a language model.
 
@@ -427,3 +428,10 @@ messages of public corpora and generated messages, in files of at most 100 messa
 `syntactic/`; each folder's `SOURCE.md` says where the messages come from and under which licence). The semantic
 layer stays specific to webmeet. `node tools/layers.mjs check` checks both: the mirror outside `general/`, files of
 at most 100 messages in `general/`, and every text of `syntactic/` unique.
+
+On 2026-11-29 the owner added more varied public corpora with permissive licences, and the parts of the earlier corpora
+left out of the first imports, in full (`tools/nlu-import/extract.py` reads the downloads, `tools/nlu-import/select.mjs
+training` chooses): PRESTO, SMCalFlow, Taskmaster 1-4, MultiWOZ, TreeDST, TOPv2, the Facebook multilingual set of
+2019, NLU++, MagicBrush, the generated messages of `imported/_generate/`, and the rest of CLINC150, SGD and SNIPS. The
+held-out messages of `nlu/` and their dialogues are left out of all of them; SLURP and HWU64 are never imported,
+because they share text with MASSIVE, which is held out. Each folder's `SOURCE.md` gives its licence and counts.

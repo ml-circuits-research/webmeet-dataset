@@ -10,6 +10,8 @@
 //   node tools/layers.mjs check
 //       Checks the mirror: every file of syntactic/ outside syntactic/general/ has a file of semantic/ with the same path,
 //       and both hold the same messages in the same order. Prints what differs and exits with 1.
+//       It also checks nlu/ (the held-out messages, never trained on): files of at most 100 messages, every text unique,
+//       and no text of nlu/ in syntactic/ or legacy/semantic/, also up to case, spaces and punctuation.
 import {existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync} from 'node:fs'
 import {dirname, join, relative} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -106,10 +108,23 @@ function check() {
     if (here.length !== there.length) problems.push(`${relative(root, file)}: ${here.length} messages, its semantic file has ${there.length}`)
     else { const at = here.findIndex((message, k) => message !== there[k]); if (at >= 0) problems.push(`${relative(root, file)}: message ${at + 1} differs from its semantic file`) }
   }
+  // nlu/: held out, never trained on; no message of it may stand in the training layers
+  const NLU = join(root, 'nlu'), loose = text => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+  const nluFiles = existsSync(NLU) ? csvFiles(NLU) : [], trained = new Set([...seen.keys()].map(loose)), nluSeen = new Map()
+  for (const file of csvFiles(LAYERS.semantic)) for (const text of rawRows(readFileSync(file, 'utf8')).slice(1).map(firstCell)) trained.add(loose(text))
+  for (const file of nluFiles) {
+    const texts = rawRows(readFileSync(file, 'utf8')).slice(1).map(firstCell)
+    if (texts.length > 100) problems.push(`${relative(root, file)}: ${texts.length} messages, more than 100`)
+    for (const [k, text] of texts.entries()) {
+      if (nluSeen.has(text)) problems.push(`${relative(root, file)}: message ${k + 1} repeats a message of ${nluSeen.get(text)}`)
+      else nluSeen.set(text, relative(root, file))
+      if (trained.has(loose(text))) problems.push(`${relative(root, file)}: message ${k + 1} (held out) is also in syntactic/ or legacy/semantic/`)
+    }
+  }
   const done = csvFiles(LAYERS.syntactic).length - general.length, all = csvFiles(LAYERS.semantic).length
   for (const problem of problems) console.log(problem)
   console.log(`${done} of ${all} semantic files have their syntactic file. ${problems.length ? problems.length + ' problems.' : 'Every one mirrors its source: same path, same messages, same order.'}` +
-    ` syntactic/general/: ${general.length} files of the syntactic layer only. ${seen.size} distinct messages in syntactic/.`)
+    ` syntactic/general/: ${general.length} files of the syntactic layer only. ${seen.size} distinct messages in syntactic/. nlu/: ${nluSeen.size} held-out messages in ${nluFiles.length} files.`)
   if (problems.length) process.exit(1)
 }
 
