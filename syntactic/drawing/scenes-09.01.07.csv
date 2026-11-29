@@ -16,20 +16,34 @@ the boat on the lake came out on the lake — correct it to under the bridge and
 @n7 syntax.nominal dependent=""the"" head=""picture""",judge,written
 "make the boat on the lake under the bridge, not on the lake","@c1 syntax.clause form=imperative verb=""make"" complement=$n1
 @n1 syntax.nominal dependent=""the"" head=""boat""
-@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@r1 syntax.relation attachment=ambiguous marker=""on"" from=$c1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""lake""
-@r2 syntax.relation marker=""under"" from=$n1 to=$n3
+@r2 syntax.relation attachment=ambiguous marker=""under"" from=$c1 to=$n3
 @n3 syntax.nominal dependent=""the"" head=""bridge""
-@r3 syntax.relation negation=""not"" marker=""on"" from=$n1 to=$n4
-@n4 syntax.nominal dependent=""the"" head=""lake""",spacy-direct+hmm-rules,agreement
+@r3 syntax.relation attachment=ambiguous negation=""not"" marker=""on"" from=$c1 to=$n4
+@n4 syntax.nominal dependent=""the"" head=""lake""",spacy,judge
 no — the boat on the lake should be under the bridge,"@c1 syntax.clause form=declarative discourse=""no"" auxiliary=""should"" verb=""be"" subject=$n1
 @n1 syntax.nominal dependent=""the"" head=""boat""
 @r1 syntax.relation marker=""on"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""lake""
 @r2 syntax.relation marker=""under"" from=$c1 to=$n3
 @n3 syntax.nominal dependent=""the"" head=""bridge""",spacy-direct+hmm-rules,agreement
-the boat on the lake: under the bridge instead of on the lake,,,
-under the bridge for the boat on the lake,,,
+the boat on the lake: under the bridge instead of on the lake,"@n1 syntax.nominal dependent=""the"" head=""boat""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""lake""
+@r2 syntax.relation marker=""under"" from=$n1 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""bridge""
+@k1 syntax.coordination conjunction=""instead of"" conjunct=$r2 conjunct=$r3
+@r3 syntax.relation marker=""on"" from=$n1 to=$n4
+@n4 syntax.nominal dependent=""the"" head=""lake""
+@c1 syntax.clause form=fragment complement=$n1",spacy,judge
+under the bridge for the boat on the lake,"@r1 syntax.relation marker=""under"" from=$c1 to=$n1
+@n1 syntax.nominal dependent=""the"" head=""bridge""
+@r2 syntax.relation marker=""for"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""boat""
+@r3 syntax.relation marker=""on"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""lake""
+@c1 syntax.clause form=fragment",spacy,judge
 "hey — sorry, the boat on the lake is on the lake; i meant under the bridge","@c1 syntax.clause form=declarative discourse=""hey"" discourse=""sorry"" verb=""is"" subject=$n1
 @n1 syntax.nominal dependent=""the"" head=""boat""
 @r1 syntax.relation marker=""on"" from=$n1 to=$n2
@@ -46,10 +60,10 @@ under the bridge for the boat on the lake,,,
 @n2 syntax.nominal dependent=""the"" head=""bridge""
 @r2 syntax.relation marker=""for"" from=$c1 to=$n3
 @n3 syntax.nominal dependent=""the"" head=""boat""
-@r3 syntax.relation marker=""on"" from=$n3 to=$n4
+@r3 syntax.relation attachment=ambiguous marker=""on"" from=$c1 to=$n4
 @n4 syntax.nominal dependent=""the"" head=""lake""
-@r4 syntax.relation negation=""not"" marker=""on"" from=$n3 to=$n5
-@n5 syntax.nominal dependent=""the"" head=""lake""",spacy-direct+hmm-rules,agreement
+@r4 syntax.relation attachment=ambiguous negation=""not"" marker=""on"" from=$c1 to=$n5
+@n5 syntax.nominal dependent=""the"" head=""lake""",spacy,judge
 "the boat on the lake si on the lake, but it should be under the bridge","@n1 syntax.nominal dependent=""the"" head=""boat""
 @r1 syntax.relation marker=""on"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""lake""
@@ -61,11 +75,58 @@ under the bridge for the boat on the lake,,,
 @c2 syntax.clause form=declarative auxiliary=""should"" verb=""be"" subject=$n4
 @r3 syntax.relation marker=""under"" from=$c2 to=$n5
 @n5 syntax.nominal dependent=""the"" head=""bridge""",judge,written
-"the bird on the fence is facing left, but it should face right — exactly where the picture needs it",,,
-"sorry, the bird on the fence is facing left; i meant right, on the canvas",,,
-actually the bird on the fence is facing left — turn it to face right,,,
-"the bird on the fence is facing left, so make it face right — that is how the picture goes",,,
-"that's wrong: the bird on the fence is facing left, it has to face right",,,
+"the bird on the fence is facing left, but it should face right — exactly where the picture needs it","@n1 syntax.nominal dependent=""the"" head=""bird""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""fence""
+@c1 syntax.clause form=declarative auxiliary=""is"" verb=""facing"" modifier=""left"" subject=$n1
+@k1 syntax.coordination conjunction=""but"" conjunct=$c1 conjunct=$c2
+@n3 syntax.nominal head=""it""
+@c2 syntax.clause form=declarative auxiliary=""should"" verb=""face"" modifier=""right"" modifier=""exactly"" subject=$n3
+@r2 syntax.relation marker=""where"" from=$c2 to=$c3
+@n4 syntax.nominal dependent=""the"" head=""picture""
+@c3 syntax.clause form=declarative verb=""needs"" subject=$n4 complement=$n5
+@n5 syntax.nominal head=""it""",spacy,judge
+"sorry, the bird on the fence is facing left; i meant right, on the canvas","@c1 syntax.clause form=declarative discourse=""sorry"" auxiliary=""is"" verb=""facing"" modifier=""left"" subject=$n1
+@n1 syntax.nominal dependent=""the"" head=""bird""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""fence""
+@n3 syntax.nominal head=""i""
+@c2 syntax.clause form=declarative verb=""meant"" modifier=""right"" subject=$n3
+@r2 syntax.relation marker=""on"" from=$c2 to=$n4
+@n4 syntax.nominal dependent=""the"" head=""canvas""",judge,written
+actually the bird on the fence is facing left — turn it to face right,"@c1 syntax.clause form=declarative modifier=""actually"" auxiliary=""is"" verb=""facing"" modifier=""left"" subject=$n1
+@n1 syntax.nominal dependent=""the"" head=""bird""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""fence""
+@c2 syntax.clause form=imperative verb=""turn"" complement=$n3
+@n3 syntax.nominal head=""it""
+@r2 syntax.relation marker=""to"" from=$c2 to=$c3
+@c3 syntax.clause form=nonfinite verb=""face"" modifier=""right""
+@k1 syntax.coordination conjunct=$c1 conjunct=$c2",spacy,judge
+"the bird on the fence is facing left, so make it face right — that is how the picture goes","@n1 syntax.nominal dependent=""the"" head=""bird""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""fence""
+@c1 syntax.clause form=declarative auxiliary=""is"" verb=""facing"" modifier=""left"" subject=$n1
+@k1 syntax.coordination conjunction=""so"" conjunct=$c1 conjunct=$c2
+@c2 syntax.clause form=imperative verb=""make""
+@n3 syntax.nominal head=""it""
+@c3 syntax.clause form=nonfinite verb=""face"" modifier=""right"" subject=$n3
+@n4 syntax.nominal head=""that""
+@c4 syntax.clause form=declarative verb=""is"" subject=$n4
+@c5 syntax.clause form=declarative modifier=""how"" verb=""goes"" subject=$n5
+@n5 syntax.nominal dependent=""the"" head=""picture""
+@r2 syntax.relation from=$c2 to=$c3
+@r3 syntax.relation from=$c4 to=$c5",judge,written
+"that's wrong: the bird on the fence is facing left, it has to face right","@n1 syntax.nominal head=""that""
+@c1 syntax.clause form=declarative verb=""'s"" modifier=""wrong"" subject=$n1
+@n2 syntax.nominal dependent=""the"" head=""bird""
+@r1 syntax.relation marker=""on"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""fence""
+@c2 syntax.clause form=declarative auxiliary=""is"" verb=""facing"" modifier=""left"" subject=$n2
+@n4 syntax.nominal head=""it""
+@c3 syntax.clause form=declarative verb=""has"" subject=$n4
+@r2 syntax.relation marker=""to"" from=$c3 to=$c4
+@c4 syntax.clause form=nonfinite verb=""face"" modifier=""right""",judge,written
 "i meant right for the bird on the fence, not facing left, with the rest unchanged","@n1 syntax.nominal head=""i""
 @c1 syntax.clause form=declarative verb=""meant"" modifier=""right"" subject=$n1
 @r1 syntax.relation marker=""for"" from=$c1 to=$n2
@@ -149,8 +210,35 @@ the bird on the fence came out facing left; it should face right,"@n1 syntax.nom
 @n5 syntax.nominal dependent=""only"" head=""that""
 @r3 syntax.relation from=$c3 to=$c2
 @r4 syntax.relation from=$c3 to=$c4",spacy,judge
-"actually the bird on the fence is facing left, and it should face right instead, with nothing else touched — just like that in the scene",,,
-the bird on the fence came out facing left — turn it to face right and leave the rest of the picture alone,,,
+"actually the bird on the fence is facing left, and it should face right instead, with nothing else touched — just like that in the scene","@c1 syntax.clause form=declarative modifier=""actually"" auxiliary=""is"" verb=""facing"" modifier=""left"" subject=$n1
+@n1 syntax.nominal dependent=""the"" head=""bird""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""fence""
+@k1 syntax.coordination conjunction=""and"" conjunct=$c1 conjunct=$c2
+@n3 syntax.nominal head=""it""
+@c2 syntax.clause form=declarative auxiliary=""should"" verb=""face"" modifier=""right"" modifier=""instead"" modifier=""just"" subject=$n3
+@r2 syntax.relation marker=""with"" from=$c2 to=$c3
+@n4 syntax.nominal head=""nothing"" dependent=""else""
+@c3 syntax.clause form=nonfinite verb=""touched"" subject=$n4
+@r3 syntax.relation marker=""like"" from=$c2 to=$n5
+@n5 syntax.nominal head=""that""
+@r4 syntax.relation marker=""in"" from=$n5 to=$n6
+@n6 syntax.nominal dependent=""the"" head=""scene""",spacy,judge
+the bird on the fence came out facing left — turn it to face right and leave the rest of the picture alone,"@n1 syntax.nominal dependent=""the"" head=""bird""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""fence""
+@c1 syntax.clause form=declarative verb=""came"" modifier=""out"" subject=$n1
+@c2 syntax.clause form=nonfinite verb=""facing"" modifier=""left""
+@c3 syntax.clause form=imperative verb=""turn"" complement=$n3
+@n3 syntax.nominal head=""it""
+@r2 syntax.relation marker=""to"" from=$c3 to=$c4
+@c4 syntax.clause form=nonfinite verb=""face"" modifier=""right""
+@k1 syntax.coordination conjunction=""and"" conjunct=$c1 conjunct=$c3 conjunct=$c5
+@c5 syntax.clause form=imperative verb=""leave"" modifier=""alone"" complement=$n4
+@n4 syntax.nominal dependent=""the"" head=""rest""
+@r3 syntax.relation marker=""of"" from=$n4 to=$n5
+@n5 syntax.nominal dependent=""the"" head=""picture""
+@r4 syntax.relation from=$c1 to=$c2",spacy,judge
 "make the bird on the fence face right, not facing left","@c1 syntax.clause form=imperative verb=""make"" complement=$n1
 @n1 syntax.nominal dependent=""the"" head=""bird""
 @r1 syntax.relation marker=""on"" from=$n1 to=$n2
@@ -183,8 +271,15 @@ the bird on the fence: face right instead of facing left,"@n1 syntax.nominal dep
 @n2 syntax.nominal dependent=""the"" head=""fence""
 @n3 syntax.nominal head=""i""
 @c2 syntax.clause form=declarative verb=""meant"" modifier=""right"" subject=$n3
-@k1 syntax.coordination conjunct=$c1 conjunct=$c2",spacy+hmm-rules,agreement
-"i meant right for the bird on the fence, not facing left, thanks",,,
+@k1 syntax.coordination conjunct=$c1 conjunct=$c2",spacy,judge
+"i meant right for the bird on the fence, not facing left, thanks","@n1 syntax.nominal head=""i""
+@c1 syntax.clause form=declarative verb=""meant"" modifier=""right"" discourse=""thanks"" subject=$n1
+@r1 syntax.relation marker=""for"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""bird""
+@r2 syntax.relation marker=""on"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""fence""
+@c2 syntax.clause form=nonfinite negation=""not"" verb=""facing"" modifier=""left""
+@r3 syntax.relation from=$c1 to=$c2",spacy,judge
 "the bird on the fence si facing left, but it should face right","@n1 syntax.nominal dependent=""the"" head=""bird""
 @r1 syntax.relation marker=""on"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""fence""
@@ -259,7 +354,25 @@ the bird on the fence: face right instead of facing left,"@n1 syntax.nominal dep
 @r2 syntax.relation marker=""in"" from=$c2 to=$n4
 @n4 syntax.nominal dependent=""the"" head=""picture""
 @k1 syntax.coordination conjunct=$c1 conjunct=$c2",spacy,judge
-"fix the ball by the tree: red is wrong, blue is right — that is how the picture goes — just like that in the scene",,,
+"fix the ball by the tree: red is wrong, blue is right — that is how the picture goes — just like that in the scene","@c1 syntax.clause form=imperative verb=""fix"" modifier=""just"" complement=$n1
+@n1 syntax.nominal dependent=""the"" head=""ball""
+@r1 syntax.relation marker=""by"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""tree""
+@n3 syntax.nominal head=""red""
+@c2 syntax.clause form=declarative verb=""is"" modifier=""wrong"" subject=$n3
+@n4 syntax.nominal head=""blue""
+@c3 syntax.clause form=declarative verb=""is"" modifier=""right"" subject=$n4
+@n5 syntax.nominal head=""that""
+@c4 syntax.clause form=declarative verb=""is"" subject=$n5
+@c5 syntax.clause form=declarative modifier=""how"" verb=""goes"" subject=$n6
+@n6 syntax.nominal dependent=""the"" head=""picture""
+@r2 syntax.relation marker=""like"" from=$c1 to=$n7
+@n7 syntax.nominal head=""that""
+@r3 syntax.relation marker=""in"" from=$n7 to=$n8
+@n8 syntax.nominal dependent=""the"" head=""scene""
+@k1 syntax.coordination conjunct=$c1 conjunct=$c3 conjunct=$c4
+@r4 syntax.relation from=$c3 to=$c2
+@r5 syntax.relation from=$c4 to=$c5",spacy,judge
 "the ball by the tree, not red — blue, keeping everything else where it is","@n1 syntax.nominal dependent=""the"" head=""ball""
 @r1 syntax.relation marker=""by"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""tree""
@@ -334,7 +447,12 @@ no — the ball by the tree should be blue,"@c1 syntax.clause form=declarative d
 @n1 syntax.nominal dependent=""the"" head=""ball""
 @r1 syntax.relation marker=""by"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""tree""",spacy-direct+hmm-rules,agreement
-the ball by the tree: blue instead of red,,,
+the ball by the tree: blue instead of red,"@n1 syntax.nominal dependent=""the"" head=""ball""
+@r1 syntax.relation marker=""by"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""tree""
+@c1 syntax.clause form=fragment modifier=""blue"" complement=$n1
+@r2 syntax.relation marker=""instead of"" from=$c1 to=$n3
+@n3 syntax.nominal head=""red""",judge,written
 blue for the ball by the tree,"@n1 syntax.nominal head=""blue""
 @r1 syntax.relation marker=""for"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""ball""
@@ -364,7 +482,13 @@ blue for the ball by the tree,"@n1 syntax.nominal head=""blue""
 @k1 syntax.coordination conjunction=""but"" conjunct=$c1 conjunct=$c2
 @n3 syntax.nominal head=""it""
 @c2 syntax.clause form=declarative auxiliary=""should"" verb=""be"" modifier=""blue"" subject=$n3",spacy-direct+hmm-rules,agreement
-"the ball by the tree si red, but it should be blue",,,
+"the ball by the tree si red, but it should be blue","@n1 syntax.nominal dependent=""the"" head=""ball""
+@r1 syntax.relation marker=""by"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""tree""
+@c1 syntax.clause form=declarative verb=""si"" modifier=""red"" subject=$n1
+@k1 syntax.coordination conjunction=""but"" conjunct=$c1 conjunct=$c2
+@n3 syntax.nominal head=""it""
+@c2 syntax.clause form=declarative auxiliary=""should"" verb=""be"" modifier=""blue"" subject=$n3",judge,written
 "that thing is a car, but it should be a truck — and that is the whole scene — the way the drawing looks so far","@n1 syntax.nominal dependent=""that"" head=""thing""
 @c1 syntax.clause form=declarative verb=""is"" subject=$n1 complement=$n2
 @n2 syntax.nominal dependent=""a"" head=""car""
@@ -396,7 +520,16 @@ blue for the ball by the tree,"@n1 syntax.nominal head=""blue""
 @n7 syntax.nominal head=""it""
 @c5 syntax.clause form=declarative verb=""should"" subject=$n7
 @r3 syntax.relation from=$n6 to=$c5",judge,written
-"that's wrong: that thing is a car, it has to be a truck",,,
+"that's wrong: that thing is a car, it has to be a truck","@n1 syntax.nominal head=""that""
+@c1 syntax.clause form=declarative verb=""'s"" modifier=""wrong"" subject=$n1
+@n2 syntax.nominal dependent=""that"" head=""thing""
+@c2 syntax.clause form=declarative verb=""is"" subject=$n2 complement=$n3
+@n3 syntax.nominal dependent=""a"" head=""car""
+@n4 syntax.nominal head=""it""
+@c3 syntax.clause form=declarative verb=""has"" subject=$n4
+@r1 syntax.relation marker=""to"" from=$c3 to=$c4
+@c4 syntax.clause form=nonfinite verb=""be"" complement=$n5
+@n5 syntax.nominal dependent=""a"" head=""truck""",judge,written
 that thing needs a truck instead of a car — just like that in the scene — keeping the rest of the scene as it is,"@n1 syntax.nominal dependent=""that"" head=""thing""
 @c1 syntax.clause form=declarative verb=""needs"" modifier=""just"" subject=$n1 complement=$n2
 @n2 syntax.nominal dependent=""a"" head=""truck""
@@ -414,7 +547,17 @@ that thing needs a truck instead of a car — just like that in the scene — ke
 @n8 syntax.nominal head=""it""
 @c3 syntax.clause form=declarative verb=""is"" subject=$n8
 @r6 syntax.relation from=$c1 to=$c2",judge,written
-"correct that — that thing is a car, so change it to be a truck",,,
+"correct that — that thing is a car, so change it to be a truck","@c1 syntax.clause form=imperative verb=""correct"" complement=$n1
+@n1 syntax.nominal head=""that""
+@n2 syntax.nominal dependent=""that"" head=""thing""
+@c2 syntax.clause form=declarative verb=""is"" subject=$n2 complement=$n3
+@n3 syntax.nominal dependent=""a"" head=""car""
+@k1 syntax.coordination conjunction=""so"" conjunct=$c1 conjunct=$c2 conjunct=$c3
+@c3 syntax.clause form=imperative verb=""change"" complement=$n4
+@n4 syntax.nominal head=""it""
+@r1 syntax.relation marker=""to"" from=$c3 to=$c4
+@c4 syntax.clause form=nonfinite verb=""be"" complement=$n5
+@n5 syntax.nominal dependent=""a"" head=""truck""",spacy,judge
 "that thing came out a car; it should be a truck, in the picture","@n1 syntax.nominal dependent=""that"" head=""thing""
 @c1 syntax.clause form=declarative verb=""came"" modifier=""out"" subject=$n1 complement=$n2
 @n2 syntax.nominal dependent=""a"" head=""car""
@@ -423,7 +566,18 @@ that thing needs a truck instead of a car — just like that in the scene — ke
 @n4 syntax.nominal dependent=""a"" head=""truck""
 @r1 syntax.relation attachment=ambiguous marker=""in"" from=$c2 to=$n5
 @n5 syntax.nominal dependent=""the"" head=""picture""",judge,written
-"that thing, not a car — a truck, keeping everything else where it is",,,
+"that thing, not a car — a truck, keeping everything else where it is","@n1 syntax.nominal dependent=""that"" head=""thing""
+@r1 syntax.relation negation=""not"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""a"" head=""car""
+@n3 syntax.nominal dependent=""a"" head=""truck""
+@c1 syntax.clause form=nonfinite verb=""keeping"" complement=$n4
+@n4 syntax.nominal head=""everything"" dependent=""else""
+@r2 syntax.relation attachment=ambiguous marker=""where"" from=$c1 to=$c2
+@n5 syntax.nominal head=""it""
+@c2 syntax.clause form=declarative verb=""is"" subject=$n5
+@c3 syntax.clause form=fragment complement=$n1
+@r3 syntax.relation from=$n1 to=$n3
+@r4 syntax.relation from=$c3 to=$c1",spacy,judge
 "oops, that thing is a car; a truck is what i want, as drawn so far","@c1 syntax.clause form=declarative discourse=""oops"" verb=""is"" subject=$n1 complement=$n2
 @n1 syntax.nominal dependent=""that"" head=""thing""
 @n2 syntax.nominal dependent=""a"" head=""car""
@@ -434,9 +588,27 @@ that thing needs a truck instead of a car — just like that in the scene — ke
 @c3 syntax.clause form=declarative verb=""want"" subject=$n5 complement=$n4
 @r1 syntax.relation marker=""as"" from=$c3 to=$c4
 @c4 syntax.clause form=nonfinite verb=""drawn"" modifier=""so"" modifier=""far""
-@k1 syntax.coordination conjunct=$c1 conjunct=$c2
-@r2 syntax.relation from=$c2 to=$c3",hmm-rules,agreement
-"no, that thing is a car; a truck is what i asked for, so change only that — so the scene reads the way it should",,,
+@r2 syntax.relation from=$c2 to=$c3",judge,written
+"no, that thing is a car; a truck is what i asked for, so change only that — so the scene reads the way it should","@c1 syntax.clause form=declarative discourse=""no"" verb=""is"" subject=$n1 complement=$n2
+@n1 syntax.nominal dependent=""that"" head=""thing""
+@n2 syntax.nominal dependent=""a"" head=""car""
+@n3 syntax.nominal dependent=""a"" head=""truck""
+@c2 syntax.clause form=declarative verb=""is"" subject=$n3
+@n4 syntax.nominal head=""what""
+@n5 syntax.nominal head=""i""
+@c3 syntax.clause form=declarative verb=""asked"" subject=$n5
+@r1 syntax.relation marker=""for"" from=$c3 to=$n4
+@k1 syntax.coordination conjunction=""so"" conjunct=$c1 conjunct=$c2 conjunct=$c4
+@c4 syntax.clause form=imperative verb=""change"" complement=$n6
+@n6 syntax.nominal dependent=""only"" head=""that""
+@r2 syntax.relation marker=""so"" from=$c4 to=$c5
+@n7 syntax.nominal dependent=""the"" head=""scene""
+@c5 syntax.clause form=declarative verb=""reads"" subject=$n7 complement=$n8
+@n8 syntax.nominal dependent=""the"" head=""way""
+@n9 syntax.nominal head=""it""
+@c6 syntax.clause form=declarative verb=""should"" subject=$n9
+@r3 syntax.relation from=$c2 to=$c3
+@r4 syntax.relation from=$n8 to=$c6",spacy,judge
 "actually that thing is a car, and i want a truck instead, with nothing else touched — right there in the picture","@c1 syntax.clause form=declarative modifier=""actually"" verb=""is"" subject=$n1 complement=$n2
 @n1 syntax.nominal dependent=""that"" head=""thing""
 @n2 syntax.nominal dependent=""a"" head=""car""
@@ -449,8 +621,23 @@ that thing needs a truck instead of a car — just like that in the scene — ke
 @c3 syntax.clause form=nonfinite verb=""touched"" subject=$n5
 @r2 syntax.relation marker=""in"" from=$c2 to=$n6
 @n6 syntax.nominal dependent=""the"" head=""picture""",judge,written
-that thing came out a car — correct it to a truck and leave the rest of the picture alone,,,
-"make that thing a truck, not a car",,,
+that thing came out a car — correct it to a truck and leave the rest of the picture alone,"@n1 syntax.nominal dependent=""that"" head=""thing""
+@c1 syntax.clause form=declarative verb=""came"" modifier=""out"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""a"" head=""car""
+@c2 syntax.clause form=imperative verb=""correct"" complement=$n3
+@n3 syntax.nominal head=""it""
+@r1 syntax.relation marker=""to"" from=$c2 to=$n4
+@n4 syntax.nominal dependent=""a"" head=""truck""
+@k1 syntax.coordination conjunction=""and"" conjunct=$c2 conjunct=$c3
+@c3 syntax.clause form=imperative verb=""leave"" modifier=""alone"" complement=$n5
+@n5 syntax.nominal dependent=""the"" head=""rest""
+@r2 syntax.relation marker=""of"" from=$n5 to=$n6
+@n6 syntax.nominal dependent=""the"" head=""picture""",judge,written
+"make that thing a truck, not a car","@c1 syntax.clause form=imperative verb=""make"" complement=$n1 complement=$n2
+@n1 syntax.nominal dependent=""that"" head=""thing""
+@n2 syntax.nominal dependent=""a"" head=""truck""
+@r1 syntax.relation negation=""not"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""a"" head=""car""",spacy,judge
 that thing: a truck instead of a car,"@n1 syntax.nominal dependent=""that"" head=""thing""
 @n2 syntax.nominal dependent=""a"" head=""truck""
 @r1 syntax.relation marker=""instead of"" from=$n2 to=$n3
@@ -469,7 +656,13 @@ a truck for that thing,"@n1 syntax.nominal dependent=""a"" head=""truck""
 @n3 syntax.nominal head=""i""
 @c4 syntax.clause form=declarative verb=""meant"" subject=$n3 complement=$n4
 @n4 syntax.nominal dependent=""a"" head=""truck""",hmm-rules,judge
-"i meant a truck for that thing, not a car, thanks",,,
+"i meant a truck for that thing, not a car, thanks","@n1 syntax.nominal head=""i""
+@c1 syntax.clause form=declarative verb=""meant"" discourse=""thanks"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""a"" head=""truck""
+@r1 syntax.relation marker=""for"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""that"" head=""thing""
+@r2 syntax.relation negation=""not"" from=$n2 to=$n4
+@n4 syntax.nominal dependent=""a"" head=""car""",spacy,judge
 "that thing is a car, but it should be a truck","@n1 syntax.nominal dependent=""that"" head=""thing""
 @c1 syntax.clause form=declarative verb=""is"" subject=$n1 complement=$n2
 @n2 syntax.nominal dependent=""a"" head=""car""
@@ -477,7 +670,13 @@ a truck for that thing,"@n1 syntax.nominal dependent=""a"" head=""truck""
 @n3 syntax.nominal head=""it""
 @c2 syntax.clause form=declarative auxiliary=""should"" verb=""be"" subject=$n3 complement=$n4
 @n4 syntax.nominal dependent=""a"" head=""truck""",spacy-direct+hmm-rules,agreement
-"that thing is a cra, but it should be a truck",,,
+"that thing is a cra, but it should be a truck","@n1 syntax.nominal dependent=""that"" head=""thing""
+@c1 syntax.clause form=declarative verb=""is"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""a"" head=""cra""
+@k1 syntax.coordination conjunction=""but"" conjunct=$c1 conjunct=$c2
+@n3 syntax.nominal head=""it""
+@c2 syntax.clause form=declarative auxiliary=""should"" verb=""be"" subject=$n3 complement=$n4
+@n4 syntax.nominal dependent=""a"" head=""truck""",spacy,judge
 "the boy on the lawn is wearing a red hat, but it should be a blue hat — right there in the picture","@n1 syntax.nominal dependent=""the"" head=""boy""
 @r1 syntax.relation marker=""on"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""lawn""
@@ -497,8 +696,18 @@ a truck for that thing,"@n1 syntax.nominal dependent=""a"" head=""truck""
 @n4 syntax.nominal head=""i""
 @c2 syntax.clause form=declarative verb=""meant"" subject=$n4 complement=$n5
 @n5 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""
-@k1 syntax.coordination conjunct=$c1 conjunct=$c2",spacy+hmm-rules,agreement
-actually the boy on the lawn has a red hat — change it to be a blue hat,,,
+@k1 syntax.coordination conjunct=$c1 conjunct=$c2",spacy,judge
+actually the boy on the lawn has a red hat — change it to be a blue hat,"@c1 syntax.clause form=declarative modifier=""actually"" verb=""has"" subject=$n1 complement=$n3
+@n1 syntax.nominal dependent=""the"" head=""boy""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""lawn""
+@n3 syntax.nominal dependent=""a"" dependent=""red"" head=""hat""
+@c2 syntax.clause form=imperative verb=""change"" complement=$n4
+@n4 syntax.nominal head=""it""
+@r2 syntax.relation marker=""to"" from=$c2 to=$c3
+@c3 syntax.clause form=nonfinite verb=""be"" complement=$n5
+@n5 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""
+@k1 syntax.coordination conjunct=$c1 conjunct=$c2",spacy,judge
 "the boy on the lawn is wearing a red hat, so put it in a blue hat — keeping the rest of the scene as it is","@n1 syntax.nominal dependent=""the"" head=""boy""
 @r1 syntax.relation marker=""on"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""lawn""
@@ -517,10 +726,52 @@ actually the boy on the lawn has a red hat — change it to be a blue hat,,,
 @n8 syntax.nominal head=""it""
 @c4 syntax.clause form=declarative verb=""is"" subject=$n8
 @r5 syntax.relation from=$c2 to=$c3",spacy,judge
-"that's wrong: the boy on the lawn is wearing a red hat, it has to be a blue hat",,,
-"i meant a blue hat for the boy on the lawn, not a red hat",,,
-the boy on the lawn needs a blue hat instead of a red hat — and that is the whole scene,,,
-"correct that — the boy on the lawn is wearing a red hat, so change it to be a blue hat",,,
+"that's wrong: the boy on the lawn is wearing a red hat, it has to be a blue hat","@n1 syntax.nominal head=""that""
+@c1 syntax.clause form=declarative verb=""'s"" modifier=""wrong"" subject=$n1
+@n2 syntax.nominal dependent=""the"" head=""boy""
+@r1 syntax.relation marker=""on"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""lawn""
+@c2 syntax.clause form=declarative auxiliary=""is"" verb=""wearing"" subject=$n2 complement=$n4
+@n4 syntax.nominal dependent=""a"" dependent=""red"" head=""hat""
+@n5 syntax.nominal head=""it""
+@c3 syntax.clause form=declarative verb=""has"" subject=$n5
+@r2 syntax.relation marker=""to"" from=$c3 to=$c4
+@c4 syntax.clause form=nonfinite verb=""be"" complement=$n6
+@n6 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""",judge,written
+"i meant a blue hat for the boy on the lawn, not a red hat","@n1 syntax.nominal head=""i""
+@c1 syntax.clause form=declarative verb=""meant"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""
+@r1 syntax.relation marker=""for"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""boy""
+@r2 syntax.relation marker=""on"" from=$n3 to=$n4
+@n4 syntax.nominal dependent=""the"" head=""lawn""
+@c2 syntax.clause form=fragment negation=""not"" complement=$n5 ellipsis=$c1
+@n5 syntax.nominal dependent=""a"" dependent=""red"" head=""hat""
+@k1 syntax.coordination conjunct=$c1 conjunct=$c2",spacy,judge
+the boy on the lawn needs a blue hat instead of a red hat — and that is the whole scene,"@n1 syntax.nominal dependent=""the"" head=""boy""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""lawn""
+@c1 syntax.clause form=declarative verb=""needs"" subject=$n1 complement=$n3
+@n3 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""
+@r2 syntax.relation marker=""instead of"" from=$n3 to=$n4
+@n4 syntax.nominal dependent=""a"" dependent=""red"" head=""hat""
+@k1 syntax.coordination conjunction=""and"" conjunct=$c1 conjunct=$c2
+@n5 syntax.nominal head=""that""
+@c2 syntax.clause form=declarative verb=""is"" subject=$n5 complement=$n6
+@n6 syntax.nominal dependent=""the"" dependent=""whole"" head=""scene""",judge,written
+"correct that — the boy on the lawn is wearing a red hat, so change it to be a blue hat","@c1 syntax.clause form=imperative verb=""correct"" complement=$n1
+@n1 syntax.nominal head=""that""
+@n2 syntax.nominal dependent=""the"" head=""boy""
+@r1 syntax.relation marker=""on"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""lawn""
+@c2 syntax.clause form=declarative auxiliary=""is"" verb=""wearing"" subject=$n2 complement=$n4
+@n4 syntax.nominal dependent=""a"" dependent=""red"" head=""hat""
+@k1 syntax.coordination conjunction=""so"" conjunct=$c2 conjunct=$c3
+@c3 syntax.clause form=imperative verb=""change"" complement=$n5
+@n5 syntax.nominal head=""it""
+@r2 syntax.relation marker=""to"" from=$c3 to=$c4
+@c4 syntax.clause form=nonfinite verb=""be"" complement=$n6
+@n6 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""",judge,written
 the boy on the lawn came out wearing a red hat; it should be a blue hat,"@n1 syntax.nominal dependent=""the"" head=""boy""
 @r1 syntax.relation marker=""on"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""lawn""
@@ -594,20 +845,48 @@ the boy on the lawn came out wearing a red hat; it should be a blue hat,"@n1 syn
 @r2 syntax.relation marker=""with"" from=$c2 to=$c3
 @n6 syntax.nominal head=""nothing"" dependent=""else""
 @c3 syntax.clause form=nonfinite verb=""touched"" subject=$n6",spacy,judge
-the boy on the lawn came out wearing a red hat — put it in a blue hat and leave the rest of the picture alone,,,
-"put the boy on the lawn in a blue hat, not a red hat",,,
+the boy on the lawn came out wearing a red hat — put it in a blue hat and leave the rest of the picture alone,"@n1 syntax.nominal dependent=""the"" head=""boy""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""lawn""
+@c1 syntax.clause form=declarative verb=""came"" modifier=""out"" subject=$n1
+@c2 syntax.clause form=nonfinite verb=""wearing"" complement=$n3
+@n3 syntax.nominal dependent=""a"" dependent=""red"" head=""hat""
+@c3 syntax.clause form=imperative verb=""put"" complement=$n4
+@n4 syntax.nominal head=""it""
+@r2 syntax.relation marker=""in"" from=$c3 to=$n5
+@n5 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""
+@k1 syntax.coordination conjunction=""and"" conjunct=$c3 conjunct=$c4
+@c4 syntax.clause form=imperative verb=""leave"" modifier=""alone"" complement=$n6
+@n6 syntax.nominal dependent=""the"" head=""rest""
+@r3 syntax.relation marker=""of"" from=$n6 to=$n7
+@n7 syntax.nominal dependent=""the"" head=""picture""
+@r4 syntax.relation from=$c1 to=$c2",judge,written
+"put the boy on the lawn in a blue hat, not a red hat","@c1 syntax.clause form=imperative verb=""put"" complement=$n1
+@n1 syntax.nominal dependent=""the"" head=""boy""
+@r1 syntax.relation marker=""on"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""lawn""
+@r2 syntax.relation marker=""in"" from=$c1 to=$n3
+@n3 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""
+@r3 syntax.relation negation=""not"" from=$n3 to=$n4
+@n4 syntax.nominal dependent=""a"" dependent=""red"" head=""hat""",spacy,judge
 no — the boy on the lawn should wear a blue hat,"@c1 syntax.clause form=declarative discourse=""no"" auxiliary=""should"" verb=""wear"" subject=$n1 complement=$n3
 @n1 syntax.nominal dependent=""the"" head=""boy""
 @r1 syntax.relation marker=""on"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""lawn""
 @n3 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""",spacy-direct+hmm-rules,agreement
-the boy on the lawn: a blue hat instead of a red hat,,,
+the boy on the lawn: a blue hat instead of a red hat,"@n1 syntax.nominal dependent=""the"" head=""boy""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""lawn""
+@n3 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""
+@r2 syntax.relation marker=""instead of"" from=$n3 to=$n4
+@n4 syntax.nominal dependent=""a"" dependent=""red"" head=""hat""
+@c1 syntax.clause form=fragment complement=$n1 complement=$n3",judge,written
 a blue hat on the boy on the lawn,"@n1 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""
 @r1 syntax.relation marker=""on"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""boy""
-@r2 syntax.relation marker=""on"" from=$n1 to=$n3
+@r2 syntax.relation attachment=ambiguous marker=""on"" from=$c1 to=$n3
 @n3 syntax.nominal dependent=""the"" head=""lawn""
-@c1 syntax.clause form=fragment complement=$n1",spacy-direct+hmm-rules,agreement
+@c1 syntax.clause form=fragment complement=$n1",spacy,judge
 "hey — sorry, the boy on the lawn is wearing a red hat; i meant a blue hat","@c1 syntax.clause form=declarative discourse=""hey"" discourse=""sorry"" auxiliary=""is"" verb=""wearing"" subject=$n1 complement=$n3
 @n1 syntax.nominal dependent=""the"" head=""boy""
 @r1 syntax.relation marker=""on"" from=$n1 to=$n2
@@ -615,9 +894,16 @@ a blue hat on the boy on the lawn,"@n1 syntax.nominal dependent=""a"" dependent=
 @n3 syntax.nominal dependent=""a"" dependent=""red"" head=""hat""
 @n4 syntax.nominal head=""i""
 @c2 syntax.clause form=declarative verb=""meant"" subject=$n4 complement=$n5
-@n5 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""
-@k1 syntax.coordination conjunct=$c1 conjunct=$c2",spacy+hmm-rules,agreement
-"i meant a blue hat for the boy on the lawn, not a red hat, thanks",,,
+@n5 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""",judge,written
+"i meant a blue hat for the boy on the lawn, not a red hat, thanks","@n1 syntax.nominal head=""i""
+@c1 syntax.clause form=declarative verb=""meant"" discourse=""thanks"" subject=$n1 complement=$n2
+@n2 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""
+@r1 syntax.relation marker=""for"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""boy""
+@r2 syntax.relation marker=""on"" from=$n3 to=$n4
+@n4 syntax.nominal dependent=""the"" head=""lawn""
+@r3 syntax.relation negation=""not"" from=$n2 to=$n5
+@n5 syntax.nominal dependent=""a"" dependent=""red"" head=""hat""",spacy,judge
 "the oby on the lawn is wearing a red hat, but it should be a blue hat","@n1 syntax.nominal dependent=""the"" head=""oby""
 @r1 syntax.relation marker=""on"" from=$n1 to=$n2
 @n2 syntax.nominal dependent=""the"" head=""lawn""
@@ -627,8 +913,31 @@ a blue hat on the boy on the lawn,"@n1 syntax.nominal dependent=""a"" dependent=
 @n4 syntax.nominal head=""it""
 @c2 syntax.clause form=declarative auxiliary=""should"" verb=""be"" subject=$n4 complement=$n5
 @n5 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""",spacy-direct+hmm-rules,agreement
-"the boy on the lawn is wearing a red hat, but it should be a blue hat",,,
-"no — the number of ducks on the pond is two, make it three — with everything else left where it is",,,
+"the boy on the lawn is wearing a red hat, but it should be a blue hat","@n1 syntax.nominal dependent=""the"" head=""boy""
+@r1 syntax.relation marker=""on"" from=$n1 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""lawn""
+@c1 syntax.clause form=declarative auxiliary=""is"" verb=""wearing"" subject=$n1 complement=$n3
+@n3 syntax.nominal dependent=""a"" dependent=""red"" head=""hat""
+@k1 syntax.coordination conjunction=""but"" conjunct=$c1 conjunct=$c2
+@n4 syntax.nominal head=""it""
+@c2 syntax.clause form=declarative auxiliary=""should"" verb=""be"" subject=$n4 complement=$n5
+@n5 syntax.nominal dependent=""a"" dependent=""blue"" head=""hat""",spacy,judge
+"no — the number of ducks on the pond is two, make it three — with everything else left where it is","@c1 syntax.clause form=declarative discourse=""no"" verb=""is"" subject=$n1 complement=$n4
+@n1 syntax.nominal dependent=""the"" head=""number""
+@r1 syntax.relation marker=""of"" from=$n1 to=$n2
+@n2 syntax.nominal head=""ducks""
+@r2 syntax.relation marker=""on"" from=$n1 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""pond""
+@n4 syntax.nominal head=""two""
+@c2 syntax.clause form=imperative verb=""make"" complement=$n5 complement=$n6
+@n5 syntax.nominal head=""it""
+@n6 syntax.nominal head=""three""
+@r3 syntax.relation marker=""with"" from=$c2 to=$c3
+@n7 syntax.nominal head=""everything"" dependent=""else""
+@c3 syntax.clause form=nonfinite verb=""left"" subject=$n7
+@r4 syntax.relation marker=""where"" from=$c3 to=$c4
+@n8 syntax.nominal head=""it""
+@c4 syntax.clause form=declarative verb=""is"" subject=$n8",judge,written
 "sorry, the number of ducks on the pond is two; i meant three","@c1 syntax.clause form=declarative discourse=""sorry"" verb=""is"" subject=$n1 complement=$n4
 @n1 syntax.nominal dependent=""the"" head=""number""
 @r1 syntax.relation marker=""of"" from=$n1 to=$n2
@@ -640,10 +949,63 @@ a blue hat on the boy on the lawn,"@n1 syntax.nominal dependent=""a"" dependent=
 @c2 syntax.clause form=declarative verb=""meant"" subject=$n5 complement=$n6
 @n6 syntax.nominal head=""three""
 @k1 syntax.coordination conjunct=$c1 conjunct=$c2",hmm-rules,judge
-actually the number of ducks on the pond is two — change it to be three,,,
-"the number of ducks on the pond is two, so change it to be three — the way the drawing looks so far",,,
-"that's wrong: the number of ducks on the pond is two, it has to be three",,,
-the number of ducks on the pond needs to be three instead of two — right there in the picture,,,
+actually the number of ducks on the pond is two — change it to be three,"@c1 syntax.clause form=declarative modifier=""actually"" verb=""is"" subject=$n1 complement=$n4
+@n1 syntax.nominal dependent=""the"" head=""number""
+@r1 syntax.relation marker=""of"" from=$n1 to=$n2
+@n2 syntax.nominal head=""ducks""
+@r2 syntax.relation marker=""on"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""pond""
+@n4 syntax.nominal head=""two""
+@c2 syntax.clause form=imperative verb=""change"" complement=$n5
+@n5 syntax.nominal head=""it""
+@r3 syntax.relation marker=""to"" from=$c2 to=$c3
+@c3 syntax.clause form=nonfinite verb=""be"" complement=$n6
+@n6 syntax.nominal head=""three""
+@k1 syntax.coordination conjunct=$c1 conjunct=$c2",spacy,judge
+"the number of ducks on the pond is two, so change it to be three — the way the drawing looks so far","@n1 syntax.nominal dependent=""the"" head=""number""
+@r1 syntax.relation marker=""of"" from=$n1 to=$n2
+@n2 syntax.nominal head=""ducks""
+@r2 syntax.relation marker=""on"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""pond""
+@c1 syntax.clause form=declarative verb=""is"" subject=$n1 complement=$n4
+@n4 syntax.nominal head=""two""
+@k1 syntax.coordination conjunction=""so"" conjunct=$c1 conjunct=$c2
+@c2 syntax.clause form=imperative verb=""change"" complement=$n5
+@n5 syntax.nominal head=""it""
+@r3 syntax.relation marker=""to"" from=$c2 to=$c3
+@c3 syntax.clause form=nonfinite verb=""be"" complement=$n6 complement=$n7
+@n6 syntax.nominal head=""three""
+@n7 syntax.nominal dependent=""the"" head=""way""
+@n8 syntax.nominal dependent=""the"" head=""drawing""
+@c4 syntax.clause form=declarative verb=""looks"" modifier=""so"" modifier=""far"" subject=$n8
+@r4 syntax.relation from=$n7 to=$c4",judge,written
+"that's wrong: the number of ducks on the pond is two, it has to be three","@n1 syntax.nominal head=""that""
+@c1 syntax.clause form=declarative verb=""'s"" modifier=""wrong"" subject=$n1
+@n2 syntax.nominal dependent=""the"" head=""number""
+@r1 syntax.relation marker=""of"" from=$n2 to=$n3
+@n3 syntax.nominal head=""ducks""
+@r2 syntax.relation marker=""on"" from=$n3 to=$n4
+@n4 syntax.nominal dependent=""the"" head=""pond""
+@c2 syntax.clause form=declarative verb=""is"" subject=$n2 complement=$n5
+@n5 syntax.nominal head=""two""
+@n6 syntax.nominal head=""it""
+@c3 syntax.clause form=declarative verb=""has"" subject=$n6
+@r3 syntax.relation marker=""to"" from=$c3 to=$c4
+@c4 syntax.clause form=nonfinite verb=""be"" complement=$n7
+@n7 syntax.nominal head=""three""",judge,written
+the number of ducks on the pond needs to be three instead of two — right there in the picture,"@n1 syntax.nominal dependent=""the"" head=""number""
+@r1 syntax.relation marker=""of"" from=$n1 to=$n2
+@n2 syntax.nominal head=""ducks""
+@r2 syntax.relation marker=""on"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""pond""
+@c1 syntax.clause form=declarative verb=""needs"" subject=$n1
+@r3 syntax.relation marker=""to"" from=$c1 to=$c2
+@c2 syntax.clause form=nonfinite verb=""be"" modifier=""right"" modifier=""there"" complement=$n4
+@n4 syntax.nominal head=""three""
+@r4 syntax.relation marker=""instead of"" from=$n4 to=$n5
+@n5 syntax.nominal head=""two""
+@r5 syntax.relation marker=""in"" from=$c2 to=$n6
+@n6 syntax.nominal dependent=""the"" head=""picture""",judge,written
 the number of ducks on the pond came out two; it should be three,"@n1 syntax.nominal dependent=""the"" head=""number""
 @r1 syntax.relation marker=""of"" from=$n1 to=$n2
 @n2 syntax.nominal head=""ducks""
@@ -655,7 +1017,26 @@ the number of ducks on the pond came out two; it should be three,"@n1 syntax.nom
 @c2 syntax.clause form=declarative auxiliary=""should"" verb=""be"" subject=$n5 complement=$n6
 @n6 syntax.nominal head=""three""
 @k1 syntax.coordination conjunct=$c1 conjunct=$c2",spacy,judge
-"fix the number of ducks on the pond: two is wrong, three is right — keeping the rest of the scene as it is",,,
+"fix the number of ducks on the pond: two is wrong, three is right — keeping the rest of the scene as it is","@c1 syntax.clause form=imperative verb=""fix"" complement=$n1
+@n1 syntax.nominal dependent=""the"" head=""number""
+@r1 syntax.relation marker=""of"" from=$n1 to=$n2
+@n2 syntax.nominal head=""ducks""
+@r2 syntax.relation marker=""on"" from=$n2 to=$n3
+@n3 syntax.nominal dependent=""the"" head=""pond""
+@n4 syntax.nominal head=""two""
+@c2 syntax.clause form=declarative verb=""is"" modifier=""wrong"" subject=$n4
+@n5 syntax.nominal head=""three""
+@c3 syntax.clause form=declarative verb=""is"" modifier=""right"" subject=$n5
+@c4 syntax.clause form=nonfinite verb=""keeping"" complement=$n6
+@n6 syntax.nominal dependent=""the"" head=""rest""
+@r3 syntax.relation marker=""of"" from=$n6 to=$n7
+@n7 syntax.nominal dependent=""the"" head=""scene""
+@r4 syntax.relation marker=""as"" from=$c4 to=$c5
+@n8 syntax.nominal head=""it""
+@c5 syntax.clause form=declarative verb=""is"" subject=$n8
+@r5 syntax.relation from=$c1 to=$c4
+@r6 syntax.relation from=$c1 to=$k1
+@k1 syntax.coordination conjunct=$c2 conjunct=$c3",judge,written
 "the number of ducks on the pond, not two — three, right there in the scene","@n1 syntax.nominal dependent=""the"" head=""number""
 @r1 syntax.relation marker=""of"" from=$n1 to=$n2
 @n2 syntax.nominal head=""ducks""
