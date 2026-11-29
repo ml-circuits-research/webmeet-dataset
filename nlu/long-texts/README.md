@@ -22,8 +22,38 @@ involved.
 | Topics | Within a slot (kind, band, source), up to 400 candidates in seeded order are compared, and the paragraph whose content words are farthest from every text chosen so far is taken: distance 1 − Jaccard overlap of the sets of words of four or more letters, function words left out. |
 
 No source of diagram descriptions with a permissive licence was found, so scene descriptions stand for that kind.
-The texts, their kinds, lengths and the documents chosen are listed in the report of the run, written to
-`imported/_work/long-texts/select-report.json` (`heldOut`), and summarised below once labelled.
+The texts, their kinds, lengths and the documents chosen are summarised below (the run's report,
+`imported/_work/long-texts/select-report.json`, `heldOut`, is not committed).
+
+## The 100 texts
+
+| Kind | Paragraphs |
+| --- | ---: |
+| request | 19 |
+| how-to | 12 |
+| scene description | 12 |
+| meeting notes | 10 |
+| news report | 10 |
+| encyclopedic | 10 |
+| answer prose | 9 |
+| meeting transcript | 8 |
+| story | 5 |
+
+Paragraph lengths: from 40 to 389 words,
+median 90. Documents: AMI ES2015a transcript, opening (88 rows, 2,109 words); Affordable Care Act (16 rows, 1,004 words); Fort Eustis (22 rows, 1,550 words); The Art of Public Speaking, chapter 5 (23 rows, 1,150 words); The Adventures of Tom Sawyer, chapter 19 (19 rows, 1,138 words). In all 263 rows. Making the
+held-out groups whole left 112 rows of the same dialogues, meetings, articles and chapters out of the training import.
+
+## Labels (2026-11-29)
+
+| Count | What |
+| ---: | --- |
+| 260 | rows for which Codex (`gpt-6.2-sol`) wrote a circuit that passes `validateSyntax` (texts over 250 words cut and joined as described in the training README; `cuts.jsonl` lists the cuts) |
+| 256 | of those judged (`judge-batch.mjs --mode full`, same model): 228 accepted, 28 rejected and replaced by the judge's valid correction |
+| 256 | labels in total (`source` and `accepted_by` "codex") |
+| 7 | rows with no label: 3 with no valid circuit, 4 with no usable verdict |
+
+As in the rest of `nlu/`, the self-check is the same model judging its own circuits, not an independent measure.
+Details: `soplang-nlu/eval-results/2026-11-29-long-texts-codex/`.
 
 ## Layout
 
