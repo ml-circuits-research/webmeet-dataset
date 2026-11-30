@@ -47,10 +47,10 @@ held-out groups whole left 112 rows of the same dialogues, meetings, articles an
 
 | Count | What |
 | ---: | --- |
-| 260 | rows for which Codex (`gpt-6.2-sol`) wrote a circuit that passes `validateSyntax` (texts over 250 words cut and joined as described in the training README; `cuts.jsonl` lists the cuts) |
-| 256 | of those judged (`judge-batch.mjs --mode full`, same model): 228 accepted, 28 rejected and replaced by the judge's valid correction |
-| 256 | labels in total (`source` and `accepted_by` "codex") |
-| 7 | rows with no label: 3 with no valid circuit, 4 with no usable verdict |
+| 262 | rows for which Codex (`gpt-6.2-sol`) wrote a circuit that passes `validateSyntax` (texts over 250 words cut and joined as described in the training README; `cuts.jsonl` lists the cuts) |
+| 258 | of those judged (`judge-batch.mjs --mode full`, same model): 230 accepted, 28 rejected (20 L3, 7 L1, 1 L6) and replaced by the judge's valid correction |
+| 258 | labels in total (`source` and `accepted_by` "codex") |
+| 5 | rows with no label: 1 with no valid circuit, 4 with no usable verdict |
 
 As in the rest of `nlu/`, the self-check is the same model judging its own circuits, not an independent measure.
 Details: `soplang-nlu/eval-results/2026-11-29-long-texts-codex/`.

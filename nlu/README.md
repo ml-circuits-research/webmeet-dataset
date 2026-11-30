@@ -29,6 +29,7 @@ taken. Before labelling, `sop` is empty and `source` names the corpus. A labelle
 | `banking77/` | 1,500 | Banking77 test split (CC BY 4.0) |
 | `nvbench/` | 1,000 | nvBench chart requests, one phrasing per chart (MIT) |
 | `taskmaster-1/` | 500 | Taskmaster-1 self-dialogs, user turns of at least 5 words (CC BY 4.0) |
+| `long-texts/` | 263 | 100 long texts (95 paragraphs of 40-400 words and 5 documents of 1,000-3,000 words) of nine permissive corpora, chosen for diversity; see `long-texts/README.md` |
 
 ## How the messages were chosen
 

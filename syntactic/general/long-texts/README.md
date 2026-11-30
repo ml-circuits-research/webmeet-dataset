@@ -87,9 +87,38 @@ ends at a point other than the cut points above, and a text with no cut point st
 texts were cut (most of them long paragraphs of Gutenberg documents). The pilot is in
 `soplang-nlu/eval-results/2026-11-29-long-texts-codex/pilot/`.
 
-## Labels
+## Labels (2026-11-29)
 
-The circuits are written by Codex and kept only when `validateSyntax(text, sop).valid`; `source` and `accepted_by`
-are `codex`. A judge pass (`judge-batch.mjs --mode full`, the same model) reads all of `nlu/long-texts/` and a random
-sample of 300 rows of this folder; a rejected circuit is replaced by the judge's valid correction. Rows without a
-valid circuit keep an empty `sop`.
+The circuits are written by Codex (`gpt-6.2-sol`, effort medium, 40 rows per call) and kept only when
+`validateSyntax(text, sop).valid`; `source` and `accepted_by` are `codex`. A row without a valid circuit after three
+attempts keeps an empty `sop`.
+
+| Count | What |
+| ---: | --- |
+| 6,101 | rows (3,705 paragraphs, 2,396 paragraphs of 41 documents) |
+| 6,063 | with a valid circuit (99.4%; about 90% at the first attempt) |
+| 300 | rows in the judged random sample (seeded by text, fixed before the run); 289 got a verdict (`judge-batch.mjs --mode full`, the same model): 246 accepted (85%), 43 rejected (33 L3, 9 L1, 1 L2) and replaced by the judge's valid correction |
+
+Validity hardly depends on length: 99.4% for rows under 40 words and for 40–79 words, 99.6% for 80–149, 99.1% for
+150–249, 97.3% for 250–399 (cut texts 97.2%, whole texts 99.4%); by sentences, 99.5% for one sentence, 99.3% for 4–11,
+98.5% for 12 or more. The judges' rejections are about readings inside a sentence, not about length; the most common
+(about half) is an "and" or "or" between two modifiers of one noun ("political and social structure", "fruit and
+vegetable themes") written as a dependent or a discourse word, where the judge wants a coordination; then relative
+"who"/"which" kept only as a marker, a shared verb without `ellipsis`, and "Thank you for ..." written as imperative.
+The run, its logs and the analysis are in `soplang-nlu/eval-results/2026-11-29-long-texts-codex/`.
+
+## Ties across sentences: what the circuits do
+
+Measured over the 6,325 circuits of the run (texts of several sentences: 4,810, with on average 10.5 clauses and 4.5
+relations or coordinations between two clauses):
+
+| Sentence start | How it is written |
+| --- | --- |
+| "And", "But" | as the `conjunction` of a coordination of the clauses of the two sentences (And 67, But 113) or as a `discourse` word of the second sentence (And 162, But 90); both pass (rules.md) |
+| "So", "Then" | mostly `discourse` (So 203 of 219, Then 43 of 66), sometimes a coordination |
+| "However", "Also" | a `modifier` of the clause (76 of 88, 82 of 82) |
+| a pronoun ("It", "They", "He", "This") | a plain nominal of its own sentence; nothing ties it to its antecedent (the schema has no coreference wire) |
+
+So a later sentence is tied to an earlier one only through a coordination of their clauses; most sentences stand side
+by side in the order of the text, as rule L6 allows. A pass that adds ties across sentences (and across the cuts of
+`cuts.jsonl`) would start from these cases.
