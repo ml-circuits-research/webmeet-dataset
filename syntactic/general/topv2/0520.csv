@@ -11,8 +11,8 @@ events in baltimore,"@n1 syntax.nominal head=""events""
 @r1 syntax.relation marker=""in"" from=$n1 to=$n2
 @n2 syntax.nominal head=""baltimore""
 @c1 syntax.clause form=fragment complement=$n1",spacy+rvss,pick
-is my route home backed up,"@c1 syntax.clause form=interrogative verb=""is"" modifier=""backed"" modifier=""up"" subject=$n1
-@n1 syntax.nominal dependent=""my"" dependent=""route"" head=""home""",rvss,pick
+is my route home backed up,"@c1 syntax.clause form=interrogative auxiliary=""is"" modifier=""home"" verb=""backed"" modifier=""up"" subject=$n1
+@n1 syntax.nominal dependent=""my"" head=""route""",spacy,judge
 Set reminder for tomorrow's game,"@c1 syntax.clause form=imperative verb=""Set"" complement=$n1
 @n1 syntax.nominal head=""reminder""
 @r1 syntax.relation marker=""for"" from=$n1 to=$n3
@@ -26,9 +26,9 @@ Delete all reminders associated with the doctor,"@c1 syntax.clause form=imperati
 @n2 syntax.nominal dependent=""the"" head=""doctor""
 @r2 syntax.relation from=$c1 to=$c2",rvss,pick
 Temperature today around Palo Alto Celsius,"@n1 syntax.nominal head=""Temperature""
-@c1 syntax.clause form=fragment modifier=""today"" complement=$n1
-@r1 syntax.relation marker=""around"" from=$n1 to=$n2
-@n2 syntax.nominal dependent=""Palo"" dependent=""Alto"" head=""Celsius""",rvss,pick
+@c1 syntax.clause form=fragment modifier=""today"" modifier=""Celsius"" complement=$n1
+@r1 syntax.relation attachment=ambiguous marker=""around"" from=$c1 to=$n2
+@n2 syntax.nominal dependent=""Palo"" head=""Alto""",spacy,judge
 Music events in Seattle for this Friday,"@n1 syntax.nominal dependent=""Music"" head=""events""
 @r1 syntax.relation marker=""in"" from=$n1 to=$n2
 @n2 syntax.nominal head=""Seattle""
@@ -116,10 +116,12 @@ Remind me to water the plants on Friday,"@c1 syntax.clause form=imperative verb=
 @n2 syntax.nominal dependent=""the"" head=""plants""
 @r2 syntax.relation marker=""on"" from=$c2 to=$n3
 @n3 syntax.nominal head=""Friday""",spacy+rvss,agreement
-is the weather bad going to the park,"@c1 syntax.clause form=interrogative auxiliary=""is"" verb=""going"" subject=$n1
-@n1 syntax.nominal dependent=""the"" dependent=""weather"" head=""bad""
-@r1 syntax.relation marker=""to"" from=$c1 to=$n2
-@n2 syntax.nominal dependent=""the"" head=""park""",rvss,pick
+is the weather bad going to the park,"@c1 syntax.clause form=interrogative verb=""is"" modifier=""bad"" subject=$n1
+@n1 syntax.nominal dependent=""the"" head=""weather""
+@c2 syntax.clause form=nonfinite verb=""going""
+@r1 syntax.relation marker=""to"" from=$c2 to=$n2
+@n2 syntax.nominal dependent=""the"" head=""park""
+@r2 syntax.relation from=$c1 to=$c2",spacy,judge
 Set a repeating alarm for 6 am Monday through Friday only,"@c1 syntax.clause form=imperative verb=""Set"" modifier=""only"" complement=$n1 complement=$n3
 @n1 syntax.nominal dependent=""a"" dependent=""repeating"" head=""alarm""
 @r1 syntax.relation attachment=ambiguous marker=""for"" from=$c1 to=$n2
@@ -204,7 +206,7 @@ what is traffic like in houston,"@n1 syntax.nominal head=""what""
 @n2 syntax.nominal head=""traffic""
 @r1 syntax.relation marker=""like"" from=$c1 to=$n1
 @r2 syntax.relation marker=""in"" from=$c1 to=$n3
-@n3 syntax.nominal head=""houston""",spacy,pick
+@n3 syntax.nominal head=""houston""",spacy,judge
 is traffic heavy on colfax ave,"@c1 syntax.clause form=interrogative verb=""is"" modifier=""heavy"" subject=$n1
 @n1 syntax.nominal head=""traffic""
 @r1 syntax.relation marker=""on"" from=$c1 to=$n2
@@ -344,12 +346,11 @@ Tell Riley that the party has been moved to 8pm Tuesday,"@c1 syntax.clause form=
 Remind me to turn my paper in Friday at 2,"@c1 syntax.clause form=imperative verb=""Remind"" complement=$n1
 @n1 syntax.nominal head=""me""
 @r1 syntax.relation marker=""to"" from=$c1 to=$c2
-@c2 syntax.clause form=nonfinite verb=""turn"" complement=$n2
+@c2 syntax.clause form=nonfinite verb=""turn"" modifier=""in"" complement=$n2 complement=$n3
 @n2 syntax.nominal dependent=""my"" head=""paper""
-@r2 syntax.relation marker=""in"" from=$n2 to=$n3
 @n3 syntax.nominal head=""Friday""
-@r3 syntax.relation marker=""at"" from=$c2 to=$n4
-@n4 syntax.nominal head=""2""",rvss,pick
+@r2 syntax.relation marker=""at"" from=$n3 to=$n4
+@n4 syntax.nominal head=""2""",spacy,judge
 save this song please,"@c1 syntax.clause form=imperative verb=""save"" discourse=""please"" complement=$n1
 @n1 syntax.nominal dependent=""this"" head=""song""",spacy+rvss,pick
 how long is my drive to office,"@c1 syntax.clause form=interrogative modifier=""how"" modifier=""long"" verb=""is"" subject=$n1
@@ -466,7 +467,7 @@ What are pet friendly events in my area this weekend,"@n1 syntax.nominal head=""
 @n2 syntax.nominal dependent=""pet"" dependent=""friendly"" head=""events""
 @r1 syntax.relation marker=""in"" from=$n2 to=$n3
 @n3 syntax.nominal dependent=""my"" head=""area""
-@n4 syntax.nominal dependent=""this"" head=""weekend""",spacy+rvss,pick
+@n4 syntax.nominal dependent=""this"" head=""weekend""",spacy,judge
 Text my dad happy birthday.,"@c1 syntax.clause form=imperative verb=""Text"" complement=$n1 complement=$n2
 @n1 syntax.nominal dependent=""my"" head=""dad""
 @n2 syntax.nominal dependent=""happy"" head=""birthday""",spacy,pick
@@ -514,14 +515,15 @@ What will it be like in Yorkshire on Tuesday night?,"@n1 syntax.nominal head=""W
 @n4 syntax.nominal dependent=""Tuesday"" head=""night""",spacy+rvss,pick
 "Timer intervals of 1 minute active, 1 minute stopped, repeat","@n1 syntax.nominal dependent=""Timer"" head=""intervals""
 @r1 syntax.relation marker=""of"" from=$n1 to=$k1
-@n2 syntax.nominal dependent=""1"" head=""minute"" dependent=""active""
+@n2 syntax.nominal dependent=""1"" head=""minute""
+@c1 syntax.clause form=fragment modifier=""active"" complement=$n2
 @n3 syntax.nominal dependent=""1"" head=""minute""
-@c1 syntax.clause form=nonfinite verb=""stopped""
-@n4 syntax.nominal head=""repeat""
-@c2 syntax.clause form=fragment complement=$n1
-@r2 syntax.relation from=$n1 to=$n4
-@k1 syntax.coordination conjunct=$n2 conjunct=$n3
-@r3 syntax.relation from=$n3 to=$c1",spacy,pick
+@c2 syntax.clause form=nonfinite verb=""stopped""
+@c3 syntax.clause form=imperative verb=""repeat""
+@c4 syntax.clause form=fragment complement=$n1
+@k1 syntax.coordination conjunct=$c1 conjunct=$c5
+@c5 syntax.clause form=fragment complement=$n3
+@r2 syntax.relation from=$c5 to=$c2",judge,written
 Wake me up in 8 hours,"@c1 syntax.clause form=imperative verb=""Wake"" modifier=""up"" complement=$n1
 @n1 syntax.nominal head=""me""
 @r1 syntax.relation marker=""in"" from=$c1 to=$n2
