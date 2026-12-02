@@ -5,19 +5,19 @@ Messages typed to an application, each with a circuit in the SOP Lang notation t
 (spaCy, rVSS, brainVSS) are trained and measured on it. One row is one message with its circuit; a file holds at most
 100 messages.
 
-## What is here (counts of 2026-11-30)
+## What is here (message counts updated 2026-12-02)
 
 | Folder | Contents |
 | --- | --- |
 | `syntactic/drawing`, `diagram`, `document`, `calendar` | **The WebMeet messages**: 179,584 messages typed in the four tabs of the WebMeet app, 179,410 with a syntactic circuit. Every label was read or written by a judge, or is an agreement of readers from different sources. |
-| `syntactic/general/` | **The general training set**: 967,631 messages of public corpora with permissive licences and generated messages, in 21 folders (Taskmaster, SGD, TOPv2, TreeDST, SMCalFlow, MultiWOZ, PRESTO, CLINC150, SNIPS, MagicBrush, nvBench chart requests, Banking77, MASSIVE, long texts and others), all but 39 labelled. `nvbench-train/` (2,991 chart requests labelled by Codex, added 2026-12-01), `banking77-train/` (9,574 bank customer messages) and `massive-train/` (8,758 spoken assistant requests), both labelled by Codex and added 2026-12-02, have a `README.md`. Each folder has a `SOURCE.md` (`README.md` for the long texts) with the origin, the licence and the counts. About 40% of the labels are judged or agreed; the rest are provisional (see the next table). |
+| `syntactic/general/` | **The general training set**: 969,486 messages of public corpora with permissive licences and generated messages, in 22 folders (Taskmaster, SGD, TOPv2, TreeDST, SMCalFlow, MultiWOZ, PRESTO, CLINC150, SNIPS, MagicBrush, nvBench chart requests, Banking77, MASSIVE, long texts and others), all but 39 labelled. `nvbench-train/` (2,991 chart requests labelled by Codex, added 2026-12-01), `banking77-train/` (9,574 bank customer messages) and `massive-train/` (8,758 spoken assistant requests), both labelled by Codex and added 2026-12-02, have a `README.md`. The [syntax gap import](syntactic/general/gaps-2026-12-02/README.md) adds 1,855 self-checked examples with row-level source licences. Each folder has a `SOURCE.md` (`README.md` for the long texts) with the origin, the licence and the counts. About 40% of the labels are judged or agreed; the rest are provisional (see the next table). |
 | `nlu/` | **Held out, never trained on**: 16,000 messages of eight public corpora (MASSIVE, PRESTO, SMCalFlow, MTOP, Banking77, MagicBrush, nvBench, Taskmaster-1) and 263 long texts (`nlu/long-texts/`: paragraphs and whole documents). Their circuits are written by Codex and checked by a second Codex pass; no reader of soplang-nlu writes labels here. **The official benchmark** draws a fresh 10% of this folder at every run. Details: `nlu/README.md`. |
 | `legacy/semantic/` | **Legacy**: the WebMeet messages with their semantic circuits (`w.request` and related worlds), the first layer of this dataset, not worked on now. The four tab folders of `syntactic/` mirror it: same paths, same messages, same order. Details: [legacy/semantic/README.md](legacy/semantic/README.md). |
 | `annotations/syntax/v1/` | What the judges decided: `judged/` (every circuit a judge read, with the verdict and the reason, and every circuit a judge wrote), `verified/` (labels accepted by a verifier's score), `provisional/` (how provisional labels are chosen; their provenance files stay local), `reference/`. |
 | `tools/` | Checkers and import tools: `layers.mjs check` (the mirror, the 100-message limit, every text unique), `import-general.mjs`, `nlu-import/`, `long-texts/`, and the tools of the legacy layer (`check.mjs`, `review.mjs`). |
 | `imported/` | Local downloads and work files of the imports; not in git. |
 
-In all, `syntactic/` holds 1,147,215 messages (179,584 of WebMeet and 967,631 general) and `nlu/` holds 16,263.
+In all, `syntactic/` holds 1,149,070 messages (179,584 of WebMeet and 969,486 general) and `nlu/` holds 16,263.
 
 ## The columns
 
