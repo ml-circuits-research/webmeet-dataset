@@ -13,4 +13,4 @@ What was taken: 1,500 customer messages of the test split, sampled evenly across
 - duplicates and messages already in the dataset;
 - messages the spell checker would change (see `../README.md`).
 
-The rest of Banking77 is not imported.
+The train split is imported for training in `syntactic/general/banking77-train/` (owner's decision of 2026-12-02); no text of this folder or of the test split is there.
