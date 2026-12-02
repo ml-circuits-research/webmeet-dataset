@@ -10,7 +10,7 @@ These 1,855 messages in 19 CSV files give examples of constructions that were sp
 | [Tatoeba contributors, English detailed sentence export. Individual contributors and links are in sources.jsonl](https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_detailed.tsv.bz2) | 1,592 | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) |
 | [Tatoeba contributors, English CC0 sentence export](https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2) | 129 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
-The new rows are limited to CC0, attribution-only and Apache-2.0 sources. ShareAlike candidates were excluded. The text and its circuit carry the applicable row's source licence. [sources.jsonl](sources.jsonl) identifies each CSV row by filename, data-row number and SHA-256 of its text. It records the source group, licence, construction and self-check grade. The Stack Exchange entries credit authors and known last editors and link the question and its revision history. The Tatoeba entries identify the original sentence and credit the named contributor for CC BY sentences. Changes comprise extraction of a message, title or paragraph, whitespace normalization and the added syntax annotation. [Stack Exchange licensing](https://stackoverflow.com/help/licensing) · [Tatoeba licensing](https://tatoeba.org/en/downloads)
+The new rows are limited to CC0, attribution-only and Apache-2.0 sources. ShareAlike candidates were excluded. The text and its circuit carry the applicable row's source licence. [sources.jsonl](sources.jsonl) identifies each CSV row by filename, data-row number and SHA-256 of its text. It records the source group, licence, construction and self-check grade. The Tatoeba entries identify the original sentence and credit the named contributor for CC BY sentences. Changes comprise extraction of the message, whitespace normalization and the added syntax annotation. [Tatoeba licensing](https://tatoeba.org/en/downloads)
 
 ## Selection and labelling
 
@@ -21,6 +21,8 @@ Retrieval used all 47 audit probes and targeted grammatical analogues. Candidate
 The writer was `tests/benchmark/syntax/codex/write-batch.mjs`, followed by `judge-batch.mjs --mode full`, both with `gpt-6.2-sol` at medium effort. The first two writing packets used the December 2 convention revision `49bb7d6`. Later writing packets and every full self-check used the dispute clarifications in `1f0a0b3`. The second pass accepted 1,690 published circuits as written. The other 165 use its validated correction. The two passes use the same model. Only rows with a valid final circuit and a full verdict are published. The selection scripts, regexes, packets and logs are in the local `imported/_work/gaps-2026-12-02/` directory.
 
 ## Construction coverage
+
+The import covers 37 of the 47 constructions. Thirteen have at least 50 examples. Across 20 constructions, 334 rows match the original surface probe. The remaining 1,521 rows match the reviewed grammatical construction through a broader search.
 
 | Audit row | Original search | Construction reviewed | Original probe hits | Other construction matches | Total |
 | --- | --- | --- | ---: | ---: | ---: |
