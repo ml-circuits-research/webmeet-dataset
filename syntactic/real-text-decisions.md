@@ -1,0 +1,15 @@
+# Whole-turn label decisions · 2026-12-03
+
+The writer guide in `soplang-nlu/docs/schema/rules.md` and the judge rubric in `soplang-nlu/tests/benchmark/syntax/rules.md` contain the same rules and worked circuits under “Whole turns, lists and quoted material”.
+
+| Construction | Decision in syntax v3 |
+| --- | --- |
+| Paragraph or heading | Keep surface order. Read a verbal heading normally and a bare nominal heading as a fragment. Soft wraps preserve dependencies. Independent blocks need no tie. |
+| Question and answers offered | Keep the interrogative and every option. A bare nominal option is a fragment with a nominal complement. Layout supplies no answer or conjunction. |
+| Enumeration | Put a letter or numeral in its own nominal and tie it to the item by an unmarked relation. Preserve each item's internal grammar. |
+| Quotation after an instruction | Keep the instruction and read the passage's clauses in order. Use a relation for a quoted clause functioning as an argument. An independently presented passage may stand alongside the instruction. A short mentioned expression can be one nominal. |
+| Markdown and code | Retain the existing tokenizer's words. Cover visible word-like format symbols. A layout prefix may be a nominal tied to its part. Code mentioned as surface text may be a literal nominal, in a fragment if standalone. |
+
+## Owner questions
+
+Do downstream consumers need explicit document hierarchy, the extent of a quotation, or option membership independently recoverable from the circuit without the source layout? Syntax v3 records words, local ties and order. Typed document structure would be a schema decision. Labelling can proceed under the conventions above.

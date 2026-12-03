@@ -13,6 +13,8 @@ A file here has the name and the place of its source file: `syntactic/drawing/st
 | `sop2`, `source2`, `accepted_by2` | Optional: a second acceptable circuit of the message, with its source and how it was accepted (same values as above). |
 | `sop3`, `source3`, `accepted_by3` | Optional: a third acceptable circuit. |
 
+For whole turns with layout, use the [real-text decisions](real-text-decisions.md) alongside the syntax schema.
+
 ## Several acceptable circuits: variants
 
 A message may have more than one acceptable syntactic circuit (owner's decision of 2026-11-29). A row holds up to three, its *variants*: the primary label in `sop`, and up to two further variants in `sop2` and `sop3`. The full header is
