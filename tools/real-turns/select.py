@@ -1,10 +1,8 @@
 """Build v2's added REAL rows and pending writer parts. Run with python -I and installed PyArrow."""
 import csv
-import hashlib
 import json
 import re
 import runpy
-import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -113,6 +111,7 @@ def collect():
 
 
 def build():
+    # A rebuild can update the contents of pending packets, including the final partial part.
     data, reserved = collect()
     public = []
     for line in (repo/'eval-results/2026-12-03-public-prompts/prompts.jsonl').read_text().splitlines():
@@ -161,6 +160,9 @@ def build():
                 writer=csv.writer(f)
                 writer.writerow(['n','text','source_id','group_id'])
                 writer.writerows((i+1,r['text'],r['source_id'],r['group']) for i,r in enumerate(rows[offset:offset+100]))
+        for old in folder.glob('*.csv.pending'):
+            if int(old.name.split('.')[0]) > (len(rows)+99)//100:
+                old.unlink()
     realdir=run/'real'
     realdir.mkdir(exist_ok=True)
     (realdir/'sample.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in real))
