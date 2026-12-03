@@ -13,3 +13,5 @@ The writer guide in `soplang-nlu/docs/schema/rules.md` and the judge rubric in `
 ## Owner questions
 
 Do downstream consumers need explicit document hierarchy, the extent of a quotation, or option membership independently recoverable from the circuit without the source layout? Syntax v3 records words, local ties and order. Typed document structure would be a schema decision. Labelling can proceed under the conventions above.
+
+Should the single tokenizer word `cannot` receive a prescribed key when the text expresses both modality and negation? The current alignment permits one occurrence on one key. The rejection audit found judges asking for both roles. Choosing a canonical role or changing tokenization needs an owner decision.
