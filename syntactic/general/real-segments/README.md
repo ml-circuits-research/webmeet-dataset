@@ -14,15 +14,15 @@ Training labels for the syntax readers on real user text: sentences, list items 
 | Source | Rows (files) |
 | --- | ---: |
 | gsm8k | 10,895 (109) |
-| oasst2 | 4,074 (41) |
-| wildchat | 11,459 (115) |
-| All | 26,428 |
+| oasst2 | 4,208 (43) |
+| wildchat | 11,945 (120) |
+| All | 27,048 |
 
 | Accepted by | Rows |
 | --- | ---: |
 | agreement | 20,849 |
 | judge, spaCy's circuit in `sop` | 5,579 |
-| judge, rVSS's circuit in `sop` (spaCy's rejected or missing) | 0 |
+| judge, rVSS's circuit in `sop` (spaCy's rejected or missing) | 620 |
 | of these, rows with a second accepted circuit in `sop2` | 0 |
 
 ## Stated quality
@@ -45,8 +45,8 @@ On the larger judged set (the rows accepted by `judge`): first stage, spaCy's ci
 | spaCy, oasst2 | 734 of 1,109 (66.2%) |
 | spaCy, wildchat | 2,469 of 4,829 (51.1%) |
 | rVSS, gsm8k | 0 of 0 (-%) |
-| rVSS, oasst2 | 0 of 0 (-%) |
-| rVSS, wildchat | 0 of 0 (-%) |
+| rVSS, oasst2 | 134 of 370 (36.2%) |
+| rVSS, wildchat | 486 of 2,322 (20.9%) |
 
 A judge's acceptance is a verdict of one model, not a human annotation. Rows accepted by agreement had no judge: about one in twenty is expected to be wrong.
 
@@ -60,8 +60,8 @@ A judge's acceptance is a verdict of one model, not a human annotation. Rows acc
 | Repeats a text already taken (exact text) | 0 |
 | Neither reader wrote a valid circuit (`validateSyntax`) | 1 |
 | Agreement that the judge rejected (calibration only) | 0 |
-| Judged, no circuit accepted | 70 |
-| Not judged yet, or waiting for the second stage (rVSS after a rejected spaCy circuit) | 34,820 |
+| Judged, no circuit accepted | 2,142 |
+| Not judged yet, or waiting for the second stage (rVSS after a rejected spaCy circuit) | 32,128 |
 
 ## Sources and licences
 

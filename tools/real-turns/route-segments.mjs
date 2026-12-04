@@ -2,6 +2,7 @@
 //   node tools/real-turns/route-segments.mjs stats
 //   node tools/real-turns/route-segments.mjs sample [--per 100] [--seed real-segments-calibration-1]
 //   node tools/real-turns/route-segments.mjs packets --stage spacy|rvss [--max 9000] [--sources wildchat,oasst2,gsm8k]
+//       [--min-words 15 --max-words 40 --longest-first yes|count]
 //   node tools/real-turns/route-segments.mjs export
 // Input: imported/_work/real-segments-v1/read/<reader>/<source>/NNNN.jsonl (read-segments.mjs), readers spacy and rvss.
 // Classes of a segment: agree (both readers wrote a valid circuit with the same core, the form the benchmark
@@ -161,8 +162,21 @@ if (action === 'packets') {
   const {grade} = verdictsOf(), {keep, left} = eligible()
   const wanted = keep.filter(r => r.kind !== 'agree' && (stage === 'spacy' ? r.spacy && !grade.has(r.text + '\0' + r.spacyCore)
     : r.rvss && !grade.has(r.text + '\0' + r.rvssCore) && (!r.spacy || (grade.has(r.text + '\0' + r.spacyCore) && !accepting(grade.get(r.text + '\0' + r.spacyCore))))))
+  // --min-words / --max-words keep segments of that many words (split at spaces); --longest-first fills the cap with
+  // the longest segments first (by --sources order, then length) instead of whole pool files.
+  const words = text => text.split(/\s+/u).filter(Boolean).length
+  let wantedNow = wanted.filter(r => words(r.text) >= Number(named['min-words'] ?? 0) && words(r.text) <= Number(named['max-words'] ?? Infinity))
+  if (named['longest-first']) {
+    wantedNow = wantedNow.sort((a, b) => rankOf(a.source) - rankOf(b.source) || words(b.text) - words(a.text))
+    const lengths = {}
+    for (const r of wantedNow) { const k = r.source + ' ' + (words(r.text) <= 20 ? '15-20' : words(r.text) <= 30 ? '21-30' : '31-40'); lengths[k] = (lengths[k] ?? 0) + 1 }
+    console.log(JSON.stringify({notJudgedYet: wantedNow.length, byLength: lengths}))
+    if (named['longest-first'] === 'count') process.exit(0)
+    wantedNow = wantedNow.slice(0, Math.max(0, max))
+  }
+  const capped = Boolean(named['longest-first'])
   const bySource = new Map()
-  for (const r of wanted) { const k = r.source + '/' + r.file; if (!bySource.has(k)) bySource.set(k, []); bySource.get(k).push(r) }
+  for (const r of wantedNow) { const k = r.source + '/' + r.file; if (!bySource.has(k)) bySource.set(k, []); bySource.get(k).push(r) }
   const dir = join(work, 'judge', stage)
   let total = 0, added = 0, waiting = 0
   mkdirSync(dir, {recursive: true})
@@ -171,12 +185,12 @@ if (action === 'packets') {
     const [source, file] = k.split('/'), target = join(dir, source, file.replace('.jsonl', '.circuits.jsonl'))
     const have = new Set(lines(target).map(r => r.n)), more = (bySource.get(k) ?? []).filter(r => !have.has(r.n))
     if (!more.length) continue
-    if (!have.size && total >= max) { waiting += more.length; continue }
+    if (!capped && !have.size && total >= max) { waiting += more.length; continue }
     mkdirSync(dirname(target), {recursive: true})
     appendFileSync(target, more.map(r => JSON.stringify({n: r.n, text: r.text, sop: r[stage]})).join('\n') + '\n')
     total += more.length; added += more.length
   }
-  console.log(JSON.stringify({stage, added, inPackets: total, waitingForAPacket: waiting, leftOut: left}))
+  console.log(JSON.stringify({stage, added, inPackets: total, waitingForAPacket: capped ? wanted.length - added : waiting, leftOut: left}))
 }
 
 if (action === 'export') {
