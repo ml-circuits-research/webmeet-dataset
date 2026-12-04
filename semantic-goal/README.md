@@ -45,10 +45,10 @@ Columns: `context`, `input`, `goal1` … `goalN` as above, then four more column
 
 | Column | Contents |
 | --- | --- |
-| `written_by` | Who wrote the circuits: `codex-gpt-6.2-sol`. |
+| `written_by` | Who wrote the circuits: `codex-gpt-6.2-sol`, or `goal-rules-d4cecdd` (the rules baseline `soplang-nlu/strategies/goal-rules` at commit `d4cecdd`). |
 | `accepted_by` | Who accepted every goal of the row: `codex-gpt-6.2-sol` (the judge of `soplang-nlu/tests/benchmark/semantic-goal/judge.mjs`). |
 | `rules` | The `soplang-nlu` commit of the judge's rules under which the goals were accepted. The owner changed the form on 2026-12-04 at 18:49 and 19:03 (`7873104`, `e7511f0`: settled cases 18 to 21); rows accepted under `2bd2b84` follow the earlier rules and are to be judged again. |
-| `source_id` | The `source_id` of the row in `real-pending/`; empty for sentence rows. |
+| `source_id` | The `source_id` of the row in `real-pending/`; for sentence rows of `real-segments/`, the upstream id from `../syntactic/general/real-segments/sources.jsonl` (rows appended from 2026-12-04 evening); empty for the other sentence rows. |
 
 **Converted rows (2026-12-04, owner: no linking word is a key).** The rows of `train/`, `seed/` and `benchmark-1/`
 were written when an undecided linking word could stay as its own key (`for=`, `of=`, `in=`, `until=`, …). They were
@@ -60,6 +60,12 @@ mechanical rule), `rule-role` (a word with one role in `worlds/en.goal/linking.s
 closed list), joined by `|`; empty for a row that held no linking-word key. The run, the rule and the counts are in
 `soplang-nlu/eval-results/2026-12-04-semantic-goal-relations/README.md`. Running `store-train.mjs` again writes
 `train/` from the run folders, without the conversion: convert again after it.
+
+**Rows appended without rewriting (2026-12-04 evening).** 317 sentence rows written by the rules baseline, checked by
+DeepSeek and accepted by Codex (`soplang-nlu/eval-results/2026-12-04-semantic-goal-route2/`) were added by
+`soplang-nlu/tests/benchmark/semantic-goal/append-train.mjs`, which fills the last file of a folder and continues the
+numbering, so the conversion above stays. They were written in the form without linking-word keys (every goal passes
+the current form check), so their `converted` is empty. `train/` now holds 4,459 rows (4,142 + 317).
 
 A row is kept only when every goal passes the form check of `soplang-nlu/lib/semantic-goal.mjs` and the judge accepts
 every goal. The rows left out are listed with the reason in `train/left-out.jsonl` (found by their text). The files
