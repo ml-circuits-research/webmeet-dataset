@@ -50,6 +50,17 @@ Columns: `context`, `input`, `goal1` … `goalN` as above, then four more column
 | `rules` | The `soplang-nlu` commit of the judge's rules under which the goals were accepted. The owner changed the form on 2026-12-04 at 18:49 and 19:03 (`7873104`, `e7511f0`: settled cases 18 to 21); rows accepted under `2bd2b84` follow the earlier rules and are to be judged again. |
 | `source_id` | The `source_id` of the row in `real-pending/`; empty for sentence rows. |
 
+**Converted rows (2026-12-04, owner: no linking word is a key).** The rows of `train/`, `seed/` and `benchmark-1/`
+were written when an undecided linking word could stay as its own key (`for=`, `of=`, `in=`, `until=`, …). They were
+converted to the form of `soplang-nlu/docs/semantic-goal/form.md`, settled case 23 (every link a standard role; order
+and position as `relation=` on the thing's wire) by `soplang-nlu/tests/benchmark/semantic-goal/relations.mjs`. The
+last column `converted` says how a row was changed, so it can be judged again: `relation` (a relation word, by the
+mechanical rule), `rule-role` (a word with one role in `worlds/en.goal/linking.sop`: `per` -> `rate`, `than` ->
+`standard`, `about` -> `topic`, …), `deepseek-role` (a word with several meanings, its role chosen by DeepSeek from a
+closed list), joined by `|`; empty for a row that held no linking-word key. The run, the rule and the counts are in
+`soplang-nlu/eval-results/2026-12-04-semantic-goal-relations/README.md`. Running `store-train.mjs` again writes
+`train/` from the run folders, without the conversion: convert again after it.
+
 A row is kept only when every goal passes the form check of `soplang-nlu/lib/semantic-goal.mjs` and the judge accepts
 every goal. The rows left out are listed with the reason in `train/left-out.jsonl` (found by their text). The files
 are written anew from the run folder by `soplang-nlu/tests/benchmark/semantic-goal/store-train.mjs`; the writing,
