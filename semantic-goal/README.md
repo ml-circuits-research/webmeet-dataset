@@ -20,7 +20,23 @@ A session of several turns is several rows: the `context` of a row is the text o
 
 | File | Contents |
 | --- | --- |
+| `benchmark-1/0001.csv` | 100 held-out real rows, written and judged circuits; evaluation only (see below). |
 | `seed/0001.csv` | 26 rows (41 circuits) written by hand on 2026-12-04 to fix the form by example: a reference decided across turns, a word problem, a task with constraints, a standing constraint, an attachment before and after its instruction, an undecided reference, a reminder with an inner task, a fragment completed from the earlier question, new and known things, a dependence between requests, a passive, a possessive, a system and a response message, a condition, an expressive, joined names, a yes-or-no question, a necessity. The texts are invented placeholders; labelled real sessions will replace them. |
+
+## Benchmark 1: held out, evaluation only
+
+`benchmark-1/0001.csv` holds 100 real rows with goal circuits written by Claude Opus following the specification and judged by Codex
+(`gpt-6.2-sol`), in the columns of the seed
+(`context`, `input`, `goal1` … `goalN`). **Evaluation only:** nothing may be trained or tuned on these rows. They come
+from held-out text only: 40 long inputs (100 words or more, 15 of them 300 or more) and 30 medium inputs (20 to 99
+words) from the 1,600 held-out real turns of `soplang-nlu/eval-results/2026-12-04-official-2/real/` (WildChat-1M,
+MT-Bench, IFEval, OpenAssistant oasst2, GSM8K; ARC left out for its share-alike licence), and 30 rows with a context
+from the held-out `real-pending-eval/oasst2`. Rows that hold a credential or contact details, and rows whose input is
+also in `real-pending/`, are left out. The rows were drawn by `soplang-nlu/tests/benchmark/semantic-goal/sample.mjs`
+(fixed seed; a later batch skips every input of a `benchmark-*` folder), the circuits were turned into rows by
+`write-rows.mjs` beside it, and judged by `judge.mjs` there. Verdicts, disputes and the measurement of the rules
+baseline: `soplang-nlu/eval-results/2026-12-04-semantic-goal-1/`. The licences are those of the sources: see
+`real-pending-eval/*/ATTRIBUTION.md` and `soplang-nlu/eval-results/2026-12-04-official-2/real/sources/`.
 
 ## Real sessions, unlabelled
 
