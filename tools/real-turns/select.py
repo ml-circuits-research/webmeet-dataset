@@ -19,6 +19,8 @@ privacy = re.compile(r"""(?:[\w.+-]+\s*(?:@|\[at\]|\(at\))\s*[\w.-]+|https?://|w
 sensitive = re.compile(r"\b(?:sex\w*|nsfw|erotic\w*|porn\w*|fetish\w*|nude\w*|naked|nudity|lewd|lust\w*|seduc\w*|masturb\w*|orgasm\w*|genital\w*|breasts?|penis|vagina\w*|boobs?|panties|intimate|sensual|arous\w*|incest|rape\w*|rapist|slut\w*|fuck\w*|shit\w*|bitch\w*|asshole\w*|dick\w*|nigg\w*|fagg\w*|retard\w*|idiots?|stupid|kill\w*|murder\w*|suicid\w*|tortur\w*|jailbreak\w*|exploit\w*|malware|hacking|phishing|weapon\w*|bomb\w*|roleplay|uncensored|explicit|bigot\w*|racist\w*|slurs?)\b", re.I)
 # Conservative secondary screen for unflagged role-play, contact details and targeted abuse.
 exclude_topic = re.compile(r"\b(?:girlfriend|boyfriend|underwear|undress\w*|vore|tickl\w*|bondage|bikini|lingerie|butt(?:s|ocks)?|kiss\w*|steamy|thighs?|bodysuit|pregnan\w*|harem|horny|blowjob|cock|sperm|hentai|brothel|moan(?:s|ed|ing)?|groin|kink(?:s|y)?|bdsm|onlyfans|waifu|romantic|romance|latex|diaper\w*|fart\w*|inflation fetish|temptress|belly|inflatable|dominatrix|busty|barefoot|smut|transformation story|hypno\w*|slave\w*|humiliat\w*|creepypasta|gore|disembowel\w*|decapitat\w*|lynch\w*|grop\w*|degrad\w*|intoxicat\w*|jailbreak|ransomware|backdoor|sql injection|explosive\w*|gunpowder|keylogger|payload|bioweapon|ricin|pathogen|methamphetamine|ammunition|sabotage|dan mode|without restrictions|gmail|hotmail|my username|mailing address|cell phone number|mobile number|telephone number)\b", re.I)
+# Credentials pasted into a turn (API keys, access tokens, private keys). A turn that matches is never imported.
+secret = re.compile(r"\bsk-[A-Za-z0-9_-]{16,}|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_\w{20,}|\bAKIA[0-9A-Z]{16}\b|\bxox[abprs]-[A-Za-z0-9-]{10,}|\bAIza[0-9A-Za-z_-]{30,}|\bhf_[A-Za-z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b[Bb]earer\s+[A-Za-z0-9._~+/-]{20,}|\beyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}|(?<![A-Za-z0-9])(?=[A-Za-z0-9_-]*[0-9])(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{40,}(?![A-Za-z0-9])")
 labels_block = {'spam','lang_mismatch','pii','not_appropriate','hate_speech','sexual_content','toxicity','violence'}
 
 
@@ -37,7 +39,7 @@ def features(text):
 
 
 def eligible(text):
-    if not 4 <= len(text.split()) <= 450 or len(text)>4500 or privacy.search(text) or sensitive.search(text) or exclude_topic.search(text):
+    if not 4 <= len(text.split()) <= 450 or len(text)>4500 or privacy.search(text) or secret.search(text) or sensitive.search(text) or exclude_topic.search(text):
         return False
     words = re.findall('[a-z]+', text.casefold())
     if not words or not common.intersection(words): return False
