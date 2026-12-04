@@ -1,0 +1,74 @@
+# Real segments labelled by reader agreement and by a judge
+
+Training labels for the syntax readers on real user text: sentences, list items and other segments cut from real user turns of WildChat, OpenAssistant oasst2 and GSM8K (training split only; the pool is described in [../real-turns-pending/README.md](../real-turns-pending/README.md)). Each segment was read by two readers of soplang-nlu, spaCy and rVSS, and its circuit is kept here when one of these holds:
+
+| How it was accepted | What it means |
+| --- | --- |
+| `agreement` | Both readers wrote a valid circuit with the same core (the form the benchmark compares). The row holds spaCy's circuit; `source` is `spacy+rvss`. No judge read it. |
+| `judge` | The readers wrote different circuits (or only one reader wrote a valid one) and the judge (Codex `gpt-6.2-sol`, medium effort, verdict mode of soplang-nlu `tests/benchmark/syntax/codex/judge-batch.mjs`) accepted the circuit of `source` (`spacy` or `rvss`). When both readers' different circuits were accepted, spaCy's is in `sop` and rVSS's in `sop2`. |
+
+**This folder grows.** It is written by `node tools/real-turns/route-segments.mjs export` from the readings and verdicts kept locally under `imported/_work/real-segments-v1/` (not in git). A re-run keeps the rows already here in their order, fills a second circuit when a new verdict accepts one, and appends new rows; so far 211 of the 314 pool files are read by both readers. Last export: 2026-12-04.
+
+## Counts
+
+| Source | Rows (files) |
+| --- | ---: |
+| gsm8k | 6,739 (68) |
+| oasst2 | 2,488 (25) |
+| wildchat | 5,366 (54) |
+| All | 14,593 |
+
+| Accepted by | Rows |
+| --- | ---: |
+| agreement | 14,198 |
+| judge, spaCy's circuit in `sop` | 395 |
+| judge, rVSS's circuit in `sop` (spaCy's rejected or missing) | 0 |
+| of these, rows with a second accepted circuit in `sop2` | 0 |
+
+## Stated quality
+
+The judge graded a calibration sample drawn at random from every class (the same segments form the fixed dev set of soplang-nlu `eval-results/2026-12-04-real-segments-dev/`, which is therefore left out here). Grades L8, L9 and L10 accept a circuit; L1 to L6 reject it with the kind of error.
+
+| Class of segment | Circuits the judge accepted |
+| --- | --- |
+| agree: the readers wrote the same core (the rows accepted by `agreement`; their expected share of acceptable circuits) | 285 of 300 (95.0%) |
+| differ: spaCy's circuit | 205 of 300 (68.3%) |
+| differ: rVSS's circuit | 92 of 300 (30.7%) |
+| one valid circuit only, spaCy's | 47 of 74 (63.5%) |
+| one valid circuit only, rVSS's | 0 of 3 (0.0%) |
+
+On the larger judged set (the rows accepted by `judge`): first stage, spaCy's circuit of every differ and one segment; second stage, rVSS's circuit where the judge rejected spaCy's or spaCy had none.
+
+| Stage and source | Circuits the judge accepted |
+| --- | --- |
+| spaCy, gsm8k | 595 of 780 (76.3%) |
+| spaCy, oasst2 | 0 of 0 (-%) |
+| spaCy, wildchat | 0 of 0 (-%) |
+| rVSS, gsm8k | 0 of 0 (-%) |
+| rVSS, oasst2 | 0 of 0 (-%) |
+| rVSS, wildchat | 0 of 0 (-%) |
+
+A judge's acceptance is a verdict of one model, not a human annotation. Rows accepted by agreement had no judge: about one in twenty is expected to be wrong.
+
+## Left out
+
+| Reason | Segments |
+| --- | ---: |
+| In the real-segment dev set (soplang-nlu `eval-results/2026-12-04-real-segments-dev/`) | 679 |
+| Matches an evaluation text (webmeet-dataset `nlu/`, the inputs of soplang-nlu `eval-results/2026-12-04-official-2/` and `2026-12-03-public-prompts/`, the locked dev and fresh-f lists of the v11 brainVSS export), whole or as a sentence or line of it, after lower-casing and collapsing spaces, or as letters and digits only | 302 |
+| Text already labelled elsewhere in `syntactic/` | 47 |
+| Repeats a text already taken (exact text) | 0 |
+| Neither reader wrote a valid circuit (`validateSyntax`) | 0 |
+| Agreement that the judge rejected (calibration only) | 0 |
+| Judged, no circuit accepted | 0 |
+| Not judged yet, or waiting for the second stage (rVSS after a rejected spaCy circuit) | 26,314 |
+
+## Sources and licences
+
+| Source | Licence |
+| --- | --- |
+| [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M), Zhao et al., Allen Institute for AI (2024): first user turns | [ODC-BY-1.0](wildchat/LICENSE) ([attribution](wildchat/ATTRIBUTION.md)) |
+| [OpenAssistant oasst2](https://huggingface.co/datasets/OpenAssistant/oasst2), OpenAssistant contributors and Köpf et al. (2023): human prompter messages | [Apache-2.0](oasst2/LICENSE) ([attribution](oasst2/ATTRIBUTION.md)) |
+| [GSM8K](https://huggingface.co/datasets/openai/gsm8k), OpenAI and Cobbe et al. (2021): questions of the train split | [MIT](gsm8k/LICENSE) ([attribution](gsm8k/ATTRIBUTION.md)) |
+
+Each row's text and circuit carry its source's licence. [sources.jsonl](sources.jsonl) identifies every row by file and row number with the SHA-256 of its text, the upstream ID (`source_id`), the turn it was cut from (`turn`: file and row of `../real-turns-pending/`), the segment's place in the turn (`segment`, from 0), its class and licence. Changes: the turn was cut into segments and the syntax annotation was added; the words are the source's.
