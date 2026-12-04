@@ -1,7 +1,7 @@
 // Compare the readers' circuits on the real segments, prepare judge packets and export training labels.
 //   node tools/real-turns/route-segments.mjs stats
 //   node tools/real-turns/route-segments.mjs sample [--per 100] [--seed real-segments-calibration-1]
-//   node tools/real-turns/route-segments.mjs packets --stage spacy|rvss [--max 9000]
+//   node tools/real-turns/route-segments.mjs packets --stage spacy|rvss [--max 9000] [--sources wildchat,oasst2,gsm8k]
 //   node tools/real-turns/route-segments.mjs export
 // Input: imported/_work/real-segments-v1/read/<reader>/<source>/NNNN.jsonl (read-segments.mjs), readers spacy and rvss.
 // Classes of a segment: agree (both readers wrote a valid circuit with the same core, the form the benchmark
@@ -146,11 +146,13 @@ function eligible() {
   return {keep, left, files: held.files}
 }
 // Pool files in an order that interleaves the sources by their size (file k of m at position (k + 0.5) / m).
+// --sources wildchat,oasst2,gsm8k takes the sources one after the other in that order (the first one first).
+const priority = named.sources ? named.sources.split(',') : null, rankOf = source => priority ? (priority.includes(source) ? priority.indexOf(source) : priority.length) : 0
 const fileOrder = list => {
   const files = {}
   for (const r of list) (files[r.source] ??= new Set()).add(r.file)
   return Object.entries(files).flatMap(([source, set]) => [...set].sort().map((file, k, all) => ({key: source + '/' + file, pos: (k + 0.5) / all.length, source})))
-    .sort((a, b) => a.pos - b.pos || a.source.localeCompare(b.source)).map(f => f.key)
+    .sort((a, b) => rankOf(a.source) - rankOf(b.source) || a.pos - b.pos || a.source.localeCompare(b.source)).map(f => f.key)
 }
 
 if (action === 'packets') {
