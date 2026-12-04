@@ -17,14 +17,17 @@ My sister Anna lives in Rome.,How many days are there in February?,"@g1 semantic
 @t1 semantic-goal.task concept=""poem"" property=""short"" topic=""autumn""
 @g2 semantic-goal.constraint concept=""use"" agent=assistant theme=$c1
 @c1 semantic-goal.constraint concept=""line"" maximum=8
-@g3 semantic-goal.constraint concept=""mention"" polarity=negative agent=assistant theme=""leaf""","@g1 semantic-goal.constraint concept=""use"" agent=assistant theme=$c1
-@c1 semantic-goal.constraint concept=""line"" maximum=8","@g1 semantic-goal.constraint concept=""mention"" polarity=negative agent=assistant theme=""leaf"""
+@g3 semantic-goal.constraint concept=""mention"" polarity=negative agent=assistant theme=$c2
+@c2 semantic-goal.constraint concept=""leaf"" quantity=several","@g1 semantic-goal.constraint concept=""use"" agent=assistant theme=$c1
+@c1 semantic-goal.constraint concept=""line"" maximum=8","@g1 semantic-goal.constraint concept=""mention"" polarity=negative agent=assistant theme=$c1
+@c1 semantic-goal.constraint concept=""leaf"" quantity=several"
 Write a short poem about autumn. Use at most eight lines. Do not mention leaves.,Now translate it into French.,"@g1 semantic-goal.task concept=""translate"" agent=assistant theme=$t1 destination=""French"" given=$g3 given=$g4 depends=$g2
 @t1 semantic-goal.task concept=""poem"" property=""short"" topic=""autumn""
 @g2 semantic-goal.task concept=""write"" agent=assistant theme=$t1
 @g3 semantic-goal.constraint concept=""use"" agent=assistant theme=$c1
 @c1 semantic-goal.constraint concept=""line"" maximum=8
-@g4 semantic-goal.constraint concept=""mention"" polarity=negative agent=assistant theme=""leaf""",,
+@g4 semantic-goal.constraint concept=""mention"" polarity=negative agent=assistant theme=$c2
+@c2 semantic-goal.constraint concept=""leaf"" quantity=several",,
 ,"From now on, answer in Romanian.","@g1 semantic-goal.constraint concept=""answer"" agent=assistant in=""Romanian""",,
 "From now on, answer in Romanian.",What is the capital of Australia?,"@g1 semantic-goal.query concept=""capital"" possessor=""Australia"" given=$g2
 @g2 semantic-goal.constraint concept=""answer"" agent=assistant in=""Romanian""",,
@@ -34,26 +37,31 @@ Write a short poem about autumn. Use at most eight lines. Do not mention leaves.
 ,Can you fix it?,"@g1 semantic-goal.task concept=""fix"" agent=assistant theme=$q1
 @q1 semantic-goal.query concept=""it""",,
 ,Thanks! Remind me to call the dentist tomorrow and tell me what time my first meeting is.,"@g1 semantic-goal.expressive concept=""thanks""","@g1 semantic-goal.task concept=""remind"" agent=assistant theme=$t1 recipient=user
-@t1 semantic-goal.task concept=""call"" agent=user theme=""dentist"" time=""tomorrow""","@g1 semantic-goal.query concept=""tell"" agent=assistant theme=$q1 recipient=user
+@t1 semantic-goal.task concept=""call"" agent=user theme=$q1 time=""tomorrow""
+@q1 semantic-goal.query concept=""dentist""","@g1 semantic-goal.query concept=""tell"" agent=assistant theme=$q1 recipient=user
 @q1 semantic-goal.query concept=""meeting"" property=""first"" possessor=user time=asked"
 What is the weather in Rome tomorrow?,And in Paris?,"@g1 semantic-goal.query concept=""weather"" location=""Paris"" time=""tomorrow""",,
 ,I am planning a birthday party for my daughter. She is turning seven and loves dinosaurs.,"@g1 semantic-goal.info concept=""plan"" tense=present aspect=progressive agent=user theme=$i1
 @i1 semantic-goal.info concept=""party"" property=""birthday"" for=$q1
 @q1 semantic-goal.query concept=""daughter"" possessor=user","@g1 semantic-goal.info concept=""turn"" tense=present aspect=progressive agent=$q1 theme=7
-@q1 semantic-goal.query concept=""daughter"" possessor=user","@g1 semantic-goal.info concept=""love"" tense=present agent=$q1 theme=""dinosaur""
-@q1 semantic-goal.query concept=""daughter"" possessor=user"
+@q1 semantic-goal.query concept=""daughter"" possessor=user","@g1 semantic-goal.info concept=""love"" tense=present agent=$q1 theme=$i1
+@q1 semantic-goal.query concept=""daughter"" possessor=user
+@i1 semantic-goal.info concept=""dinosaur"" quantity=several"
 I am planning a birthday party for my daughter. She is turning seven and loves dinosaurs.,Suggest three games for the party.,"@g1 semantic-goal.task concept=""suggest"" agent=assistant theme=$t1 given=$g2 given=$g3 given=$g4
 @t1 semantic-goal.task concept=""game"" quantity=3 for=$i1
 @i1 semantic-goal.info concept=""party"" property=""birthday"" for=$q1
 @q1 semantic-goal.query concept=""daughter"" possessor=user
 @g2 semantic-goal.info concept=""plan"" tense=present aspect=progressive agent=user theme=$i1
 @g3 semantic-goal.info concept=""turn"" tense=present aspect=progressive agent=$q1 theme=7
-@g4 semantic-goal.info concept=""love"" tense=present agent=$q1 theme=""dinosaur""",,
+@g4 semantic-goal.info concept=""love"" tense=present agent=$q1 theme=$i2
+@i2 semantic-goal.info concept=""dinosaur"" quantity=several",,
 ,Find the cheapest flight to Rome and book it.,"@g1 semantic-goal.query concept=""find"" agent=assistant theme=$q1
 @q1 semantic-goal.query concept=""flight"" most=""cheap"" destination=""Rome""","@g1 semantic-goal.task concept=""book"" agent=assistant theme=$q1 depends=$g2
 @q1 semantic-goal.query concept=""flight"" most=""cheap"" destination=""Rome""
 @g2 semantic-goal.query concept=""find"" agent=assistant theme=$q1",
-,The budget was not approved by the council.,"@g1 semantic-goal.info concept=""approve"" tense=past polarity=negative agent=""council"" theme=""budget""",,
+,The budget was not approved by the council.,"@g1 semantic-goal.info concept=""approve"" tense=past polarity=negative agent=$q1 theme=$q2
+@q1 semantic-goal.query concept=""council""
+@q2 semantic-goal.query concept=""budget""",,
 ,Kendall is counting her change.,"@g1 semantic-goal.info concept=""count"" tense=present aspect=progressive agent=""Kendall"" theme=$q1
 @q1 semantic-goal.query concept=""change"" possessor=""Kendall""",,
 "system: Answer in at most two sentences.
@@ -64,8 +72,9 @@ response: William Shakespeare wrote Hamlet around 1600.",When was he born?,"@g1 
 @q1 semantic-goal.query name=""William"" name=""Shakespeare""
 @g2 semantic-goal.constraint concept=""answer"" speaker=system agent=assistant in=$c1
 @c1 semantic-goal.constraint concept=""sentence"" maximum=2",,
-,"If it rains tomorrow, cancel the picnic.","@g1 semantic-goal.task concept=""cancel"" agent=assistant theme=""picnic"" condition=$q1
-@q1 semantic-goal.query concept=""rain"" time=""tomorrow""",,
+,"If it rains tomorrow, cancel the picnic.","@g1 semantic-goal.task concept=""cancel"" agent=assistant theme=$q2 condition=$q1
+@q1 semantic-goal.query concept=""rain"" time=""tomorrow""
+@q2 semantic-goal.query concept=""picnic""",,
 Write a short poem about autumn.,"Great, thank you!","@g1 semantic-goal.expressive concept=""great"" topic=$g2
 @g2 semantic-goal.task concept=""write"" agent=assistant theme=$t1
 @t1 semantic-goal.task concept=""poem"" property=""short"" topic=""autumn""","@g1 semantic-goal.expressive concept=""thank"" agent=user recipient=assistant topic=$g2
@@ -88,4 +97,5 @@ My laptop is slow. I have 8 GB of memory.,Why is it slow?,"@g1 semantic-goal.que
 @g2 semantic-goal.query concept=""list"" agent=assistant theme=$q1
 @q1 semantic-goal.query concept=""meeting"" quantity=several possessor=user time=""tomorrow""",
 ,Did Anna call yesterday?,"@g1 semantic-goal.query concept=""call"" tense=past polarity=asked agent=""Anna"" time=""yesterday""",,
-,You must not use tables.,"@g1 semantic-goal.constraint concept=""use"" modality=necessity polarity=negative agent=assistant theme=""table""",,
+,You must not use tables.,"@g1 semantic-goal.constraint concept=""use"" modality=necessity polarity=negative agent=assistant theme=$c1
+@c1 semantic-goal.constraint concept=""table"" quantity=several",,
