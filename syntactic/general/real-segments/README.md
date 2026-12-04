@@ -7,21 +7,21 @@ Training labels for the syntax readers on real user text: sentences, list items 
 | `agreement` | Both readers wrote a valid circuit with the same core (the form the benchmark compares). The row holds spaCy's circuit; `source` is `spacy+rvss`. No judge read it. |
 | `judge` | The readers wrote different circuits (or only one reader wrote a valid one) and the judge (Codex `gpt-6.2-sol`, medium effort, verdict mode of soplang-nlu `tests/benchmark/syntax/codex/judge-batch.mjs`) accepted the circuit of `source` (`spacy` or `rvss`). When both readers' different circuits were accepted, spaCy's is in `sop` and rVSS's in `sop2`. |
 
-**This folder grows.** It is written by `node tools/real-turns/route-segments.mjs export` from the readings and verdicts kept locally under `imported/_work/real-segments-v1/` (not in git). A re-run keeps the rows already here in their order, fills a second circuit when a new verdict accepts one, and appends new rows; so far 211 of the 314 pool files are read by both readers. Last export: 2026-12-04.
+**This folder grows.** It is written by `node tools/real-turns/route-segments.mjs export` from the readings and verdicts kept locally under `imported/_work/real-segments-v1/` (not in git). A re-run keeps the rows already here in their order, fills a second circuit when a new verdict accepts one, and appends new rows; so far 314 of the 314 pool files are read by both readers. Last export: 2026-12-04.
 
 ## Counts
 
 | Source | Rows (files) |
 | --- | ---: |
-| gsm8k | 6,739 (68) |
-| oasst2 | 2,488 (25) |
-| wildchat | 5,366 (54) |
-| All | 14,593 |
+| gsm8k | 10,895 (109) |
+| oasst2 | 3,848 (39) |
+| wildchat | 8,990 (90) |
+| All | 23,733 |
 
 | Accepted by | Rows |
 | --- | ---: |
-| agreement | 14,198 |
-| judge, spaCy's circuit in `sop` | 395 |
+| agreement | 20,849 |
+| judge, spaCy's circuit in `sop` | 2,884 |
 | judge, rVSS's circuit in `sop` (spaCy's rejected or missing) | 0 |
 | of these, rows with a second accepted circuit in `sop2` | 0 |
 
@@ -41,8 +41,8 @@ On the larger judged set (the rows accepted by `judge`): first stage, spaCy's ci
 
 | Stage and source | Circuits the judge accepted |
 | --- | --- |
-| spaCy, gsm8k | 595 of 780 (76.3%) |
-| spaCy, oasst2 | 0 of 0 (-%) |
+| spaCy, gsm8k | 2,376 of 3,081 (77.1%) |
+| spaCy, oasst2 | 508 of 764 (66.5%) |
 | spaCy, wildchat | 0 of 0 (-%) |
 | rVSS, gsm8k | 0 of 0 (-%) |
 | rVSS, oasst2 | 0 of 0 (-%) |
@@ -55,13 +55,13 @@ A judge's acceptance is a verdict of one model, not a human annotation. Rows acc
 | Reason | Segments |
 | --- | ---: |
 | In the real-segment dev set (soplang-nlu `eval-results/2026-12-04-real-segments-dev/`) | 679 |
-| Matches an evaluation text (webmeet-dataset `nlu/`, the inputs of soplang-nlu `eval-results/2026-12-04-official-2/` and `2026-12-03-public-prompts/`, the locked dev and fresh-f lists of the v11 brainVSS export), whole or as a sentence or line of it, after lower-casing and collapsing spaces, or as letters and digits only | 302 |
-| Text already labelled elsewhere in `syntactic/` | 47 |
+| Matches an evaluation text (webmeet-dataset `nlu/`, the inputs of soplang-nlu `eval-results/2026-12-04-official-2/` and `2026-12-03-public-prompts/`, the locked dev and fresh-f lists of the v11 brainVSS export), whole or as a sentence or line of it, after lower-casing and collapsing spaces, or as letters and digits only | 472 |
+| Text already labelled elsewhere in `syntactic/` | 65 |
 | Repeats a text already taken (exact text) | 0 |
-| Neither reader wrote a valid circuit (`validateSyntax`) | 0 |
+| Neither reader wrote a valid circuit (`validateSyntax`) | 1 |
 | Agreement that the judge rejected (calibration only) | 0 |
-| Judged, no circuit accepted | 0 |
-| Not judged yet, or waiting for the second stage (rVSS after a rejected spaCy circuit) | 26,314 |
+| Judged, no circuit accepted | 8 |
+| Not judged yet, or waiting for the second stage (rVSS after a rejected spaCy circuit) | 37,577 |
 
 ## Sources and licences
 
