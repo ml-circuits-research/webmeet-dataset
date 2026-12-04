@@ -21,7 +21,42 @@ A session of several turns is several rows: the `context` of a row is the text o
 | File | Contents |
 | --- | --- |
 | `benchmark-1/0001.csv` | 100 held-out real rows, written and judged circuits; evaluation only (see below). |
+| `train/` | Training rows written by Codex and accepted by a judge; see "Training rows". |
 | `seed/0001.csv` | 26 rows (41 circuits) written by hand on 2026-12-04 to fix the form by example: a reference decided across turns, a word problem, a task with constraints, a standing constraint, an attachment before and after its instruction, an undecided reference, a reminder with an inner task, a fragment completed from the earlier question, new and known things, a dependence between requests, a passive, a possessive, a system and a response message, a condition, an expressive, joined names, a yes-or-no question, a necessity. The texts are invented placeholders; labelled real sessions will replace them. |
+
+## The four parts
+
+| Folder | What it is |
+| --- | --- |
+| `seed/` | Hand-written rows that fix the form by example. |
+| `train/` | Training rows: circuits written by Codex (`gpt-6.2-sol`) and accepted by a judge (Codex, `judge.mjs`). |
+| `benchmark-1/` | Held-out rows for evaluation only; never used for training. |
+| `real-pending/`, `real-pending-eval/` | Real user texts not labelled yet; the second is held out. |
+
+## Training rows
+
+`train/<source>/NNNN.csv` holds real sessions from `real-pending/` (rows with and without context);
+`train/sentences/<source>/NNNN.csv` holds single sentences of `../syntactic/general/` that have an accepted syntax
+circuit (accepted by agreement, by a judge, or written by a judge) and hold a linking word whose role the rules cannot
+decide ("in", "for", "with", "by", "around", …). **The sentence rows have no context**: they teach roles and types,
+not references across turns or links between goals of a session; those come from the rows of `real-pending/`.
+
+Columns: `context`, `input`, `goal1` … `goalN` as above, then four more columns after the goal columns:
+
+| Column | Contents |
+| --- | --- |
+| `written_by` | Who wrote the circuits: `codex-gpt-6.2-sol`. |
+| `accepted_by` | Who accepted every goal of the row: `codex-gpt-6.2-sol` (the judge of `soplang-nlu/tests/benchmark/semantic-goal/judge.mjs`). |
+| `rules` | The `soplang-nlu` commit of the judge's rules under which the goals were accepted. The owner changed the form on 2026-12-04 at 18:49 and 19:03 (`7873104`, `e7511f0`: settled cases 18 to 21); rows accepted under `2bd2b84` follow the earlier rules and are to be judged again. |
+| `source_id` | The `source_id` of the row in `real-pending/`; empty for sentence rows. |
+
+A row is kept only when every goal passes the form check of `soplang-nlu/lib/semantic-goal.mjs` and the judge accepts
+every goal. The rows left out are listed with the reason in `train/left-out.jsonl` (found by their text). The files
+are written anew from the run folder by `soplang-nlu/tests/benchmark/semantic-goal/store-train.mjs`; the writing,
+judging and counts are in `soplang-nlu/eval-results/2026-12-04-semantic-goal-train/README.md`. No input of
+`benchmark-1/` or `real-pending-eval/` is in `train/` (checked by text when the files are written). The writer follows
+the provisional "Settled cases" of `soplang-nlu/docs/semantic-goal/form.md`; if the owner changes one of them, the
+rows it touches must be written again.
 
 ## Benchmark 1: held out, evaluation only
 
