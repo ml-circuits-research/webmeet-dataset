@@ -1,10 +1,11 @@
 #!/bin/sh
 # Judge the written real-turn labels (imported/_work/real-turns-v2/<source>/<packet>.circuits.jsonl) with Codex,
 # P packets at a time; only rows not judged yet. Output <packet>.verdicts.jsonl next to the circuits; only labels a
-# judge accepts go into training.   sh tools/real-turns/judge-labels.sh [P=2]
+# judge accepts go into training.   sh tools/real-turns/judge-labels.sh [P=2] [WORK=imported/_work/real-turns-v2]
+# WORK=imported/_work/real-segments-v1 judges the segment labels (tools/real-turns/label-segments.sh).
 set -eu
 cd "$(dirname "$0")/../.."
-P=${1:-2}; work=imported/_work/real-turns-v2; judge=../soplang-nlu/tests/benchmark/syntax/codex/judge-batch.mjs
+P=${1:-2}; work=${2:-imported/_work/real-turns-v2}; judge=../soplang-nlu/tests/benchmark/syntax/codex/judge-batch.mjs
 ls $work/wildchat/*.circuits.jsonl $work/oasst2/*.circuits.jsonl $work/gsm8k/*.circuits.jsonl 2>/dev/null | xargs -P "$P" -I{} sh -c '
   c={}; base=${c%.circuits.jsonl}; csv=$base.judge.csv
   python3 -I -c "
