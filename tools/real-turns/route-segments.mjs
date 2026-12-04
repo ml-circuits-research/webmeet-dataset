@@ -195,7 +195,7 @@ if (action === 'packets') {
 }
 
 // write-list: the segments with no accepted circuit (differ and one, judged and rejected or not judged yet), for Codex
-// to write a circuit (tools/real-turns/write-segments.sh) and a Claude Opus judge to grade it. Taken longest first within
+// to write a circuit (tools/real-turns/write-segments.sh) and a Codex judge call to grade it. Taken longest first within
 // --min-words..--max-words, by --sources order, up to --max in all (texts listed before count). Files
 // imported/_work/real-segments-v1/write/<source>/NNNN.csv (n, text; 300 rows a file); the list only grows.
 const writeDir = join(work, 'write')
@@ -220,7 +220,7 @@ if (action === 'write-list') {
   console.log(JSON.stringify({open: open.length, alreadyListed: have.size, added}))
 }
 
-// Circuits Codex wrote (write/<source>/NNNN.circuits.jsonl) with the Claude Opus judge's verdicts beside them, by text.
+// Circuits Codex wrote (write/<source>/NNNN.circuits.jsonl) with the Codex judge's verdicts beside them, by text.
 function writtenOf() {
   const out = new Map(), stats = {}
   if (!existsSync(writeDir)) return {out, stats}
@@ -251,7 +251,7 @@ if (action === 'export') {
     const variants = []
     if (r.spacy && accepting(g(r.text, r.spacyCore))) variants.push([r.spacy, 'spacy', 'judge'])
     if (r.rvss && accepting(g(r.text, r.rvssCore))) variants.push([r.rvss, 'rvss', 'judge'])
-    if (!variants.length && written.get(r.text)?.accepted) variants.push([written.get(r.text).sop, 'codex', 'judge-opus'])
+    if (!variants.length && written.get(r.text)?.accepted) variants.push([written.get(r.text).sop, 'codex', 'judge-codex-written'])
     if (variants.length) labelled.set(r.text, {r, variants})
     else if ((!r.spacy || g(r.text, r.spacyCore)) && (!r.rvss || g(r.text, r.rvssCore))) dropped.notAccepted++
     else dropped.notJudged++
@@ -276,7 +276,7 @@ if (action === 'export') {
     if (lost) console.error(`${source}: ${lost} rows exported before have no label now (left out)`)
     mkdirSync(dir, {recursive: true})
     for (const f of ['ATTRIBUTION.md', 'LICENSE']) copyFileSync(join(root, 'syntactic/general/real-turns-pending', source, f), join(dir, f))
-    const c = (counts[source] = {rows: 0, agreement: 0, judgeSpacy: 0, judgeRvss: 0, judgeOpus: 0, twoCircuits: 0, files: 0, byLength: {}})
+    const c = (counts[source] = {rows: 0, agreement: 0, judgeSpacy: 0, judgeRvss: 0, judgeWritten: 0, twoCircuits: 0, files: 0, byLength: {}})
     for (let at = 0, k = 1; at < order.length; at += 100, k++) {
       const part = order.slice(at, at + 100).map(t => byText.get(t)), wide = part.some(l => l.variants.length > 1)
       const name = String(k).padStart(4, '0') + '.csv'
@@ -290,7 +290,7 @@ if (action === 'export') {
         if (l.variants[0][2] === 'agreement') c.agreement++
         else if (l.variants[0][1] === 'spacy') c.judgeSpacy++
         else if (l.variants[0][1] === 'rvss') c.judgeRvss++
-        else c.judgeOpus++
+        else c.judgeWritten++
         const w = l.r.text.split(/\s+/u).filter(Boolean).length, lg = w <= 5 ? '1-5' : w <= 10 ? '6-10' : w <= 20 ? '11-20' : w <= 40 ? '21-40' : '41+'
         const kind = l.variants[0][2]; (c.byLength[kind] ??= {})[lg] = (c.byLength[kind][lg] ?? 0) + 1
         if (l.variants.length > 1) c.twoCircuits++
@@ -315,7 +315,7 @@ if (action === 'export') {
       for (const f of existsSync(join(dir, source)) ? readdirSync(join(dir, source)).filter(f => f.endsWith('.verdicts.jsonl')) : []) for (const v of lines(join(dir, source, f))) { s.n++; if (accepting(v.grade)) s.a++ }
     }
   }
-  const total = Object.values(counts).reduce((s, c) => ({rows: s.rows + c.rows, agreement: s.agreement + c.agreement, judgeSpacy: s.judgeSpacy + c.judgeSpacy, judgeRvss: s.judgeRvss + c.judgeRvss, judgeOpus: s.judgeOpus + c.judgeOpus, twoCircuits: s.twoCircuits + c.twoCircuits}), {rows: 0, agreement: 0, judgeSpacy: 0, judgeRvss: 0, judgeOpus: 0, twoCircuits: 0})
+  const total = Object.values(counts).reduce((s, c) => ({rows: s.rows + c.rows, agreement: s.agreement + c.agreement, judgeSpacy: s.judgeSpacy + c.judgeSpacy, judgeRvss: s.judgeRvss + c.judgeRvss, judgeWritten: s.judgeWritten + c.judgeWritten, twoCircuits: s.twoCircuits + c.twoCircuits}), {rows: 0, agreement: 0, judgeSpacy: 0, judgeRvss: 0, judgeWritten: 0, twoCircuits: 0})
   const groups = ['1-5', '6-10', '11-20', '21-40', '41+'], byLength = {}
   for (const c of Object.values(counts)) for (const [kind, m] of Object.entries(c.byLength)) for (const [lg, x] of Object.entries(m)) (byLength[kind] ??= {})[lg] = (byLength[kind][lg] ?? 0) + x
   const lengthRow = kind => { const m = byLength[kind] ?? {}, all = groups.reduce((a, g) => a + (m[g] ?? 0), 0); return groups.map(g => `${n(m[g] ?? 0)} (${all ? (100 * (m[g] ?? 0) / all).toFixed(1) : 0}%)`).join(' / ') }
@@ -328,7 +328,7 @@ Training labels for the syntax readers on real user text: sentences, list items 
 | How it was accepted | What it means |
 | --- | --- |
 | \`agreement\` | Both readers wrote a valid circuit with the same core (the form the benchmark compares). The row holds spaCy's circuit; \`source\` is \`spacy+rvss\`. No judge read it. |
-| \`judge-opus\` | No reader's circuit was accepted; Codex \`gpt-6.2-sol\` wrote a circuit (\`source\` is \`codex\`, \`tests/benchmark/syntax/codex/write-batch.mjs\`) and a Claude Opus judge accepted it. |
+| \`judge-codex-written\` | No reader's circuit was accepted; Codex \`gpt-6.2-sol\` wrote a circuit (\`source\` is \`codex\`, \`tests/benchmark/syntax/codex/write-batch.mjs\`, low effort) and a separate Codex judge call (medium effort, verdict mode) accepted it. |
 | \`judge\` | The readers wrote different circuits (or only one reader wrote a valid one) and the judge (Codex \`gpt-6.2-sol\`, medium effort, verdict mode of soplang-nlu \`tests/benchmark/syntax/codex/judge-batch.mjs\`) accepted the circuit of \`source\` (\`spacy\` or \`rvss\`). When both readers' different circuits were accepted, spaCy's is in \`sop\` and rVSS's in \`sop2\`. |
 
 **This folder grows.** It is written by \`node tools/real-turns/route-segments.mjs export\` from the readings and verdicts kept locally under \`imported/_work/real-segments-v1/\` (not in git). A re-run keeps the rows already here in their order, fills a second circuit when a new verdict accepts one, and appends new rows; so far ${readFiles} of the 314 pool files are read by both readers. Last export: ${day}.
@@ -345,7 +345,7 @@ ${sources.map(s => `| ${s} | ${n(counts[s].rows)} (${counts[s].files}) |`).join(
 | agreement | ${n(total.agreement)} |
 | judge, spaCy's circuit in \`sop\` | ${n(total.judgeSpacy)} |
 | judge, rVSS's circuit in \`sop\` (spaCy's rejected or missing) | ${n(total.judgeRvss)} |
-| judge-opus: no reader's circuit accepted; Codex (\`gpt-6.2-sol\`) wrote the circuit and a Claude Opus judge accepted it (\`source\` is \`codex\`) | ${n(total.judgeOpus)} |
+| judge-codex-written: no reader's circuit accepted; Codex (\`gpt-6.2-sol\`) wrote the circuit and a separate Codex judge call accepted it (\`source\` is \`codex\`) | ${n(total.judgeWritten)} |
 | rows with a second accepted circuit in \`sop2\` | ${n(total.twoCircuits)} |
 
 Rows by length of the segment in words (split at spaces), 1-5 / 6-10 / 11-20 / 21-40 / 41 or more:
@@ -354,7 +354,7 @@ Rows by length of the segment in words (split at spaces), 1-5 / 6-10 / 11-20 / 2
 | --- | --- |
 | agreement | ${lengthRow('agreement')} |
 | judge | ${lengthRow('judge')} |
-| judge-opus | ${lengthRow('judge-opus')} |
+| judge-codex-written | ${lengthRow('judge-codex-written')} |
 
 ## Stated quality
 
@@ -374,13 +374,13 @@ On the larger judged set (the rows accepted by \`judge\`): first stage, spaCy's 
 | --- | --- |
 ${['spacy', 'rvss'].flatMap(st => sources.map(s => `| ${st === 'spacy' ? 'spaCy' : 'rVSS'}, ${s} | ${pct(judged[st + ' ' + s])} |`)).join('\n')}
 
-Circuits written by Codex for segments without an accepted reader circuit (longest first, 15 to 40 words, WildChat first) and judged by Claude Opus (low effort, verdict mode of \`judge-batch.mjs --engine claude\`):
+Circuits written by Codex for segments without an accepted reader circuit (longest first, 15 to 40 words, WildChat first) and judged by Codex (\`gpt-6.2-sol\`, medium effort, verdict mode of \`judge-batch.mjs\`, a fresh call that does not see the writer's reasoning):
 
 | Source | Circuits the judge accepted (written) |
 | --- | --- |
 ${sources.map(s => `| ${s} | ${n(writtenStats[s]?.accepted ?? 0)} of ${n(writtenStats[s]?.judged ?? 0)} judged (${n(writtenStats[s]?.written ?? 0)} written) |`).join('\n')}
 
-Calibration of the Opus judge: on the 300 calibration circuits of spaCy in the differ class it agreed with the Codex verdicts on 85% (low effort; 89% at medium effort) and accepted 38 of the 95 circuits Codex rejected (36%), while rejecting 7 of 205 that Codex accepted. Looking at those cases, Codex's rejections were mostly right: the Opus judge is more lenient, so \`judge-opus\` rows are expected to be less reliable than \`judge\` rows.
+Why the written circuits are judged by Codex, not by Claude Opus: on the 300 calibration circuits of spaCy in the differ class the Opus judge agreed with the Codex verdicts on 85% (low effort; 89% at medium effort) and accepted 38 of the 95 circuits Codex rejected (40%; 34 at medium effort), while rejecting 7 of 205 that Codex accepted. Looking at those cases, Codex's rejections were mostly right: the Opus judge is more lenient, and it accepted 95% of the first written circuits. So the written circuits are judged by Codex like the readers' circuits; the Opus verdicts on the first 647 written circuits are kept locally for the comparison and not used.
 
 A judge's acceptance is a verdict of one model, not a human annotation. Rows accepted by agreement had no judge: about one in twenty is expected to be wrong.
 
