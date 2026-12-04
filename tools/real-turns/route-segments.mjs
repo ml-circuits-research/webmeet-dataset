@@ -380,6 +380,8 @@ Circuits written by Codex for segments without an accepted reader circuit (longe
 | --- | --- |
 ${sources.map(s => `| ${s} | ${n(writtenStats[s]?.accepted ?? 0)} of ${n(writtenStats[s]?.judged ?? 0)} judged (${n(writtenStats[s]?.written ?? 0)} written) |`).join('\n')}
 
+Calibration of the Opus judge: on the 300 calibration circuits of spaCy in the differ class it agreed with the Codex verdicts on 85% (low effort; 89% at medium effort) and accepted 38 of the 95 circuits Codex rejected (36%), while rejecting 7 of 205 that Codex accepted. Looking at those cases, Codex's rejections were mostly right: the Opus judge is more lenient, so \`judge-opus\` rows are expected to be less reliable than \`judge\` rows.
+
 A judge's acceptance is a verdict of one model, not a human annotation. Rows accepted by agreement had no judge: about one in twenty is expected to be wrong.
 
 ## Left out
