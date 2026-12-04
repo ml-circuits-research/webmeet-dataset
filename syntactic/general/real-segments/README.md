@@ -16,15 +16,15 @@ Training labels for the syntax readers on real user text: sentences, list items 
 | --- | ---: |
 | gsm8k | 10,895 (109) |
 | oasst2 | 4,208 (43) |
-| wildchat | 16,952 (170) |
-| All | 32,055 |
+| wildchat | 18,340 (184) |
+| All | 33,443 |
 
 | Accepted by | Rows |
 | --- | ---: |
 | agreement | 20,849 |
 | judge, spaCy's circuit in `sop` | 6,563 |
 | judge, rVSS's circuit in `sop` (spaCy's rejected or missing) | 620 |
-| judge-codex-written: no reader's circuit accepted; Codex (`gpt-6.2-sol`) wrote the circuit and a separate Codex judge call accepted it (`source` is `codex`) | 4,023 |
+| judge-codex-written: no reader's circuit accepted; Codex (`gpt-6.2-sol`) wrote the circuit and a separate Codex judge call accepted it (`source` is `codex`) | 5,411 |
 | rows with a second accepted circuit in `sop2` | 0 |
 
 Rows by length of the segment in words (split at spaces), 1-5 / 6-10 / 11-20 / 21-40 / 41 or more:
@@ -33,7 +33,7 @@ Rows by length of the segment in words (split at spaces), 1-5 / 6-10 / 11-20 / 2
 | --- | --- |
 | agreement | 4,246 (20.4%) / 9,622 (46.2%) / 6,357 (30.5%) / 616 (3.0%) / 8 (0.0%) |
 | judge | 511 (7.1%) / 1,556 (21.7%) / 3,407 (47.4%) / 1,644 (22.9%) / 65 (0.9%) |
-| judge-codex-written | 0 (0.0%) / 0 (0.0%) / 0 (0.0%) / 4,023 (100.0%) / 0 (0.0%) |
+| judge-codex-written | 0 (0.0%) / 0 (0.0%) / 763 (14.1%) / 4,648 (85.9%) / 0 (0.0%) |
 
 ## Stated quality
 
@@ -64,7 +64,7 @@ Circuits written by Codex for segments without an accepted reader circuit (longe
 | --- | --- |
 | gsm8k | 0 of 0 judged (0 written) |
 | oasst2 | 0 of 0 judged (0 written) |
-| wildchat | 4,043 of 4,443 judged (4,623 written) |
+| wildchat | 5,442 of 5,930 judged (5,930 written) |
 
 Why the written circuits are judged by Codex, not by Claude Opus: on the 300 calibration circuits of spaCy in the differ class the Opus judge agreed with the Codex verdicts on 85% (low effort; 89% at medium effort) and accepted 38 of the 95 circuits Codex rejected (40%; 34 at medium effort), while rejecting 7 of 205 that Codex accepted. Looking at those cases, Codex's rejections were mostly right: the Opus judge is more lenient, and it accepted 95% of the first written circuits. So the written circuits are judged by Codex like the readers' circuits; the Opus verdicts on the first 647 written circuits are kept locally for the comparison and not used.
 
@@ -80,8 +80,8 @@ A judge's acceptance is a verdict of one model, not a human annotation. Rows acc
 | Repeats a text already taken (exact text) | 0 |
 | Neither reader wrote a valid circuit (`validateSyntax`) | 1 |
 | Agreement that the judge rejected (calibration only) | 0 |
-| Judged, no circuit accepted | 1,689 |
-| Not judged yet, or waiting for the second stage (rVSS after a rejected spaCy circuit) | 27,574 |
+| Judged, no circuit accepted | 1,561 |
+| Not judged yet, or waiting for the second stage (rVSS after a rejected spaCy circuit) | 26,314 |
 
 ## Sources and licences
 
