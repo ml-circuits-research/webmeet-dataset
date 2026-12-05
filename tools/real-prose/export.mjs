@@ -68,4 +68,27 @@ for (const [source, {segments, pieces}] of [...bySource.entries()].sort()) {
     for (const f of existsSync(src) ? readdirSync(src).filter(f => /^(LICENSE|ATTRIBUTION\.md)$/u.test(f)) : []) copyFileSync(join(src, f), join(out, source, f))
 }
 writeFileSync(join(out, 'sources.jsonl'), sourceLines.join('\n') + '\n')
+// README: fixed text (README.head.md, kept in this folder of tools) and the count tables of this export
+const words = t => t.split(/\s+/u).filter(Boolean).length, B = n => n <= 10 ? '1-10' : n <= 20 ? '11-20' : n <= 40 ? '21-40' : '41+'
+const lenTable = (title, list) => { const c = {'1-10': 0, '11-20': 0, '21-40': 0, '41+': 0}; for (const r of list) c[B(words(r.text))]++; return `| ${title} | ${list.length.toLocaleString('en')} | ${Object.values(c).map(x => x.toLocaleString('en')).join(' | ')} |` }
+const all = [...bySource.values()]
+const writers = {}
+for (const {segments} of all) for (const r of segments) writers[r.source] = (writers[r.source] ?? 0) + 1
+const withChecks = all.flatMap(x => x.segments).filter(r => r.checks).length
+const readme = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'README.head.md'), 'utf8') + `
+## Counts (export of ${new Date().toISOString().slice(0, 10)})
+
+| Rows | All | 1-10 words | 11-20 | 21-40 | 41+ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+${[...bySource.entries()].sort().flatMap(([s, x]) => [lenTable(s + ', segments', x.segments), lenTable(s + ', pieces', x.pieces)]).join('\n')}
+${lenTable('all segments', all.flatMap(x => x.segments))}
+${lenTable('all pieces', all.flatMap(x => x.pieces))}
+
+| Writer of the segment rows (\`source\`) | Rows |
+| --- | ---: |
+${Object.entries(writers).sort((a, b) => b[1] - a[1]).map(([w, n]) => `| ${w} | ${n.toLocaleString('en')} |`).join('\n')}
+
+Segment rows with a non-empty \`checks\`: ${withChecks.toLocaleString('en')} of ${all.flatMap(x => x.segments).length.toLocaleString('en')}.
+`
+writeFileSync(join(out, 'README.md'), readme)
 console.log(JSON.stringify({...stats, counts}, null, 1))
