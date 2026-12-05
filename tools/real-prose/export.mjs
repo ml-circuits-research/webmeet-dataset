@@ -64,8 +64,10 @@ for (const [source, {segments, pieces}] of [...bySource.entries()].sort()) {
     ;(counts[source] ??= {})[kind] = list.length
   }
   // licence files of the source
-  for (const src of [join(root, 'syntactic/general/real-segments', source), join(root, 'syntactic/general/real-segments/qa-pipeline/licences')])
-    for (const f of existsSync(src) ? readdirSync(src).filter(f => /^(LICENSE|ATTRIBUTION\.md)$/u.test(f)) : []) copyFileSync(join(src, f), join(out, source, f))
+  const g = join(root, 'syntactic/general'), lic = join(g, 'real-segments/qa-pipeline/licences')
+  for (const f of ['LICENSE', 'ATTRIBUTION.md']) if (existsSync(join(g, 'real-segments', source, f))) copyFileSync(join(g, 'real-segments', source, f), join(out, source, f))
+  for (const f of existsSync(lic) ? readdirSync(lic).filter(f => f.startsWith(source + '-')) : []) copyFileSync(join(lic, f), join(out, source, f))
+  if (existsSync(join(g, 'long-texts', source, 'SOURCE.md'))) copyFileSync(join(g, 'long-texts', source, 'SOURCE.md'), join(out, source, 'SOURCE.md'))
 }
 writeFileSync(join(out, 'sources.jsonl'), sourceLines.join('\n') + '\n')
 // README: fixed text (README.head.md, kept in this folder of tools) and the count tables of this export

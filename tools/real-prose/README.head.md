@@ -43,11 +43,28 @@ parent segment (SHA-256) for a piece row, and the licence.
 
 ## Sources and licences
 
-| Source | Licence |
-| --- | --- |
-| [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M), Zhao et al., Allen Institute for AI (2024): first user turns | [ODC-BY-1.0](wildchat/LICENSE) ([attribution](wildchat/ATTRIBUTION.md)) |
-| [OpenAssistant oasst2](https://huggingface.co/datasets/OpenAssistant/oasst2), OpenAssistant contributors and Köpf et al. (2023): human prompter messages | [Apache-2.0](oasst2/LICENSE) ([attribution](oasst2/ATTRIBUTION.md)) |
-| [GSM8K](https://huggingface.co/datasets/openai/gsm8k), OpenAI and Cobbe et al. (2021): questions of the train split | [MIT](gsm8k/LICENSE) ([attribution](gsm8k/ATTRIBUTION.md)) |
+Left-out real segments (rows with `origin` "real-segments left out" in sources.jsonl): the sources of `../real-segments/`.
+New real-text pieces (`origin` "new real-text piece"; drawn by `tools/real-prose/pieces.mjs`: English prose pieces of
+6-40 words, `isProse` of soplang-nlu `tests/benchmark/syntax/official/prose-filter.mjs`, at most 3 per turn or paragraph,
+every evaluation text and every text of `nlu/` and `syntactic/` held out by text, sentence, line and any shared run of 8
+words, and by the hashed evaluation inventory of `tools/real-turns/inventory.py`; training sides of the sources only:
+WildChat outside its evaluation hash bucket, oasst2 train split, GSM8K train split).
 
-Each row's text and circuit carry its source's licence. Changes: the turn was cut into segments and pieces, and the
+| Folder | Source | Licence |
+| --- | --- | --- |
+| `wildchat/` | [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M), Zhao et al., Allen Institute for AI (2024): first user turns and (new pieces) the first assistant answers, screened like `tools/real-turns/select.py` | [ODC-BY-1.0](wildchat/LICENSE) ([attribution](wildchat/ATTRIBUTION.md)) |
+| `oasst2/` | [OpenAssistant oasst2](https://huggingface.co/datasets/OpenAssistant/oasst2), OpenAssistant contributors and Köpf et al. (2023): prompter and (new pieces) assistant messages | [Apache-2.0](oasst2/LICENSE) ([attribution](oasst2/ATTRIBUTION.md)) |
+| `gsm8k/` | [GSM8K](https://huggingface.co/datasets/openai/gsm8k), OpenAI and Cobbe et al. (2021): train questions and (new pieces) answers, calculator notes removed | [MIT](gsm8k/LICENSE) ([attribution](gsm8k/ATTRIBUTION.md)) |
+| `hh-rlhf/` | [Anthropic HH-RLHF](https://huggingface.co/datasets/Anthropic/hh-rlhf), helpful-base train, human and assistant turns | MIT (`hh-rlhf-MIT.txt`) |
+| `helpsteer2/` | [NVIDIA HelpSteer2](https://huggingface.co/datasets/nvidia/HelpSteer2), train, first prompt turn and response | CC-BY-4.0 (`helpsteer2-CC-BY-4.0.txt`) |
+| `fineweb-edu/` | [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu), sample-10BT, 400 documents | ODC-BY-1.0 (`fineweb-edu-ODC-BY-1.0.txt`) |
+| `docci/` | [DOCCI](https://google.github.io/docci), Onoe et al. (2024): photo descriptions | CC BY 4.0 (`SOURCE.md`) |
+| `ami/` | [AMI Meeting Corpus](https://groups.inf.ed.ac.uk/ami/corpus/): meeting notes (abstract, decisions, problems, actions), no transcripts | CC BY 4.0 (`SOURCE.md`) |
+| `wikinews/` | [English Wikinews](https://en.wikinews.org): news reports; attribution: Wikinews contributors | CC BY 2.5 / 4.0 (`SOURCE.md`) |
+| `gutenberg/` | [Project Gutenberg](https://www.gutenberg.org): public-domain books, headers and licence text removed | public domain in the USA (`SOURCE.md`) |
+
+Not used for their licences: Dolly-15k, Wikipedia, Simple English Wikipedia, Wikibooks (CC BY-SA), WikiHow
+(non-commercial). Photo, meeting, article and chapter groups held out in `nlu/long-texts/` are left out whole.
+
+Each row's text and circuit carry its source's licence. Changes: the text was cut into segments and pieces, and the
 syntax annotation was added; the words are the source's.
