@@ -5,6 +5,8 @@
 //       [--min-words 15 --max-words 40 --longest-first yes|count]
 //   node tools/real-turns/route-segments.mjs write-list [--max 6000] [--min-words 15 --max-words 40] [--sources wildchat,oasst2,gsm8k]
 //   node tools/real-turns/route-segments.mjs export
+//   long-segment run (2026-12-05, soplang-nlu eval-results/2026-12-05-long-labels/):
+//   node tools/real-turns/route-segments.mjs long-pool | long-select [--total 3000 --c21 500 --targeted 1500 --dry yes] | long-write-list [--all yes]
 // Input: imported/_work/real-segments-v1/read/<reader>/<source>/NNNN.jsonl (read-segments.mjs), readers spacy and rvss.
 // Classes of a segment: agree (both readers wrote a valid circuit with the same core, the form the benchmark
 // compares), differ (both valid, different cores), one (only one reader wrote a valid circuit), none.
@@ -117,6 +119,14 @@ function heldOut() {
   for (const file of walk(join(root, 'nlu'))) {
     if (file.endsWith('.csv')) { const [header, ...body] = readCsv(readFileSync(file, 'utf8')); for (const r of body) if (r[0]) addText(r[0]); files.nlu++ }
     else if (file.endsWith('.jsonl')) { json(file); files.nlu++ }
+  }
+  // the official benchmark v3 (2026-12-04): the texts read (read.csv) and the pieces, NLU messages and labels it lists
+  for (const name of ['read.csv', 'pieces.csv', 'nlu.csv', 'labels.csv']) {
+    const file = join(nlu, 'eval-results/2026-12-04-official-3', name)
+    if (!existsSync(file)) throw Error('Missing evaluation input: ' + file)
+    const [header, ...body] = readCsv(readFileSync(file, 'utf8')), k = header.indexOf('text')
+    for (const r of body) if (r[k]) addText(r[k])
+    files.evaluation++
   }
   const e1 = join(nlu, '.local-data/brainvss/e1')
   for (const file of [...walk(join(nlu, 'eval-results/2026-12-04-official-2')), ...walk(join(nlu, 'eval-results/2026-12-03-public-prompts')),
@@ -237,8 +247,164 @@ function writtenOf() {
   return {out, stats}
 }
 
+// long-pool: the candidates of the long-segment run (2026-12-05, soplang-nlu eval-results/2026-12-05-long-labels/): the
+// eligible segments with no accepted circuit (differ and one) whose text was not given to the Codex writer before, with
+// their length in words, the largest list in either reader's circuit (members of one syntax.coordination) and the
+// earlier verdicts on the readers' circuits. Written to imported/_work/real-segments-v1/long/candidates.jsonl.
+if (action === 'long-pool') {
+  const {grade} = verdictsOf(), {keep, left} = eligible(), have = new Set(writtenTexts())
+  const words = text => text.split(/\s+/u).filter(Boolean).length
+  const members = sop => Math.max(0, ...String(sop ?? '').split('\n').filter(l => /\ssyntax\.coordination\b/u.test(l)).map(l => (l.match(/\bconjunct=/gu) ?? []).length))
+  const accepted = (text, c) => c && accepting(grade.get(text + '\0' + c))
+  const open = keep.filter(r => r.kind !== 'agree' && !accepted(r.text, r.spacyCore) && !accepted(r.text, r.rvssCore) && !have.has(r.text))
+  mkdirSync(join(work, 'long'), {recursive: true})
+  writeFileSync(join(work, 'long/candidates.jsonl'), open.map(r => JSON.stringify({source: r.source, file: r.file, n: r.n, text: r.text, kind: r.kind,
+    words: words(r.text), members: Math.max(members(r.spacy), members(r.rvss)), separators: (r.text.match(/[,;]\s/gu) ?? []).length,
+    spacyGrade: r.spacy ? grade.get(r.text + '\0' + r.spacyCore) ?? null : null, rvssGrade: r.rvss ? grade.get(r.text + '\0' + r.rvssCore) ?? null : null,
+    spacy: r.spacy, rvss: r.rvss})).join('\n') + '\n')
+  // brainVSS c13 reads every 21-40-word candidate and 1,500 of 11-20 words (seeded hash), so that the selection can
+  // take segments where c13 and spaCy disagree:  node tools/real-turns/read-segments.mjs brainvss i/4 long/c13/input.csv long/c13/read.jsonl
+  const rank = r => createHash('sha256').update('long-c13-1\0' + r.text).digest('hex')
+  const forC13 = [...open.filter(r => words(r.text) >= 21 && words(r.text) <= 40),
+    ...open.filter(r => words(r.text) >= 11 && words(r.text) <= 20).sort((a, b) => rank(a).localeCompare(rank(b))).slice(0, 1500)]
+  const csvCell = s => /[",\n\r]/u.test(s) ? '"' + s.replace(/"/gu, '""') + '"' : s
+  mkdirSync(join(work, 'long/c13'), {recursive: true})
+  writeFileSync(join(work, 'long/c13/input.csv'), 'n,text\n' + forC13.map((r, i) => (i + 1) + ',' + csvCell(r.text)).join('\n') + '\n')
+  console.log(JSON.stringify({candidates: open.length, forC13: forC13.length, leftOut: left}))
+}
+
+// long-select: the segments of the long-segment run, from long/candidates.jsonl and brainVSS c13's readings
+// (long/c13/read.*.jsonl): every segment of 41 or more words, every segment with a list of 6 or more members (in
+// either reader's circuit) or 5 or more ", " / "; " separators, --c21 segments of 21-40 words where c13's core differs
+// from spaCy's (or c13 has no valid circuit), then segments of 11-20 words where they differ, up to --total
+// (order by a seeded hash). Route: spacy-first when spaCy's circuit was never judged (DeepSeek judges it; rejected ones
+// go to the writer), write otherwise. Writes long/selected.jsonl and the judge packets long/spacy/NNNN.csv (n, text, sop).
+// long-write-list: the selected segments whose spaCy circuit DeepSeek did not accept (or that have none, or that the
+// Codex judge rejected before), for write-batch.mjs: long/write/NNNN.csv (n, text), 300 rows a file, longest first.
+const long = join(work, 'long'), csvCellL = s => /[",\n\r]/u.test(s) ? '"' + s.replace(/"/gu, '""') + '"' : s
+const packetFiles = dir => existsSync(dir) ? readdirSync(dir).filter(f => /^\d{4}\.csv$/u.test(f)).sort() : []
+const writePackets = (dir, list, cells) => {
+  mkdirSync(dir, {recursive: true})
+  for (let at = 0, k = 1; at < list.length; at += 300, k++)
+    writeFileSync(join(dir, String(k).padStart(4, '0') + '.csv'), 'n,' + cells.join(',') + '\n' + list.slice(at, at + 300).map((r, i) => [i + 1, ...cells.map(c => r[c])].map(x => csvCellL(String(x))).join(',')).join('\n') + '\n')
+}
+// Patterns of the targeted share: function words, punctuation, word forms (endings) and the clause forms of spaCy's
+// circuit only; no nouns or adjectives. One test per construction group, on the text and spaCy's circuit.
+const sopLines = sop => String(sop).split('\n').map(l => { const m = l.match(/^@(\S+)\s+syntax\.(\w+)(.*)$/u); return m && {id: m[1], kind: m[2], rest: m[3]} }).filter(Boolean)
+const targetedGroups = {
+  // imperative starting a sentence after another sentence; a subject nominal with a relation of its own (a long
+  // nominal before the verb); a quoted question inside a sentence
+  'clause form': (text, sop) => {
+    const ls = sopLines(sop), forms = ls.filter(l => l.kind === 'clause').map(l => (l.rest.match(/form=(\w+)/u) ?? [])[1])
+    const imperativeAfter = forms.includes('imperative') && forms.some(f => f !== 'imperative') && /[.!?:]\s+[A-Z]/u.test(text)
+    const subjects = new Set(ls.filter(l => l.kind === 'clause').flatMap(l => [...l.rest.matchAll(/subject=\$(\S+)/gu)].map(m => m[1])))
+    const longSubject = ls.some(l => l.kind === 'relation' && subjects.has((l.rest.match(/from=\$(\S+)/u) ?? [])[1]))
+      || /^(The|A|An|My|Our|Your|His|Her|Their|Its|This|That|These|Those)\s+(\S+\s+){1,4}(of|for|in|on|with|from)\s+(\S+\s+){1,5}(says|said|is|are|was|were|has|have|will|can|should|must)\b/u.test(text)
+    const quotedQuestion = /\S\s+["“'][^"”]{3,}\?["”']/u.test(text)
+    return imperativeAfter || longSubject || quotedQuestion
+  },
+  // passives and auxiliary chains, perfect forms, contractions
+  'compound verb group': text =>
+    /\b(am|is|are|was|were|be|been|being)\s+(\w+ly\s+|then\s+|not\s+|also\s+|still\s+)?\w+(ed|en|wn|ght)\b/iu.test(text)
+    || /\b(would|will|could|should|might|must|can|may|shall)\s+(not\s+|also\s+)?(like\s+to\s+)?(be|have)\s+(\w+ly\s+)?\w+(ed|en|wn|ght|ing)\b/iu.test(text)
+    || /\b(has|have|had)\s+(\w+ly\s+|not\s+|already\s+|just\s+)?\w+(ed|en|wn|ght)\b/iu.test(text)
+    || /\b\w+['’](s|re|m|ve|ll|d)\s+(\w+ly\s+|not\s+)?\w+(ing|ed|en)\b/iu.test(text) || /n['’]t\s+(be\s+|have\s+)?\w+/iu.test(text),
+  // purpose and complement infinitives, participle clauses, a gerund after a verb
+  'nonfinite clause': text =>
+    /\bto\s+be\s+able\s+to\b|\bin\s+order\s+to\b|\bso\s+as\s+to\b/iu.test(text)
+    || /\b\w+(ed|s)\s+(\w+\s+){0,3}to\s+(be\s+)?\w+(e|ate|ize|ise|en|y)\b/iu.test(text)
+    || /(^|[,;]\s+)\w+ing\s+(the|a|an|my|your|his|her|their|our|its|this|that|these|those|with|to|for|on|in|at|it|them)\b/iu.test(text)
+    || /\b(using|tasked\s+with|by)\s+(\S+\s+){1,4}to\s+\w+/iu.test(text)
+    || /\b(go|goes|went|going|keep|keeps|kept|start|starts|started|stop|stops|stopped|enjoy|enjoys|finish|finished|avoid|avoids|try|tries|tried|begin|began)\s+\w+ing\b/iu.test(text),
+  // a when/if/until clause before the main clause, a subject after a fronted phrase, coordinated clauses, vocatives
+  'attachment': text =>
+    /(^|[.!?]\s+)(When|If|Until|While|Before|After|Once|Unless|Although|Though|Because|Since|As\s+soon\s+as|Whenever)\b[^.,;!?]{3,},\s+\S/u.test(text)
+    || /(^|[.!?]\s+)(In|On|At|For|During|After|Before|With|Without|By|From|Under)\b[^.,;!?]{3,},\s+(I|you|he|she|it|we|they|the|a|an|my|your|this|there)\b/u.test(text)
+    || /,?\s+(and|but|or)\s+(no|not|the|a|an|it|he|she|they|we|I|you|there|this|that|these|those|his|her|their|my|your)\s+(\S+\s+){0,3}(should|will|would|can|could|must|is|are|was|were|has|have|had|does|do|did)\b/u.test(text)
+    || /^(Hi|Hello|Hey|Dear|Ok|OK|Okay|Please)?\s*[A-Z][\w-]+,\s+[A-Z][\w-]*\s+(is|are|was|were|has|have|will|can|could|would|should|do|does|did)\b/u.test(text)
+}
+if (action === 'long-select') {
+  if (existsSync(join(long, 'selected.jsonl'))) { console.error('Refused: long/selected.jsonl exists (its packets carry verdicts).'); process.exit(1) }
+  let total = Number(named.total ?? 3000)
+  const c21 = Number(named.c21 ?? 500), targetedPool = {}
+  // near copies of the official benchmark v3 texts are left out too: any shared run of 8 words (letters and digits form)
+  const grams = text => { const w = loose(text).split(' ').filter(Boolean), g = []; for (let i = 0; i + 8 <= w.length; i++) g.push(w.slice(i, i + 8).join(' ')); return g }
+  const benchGrams = new Set(csvRows(join(nlu, 'eval-results/2026-12-04-official-3/read.csv')).flatMap(r => grams(r.text)))
+  const allCand = lines(join(long, 'candidates.jsonl')), cand = allCand.filter(r => !grams(r.text).some(g => benchGrams.has(g)))
+  console.error(`near copies of official-3 texts left out: ${allCand.length - cand.length}`)
+  const c13 = new Map(readdirSync(join(long, 'c13')).filter(f => /^read\..*\.jsonl$/u.test(f)).flatMap(f => lines(join(long, 'c13', f))).map(r => [r.text, r.sop]))
+  const rank = r => createHash('sha256').update('long-select-1\0' + r.text).digest('hex'), byRank = (a, b) => rank(a).localeCompare(rank(b))
+  const c13State = r => { if (!c13.has(r.text)) return null; const c = core(r.text, c13.get(r.text)); return !c ? 'invalid' : r.spacy && c === core(r.text, r.spacy) ? 'same' : 'differ' }
+  const taken = new Set(), out = []
+  const take = (list, group, max = Infinity) => { for (const r of list.sort(byRank)) { if (out.length >= total || max <= 0) break; if (taken.has(r.text)) continue; taken.add(r.text); out.push({...r, group, c13: c13State(r)}); max-- } }
+  take(cand.filter(r => r.words >= 41), '41+')
+  take(cand.filter(r => r.members >= 6 || r.separators >= 5), 'list')
+  take(cand.filter(r => r.words >= 21 && r.words <= 40 && ['differ', 'invalid'].includes(c13State(r))), '21-40 c13-differs', c21)
+  take(cand.filter(r => r.words >= 11 && r.words <= 20 && ['differ', 'invalid'].includes(c13State(r))), '11-20 c13-differs')
+  // The targeted share (owner, 2026-12-05): --targeted more segments (default 1,500, a quarter per group) with the
+  // constructions brainVSS c13 gets wrong on real text, found by function-word and form patterns only (patterns were
+  // designed from the judge's notes on c13's rejected benchmark pieces; no benchmark text is used). 6-40 words,
+  // 6-25 preferred (taken first).
+  const perGroup = Math.round(Number(named.targeted ?? 1500) / 4), cap = out.length + 4 * perGroup
+  for (const [group, test] of Object.entries(targetedGroups)) {
+    const pool = cand.filter(r => r.words >= 6 && r.words <= 40 && r.spacy && test(r.text, r.spacy))
+    const short = pool.filter(r => r.words <= 25), longer = pool.filter(r => r.words > 25)
+    const before = out.length, all = total
+    total = Math.min(cap, out.length + perGroup)
+    take(short, 'targeted: ' + group); take(longer, 'targeted: ' + group)
+    total = all
+    targetedPool[group] = {matching: pool.length, taken: out.length - before}
+  }
+  for (const r of out) r.route = r.spacy && !r.spacyGrade ? 'spacy-first' : 'write'
+  if (named.dry === 'yes') {
+    const count = {}
+    for (const r of out) { const k = r.group + ' / ' + r.route; count[k] = (count[k] ?? 0) + 1 }
+    console.log(JSON.stringify({dry: true, selected: out.length, count, targetedPool}, null, 1))
+    for (const r of out.filter(r => r.group.startsWith('targeted')).slice(0, Number(named.show ?? 0))) console.log(r.group, '|', r.text)
+    process.exit(0)
+  }
+  writeFileSync(join(long, 'selected.jsonl'), out.map(r => JSON.stringify({text: r.text, source: r.source, file: r.file, n: r.n, kind: r.kind, words: r.words,
+    members: r.members, separators: r.separators, group: r.group, c13: r.c13, route: r.route, spacyGrade: r.spacyGrade})).join('\n') + '\n')
+  writePackets(join(long, 'spacy'), out.filter(r => r.route === 'spacy-first').map(r => ({text: r.text, sop: r.spacy})), ['text', 'sop'])
+  const count = {}
+  for (const r of out) { const k = r.group + ' / ' + r.route; count[k] = (count[k] ?? 0) + 1 }
+  console.log(JSON.stringify({selected: out.length, count, c13Read: c13.size, targetedPool}))
+}
+// The DeepSeek verdicts of the long run, by text: spaCy's circuit (long/spacy) and the written circuit (long/write).
+function longVerdicts(dir, withSop) {
+  const out = new Map()
+  for (const f of packetFiles(dir)) {
+    const base = join(dir, f.replace(/\.csv$/u, '')), byN = new Map(csvRows(join(dir, f)).map(r => [Number(r.n), r]))
+    const circuits = withSop ? null : new Map(lines(base + '.circuits.jsonl').map(r => [r.n, r]))
+    for (const v of lines(base + '.verdicts.jsonl')) {
+      const r = withSop ? byN.get(v.n) : circuits.get(v.n)
+      if (!r || !core(r.text, r.sop)) continue
+      if (!out.has(r.text)) out.set(r.text, {sop: r.sop, grade: v.grade, accepted: accepting(v.grade)})
+    }
+    if (!withSop) for (const r of circuits.values()) if (!out.has(r.text)) out.set(r.text, {sop: r.sop, grade: null, accepted: false})
+  }
+  return out
+}
+if (action === 'long-write-list') {
+  // the list only grows: rows listed before keep their packets; --only write takes only the segments routed to the
+  // writer from the start (their spaCy circuit was rejected before or is missing), so writing can begin before the
+  // DeepSeek judge has finished the spaCy circuits
+  const sel = lines(join(long, 'selected.jsonl')), spacyV = longVerdicts(join(long, 'spacy'), true), dir = join(long, 'write')
+  const listed = new Set(packetFiles(dir).flatMap(f => csvRows(join(dir, f)).map(r => r.text)))
+  // --all yes: every selected segment goes to the writer (the run's calibration found DeepSeek too lenient on spaCy's
+  // circuits for the spacy-first route: eval-results/2026-12-05-long-labels/)
+  const ready = r => named.all === 'yes' || r.route === 'write' || (named.only !== 'write' && spacyV.has(r.text) && !spacyV.get(r.text).accepted)
+  const list = sel.filter(r => ready(r) && !listed.has(r.text)).sort((a, b) => b.words - a.words)
+  mkdirSync(dir, {recursive: true})
+  let k = packetFiles(dir).length
+  for (let at = 0; at < list.length; at += 300) writeFileSync(join(dir, String(++k).padStart(4, '0') + '.csv'), 'n,text\n' + list.slice(at, at + 300).map((r, i) => (i + 1) + ',' + csvCellL(r.text)).join('\n') + '\n')
+  const waiting = sel.filter(r => r.route === 'spacy-first' && !spacyV.has(r.text)).length
+  console.log(JSON.stringify({added: list.length, listedBefore: listed.size, spacyAccepted: [...spacyV.values()].filter(v => v.accepted).length, spacyNotJudgedYet: waiting}))
+}
+
 if (action === 'export') {
   const {grade, stageOf} = verdictsOf(), {keep, left, files: heldFiles} = eligible(), {out: written, stats: writtenStats} = writtenOf()
+  const longSpacy = longVerdicts(join(long, 'spacy'), true), longWritten = longVerdicts(join(long, 'write'), false)
   const g = (text, c) => grade.get(text + '\0' + c)
   const labelled = new Map(), dropped = {agreeRejected: 0, notAccepted: 0, notJudged: 0}
   for (const r of keep) {
@@ -252,6 +418,8 @@ if (action === 'export') {
     if (r.spacy && accepting(g(r.text, r.spacyCore))) variants.push([r.spacy, 'spacy', 'judge'])
     if (r.rvss && accepting(g(r.text, r.rvssCore))) variants.push([r.rvss, 'rvss', 'judge'])
     if (!variants.length && written.get(r.text)?.accepted) variants.push([written.get(r.text).sop, 'codex', 'judge-codex-written'])
+    if (!variants.length && r.spacy && longSpacy.get(r.text)?.accepted && longSpacy.get(r.text).sop === r.spacy) variants.push([r.spacy, 'spacy', 'judge-deepseek'])
+    if (!variants.length && longWritten.get(r.text)?.accepted) variants.push([longWritten.get(r.text).sop, 'codex', 'judge-deepseek-written'])
     if (variants.length) labelled.set(r.text, {r, variants})
     else if ((!r.spacy || g(r.text, r.spacyCore)) && (!r.rvss || g(r.text, r.rvssCore))) dropped.notAccepted++
     else dropped.notJudged++
@@ -276,7 +444,7 @@ if (action === 'export') {
     if (lost) console.error(`${source}: ${lost} rows exported before have no label now (left out)`)
     mkdirSync(dir, {recursive: true})
     for (const f of ['ATTRIBUTION.md', 'LICENSE']) copyFileSync(join(root, 'syntactic/general/real-turns-pending', source, f), join(dir, f))
-    const c = (counts[source] = {rows: 0, agreement: 0, judgeSpacy: 0, judgeRvss: 0, judgeWritten: 0, twoCircuits: 0, files: 0, byLength: {}})
+    const c = (counts[source] = {rows: 0, agreement: 0, judgeSpacy: 0, judgeRvss: 0, judgeWritten: 0, deepseekSpacy: 0, deepseekWritten: 0, twoCircuits: 0, files: 0, byLength: {}})
     for (let at = 0, k = 1; at < order.length; at += 100, k++) {
       const part = order.slice(at, at + 100).map(t => byText.get(t)), wide = part.some(l => l.variants.length > 1)
       const name = String(k).padStart(4, '0') + '.csv'
@@ -288,6 +456,8 @@ if (action === 'export') {
         const p = meta(l.r.source, l.r.file, l.r.n)
         c.rows++
         if (l.variants[0][2] === 'agreement') c.agreement++
+        else if (l.variants[0][2] === 'judge-deepseek') c.deepseekSpacy++
+        else if (l.variants[0][2] === 'judge-deepseek-written') c.deepseekWritten++
         else if (l.variants[0][1] === 'spacy') c.judgeSpacy++
         else if (l.variants[0][1] === 'rvss') c.judgeRvss++
         else c.judgeWritten++
@@ -315,7 +485,7 @@ if (action === 'export') {
       for (const f of existsSync(join(dir, source)) ? readdirSync(join(dir, source)).filter(f => f.endsWith('.verdicts.jsonl')) : []) for (const v of lines(join(dir, source, f))) { s.n++; if (accepting(v.grade)) s.a++ }
     }
   }
-  const total = Object.values(counts).reduce((s, c) => ({rows: s.rows + c.rows, agreement: s.agreement + c.agreement, judgeSpacy: s.judgeSpacy + c.judgeSpacy, judgeRvss: s.judgeRvss + c.judgeRvss, judgeWritten: s.judgeWritten + c.judgeWritten, twoCircuits: s.twoCircuits + c.twoCircuits}), {rows: 0, agreement: 0, judgeSpacy: 0, judgeRvss: 0, judgeWritten: 0, twoCircuits: 0})
+  const total = Object.values(counts).reduce((s, c) => Object.fromEntries(Object.keys(s).map(k => [k, s[k] + c[k]])), {rows: 0, agreement: 0, judgeSpacy: 0, judgeRvss: 0, judgeWritten: 0, deepseekSpacy: 0, deepseekWritten: 0, twoCircuits: 0})
   const groups = ['1-5', '6-10', '11-20', '21-40', '41+'], byLength = {}
   for (const c of Object.values(counts)) for (const [kind, m] of Object.entries(c.byLength)) for (const [lg, x] of Object.entries(m)) (byLength[kind] ??= {})[lg] = (byLength[kind][lg] ?? 0) + x
   const lengthRow = kind => { const m = byLength[kind] ?? {}, all = groups.reduce((a, g) => a + (m[g] ?? 0), 0); return groups.map(g => `${n(m[g] ?? 0)} (${all ? (100 * (m[g] ?? 0) / all).toFixed(1) : 0}%)`).join(' / ') }
@@ -329,6 +499,8 @@ Training labels for the syntax readers on real user text: sentences, list items 
 | --- | --- |
 | \`agreement\` | Both readers wrote a valid circuit with the same core (the form the benchmark compares). The row holds spaCy's circuit; \`source\` is \`spacy+rvss\`. No judge read it. |
 | \`judge-codex-written\` | No reader's circuit was accepted; Codex \`gpt-6.2-sol\` wrote a circuit (\`source\` is \`codex\`, \`tests/benchmark/syntax/codex/write-batch.mjs\`, low effort) and a separate Codex judge call (medium effort, verdict mode) accepted it. |
+| \`judge-deepseek\` | Long-segment run (2026-12-05): spaCy's circuit, never judged before, accepted by DeepSeek \`deepseek-v4-1-flash-1017\` through Mistral Vibe (thinking low, verdict mode of \`judge-batch.mjs\`). \`source\` is \`spacy\`. |
+| \`judge-deepseek-written\` | Long-segment run (2026-12-05): no reader's circuit accepted; Codex \`gpt-6.2-sol\` wrote a circuit (low effort) and DeepSeek (as above) accepted it. \`source\` is \`codex\`. |
 | \`judge\` | The readers wrote different circuits (or only one reader wrote a valid one) and the judge (Codex \`gpt-6.2-sol\`, medium effort, verdict mode of soplang-nlu \`tests/benchmark/syntax/codex/judge-batch.mjs\`) accepted the circuit of \`source\` (\`spacy\` or \`rvss\`). When both readers' different circuits were accepted, spaCy's is in \`sop\` and rVSS's in \`sop2\`. |
 
 **This folder grows.** It is written by \`node tools/real-turns/route-segments.mjs export\` from the readings and verdicts kept locally under \`imported/_work/real-segments-v1/\` (not in git). A re-run keeps the rows already here in their order, fills a second circuit when a new verdict accepts one, and appends new rows; so far ${readFiles} of the 314 pool files are read by both readers. Last export: ${day}.
@@ -346,6 +518,8 @@ ${sources.map(s => `| ${s} | ${n(counts[s].rows)} (${counts[s].files}) |`).join(
 | judge, spaCy's circuit in \`sop\` | ${n(total.judgeSpacy)} |
 | judge, rVSS's circuit in \`sop\` (spaCy's rejected or missing) | ${n(total.judgeRvss)} |
 | judge-codex-written: no reader's circuit accepted; Codex (\`gpt-6.2-sol\`) wrote the circuit and a separate Codex judge call accepted it (\`source\` is \`codex\`) | ${n(total.judgeWritten)} |
+| judge-deepseek: spaCy's circuit accepted by DeepSeek (long-segment run) | ${n(total.deepseekSpacy)} |
+| judge-deepseek-written: Codex wrote the circuit and DeepSeek accepted it (long-segment run) | ${n(total.deepseekWritten)} |
 | rows with a second accepted circuit in \`sop2\` | ${n(total.twoCircuits)} |
 
 Rows by length of the segment in words (split at spaces), 1-5 / 6-10 / 11-20 / 21-40 / 41 or more:
@@ -355,6 +529,8 @@ Rows by length of the segment in words (split at spaces), 1-5 / 6-10 / 11-20 / 2
 | agreement | ${lengthRow('agreement')} |
 | judge | ${lengthRow('judge')} |
 | judge-codex-written | ${lengthRow('judge-codex-written')} |
+| judge-deepseek | ${lengthRow('judge-deepseek')} |
+| judge-deepseek-written | ${lengthRow('judge-deepseek-written')} |
 
 ## Stated quality
 
@@ -382,6 +558,8 @@ ${sources.map(s => `| ${s} | ${n(writtenStats[s]?.accepted ?? 0)} of ${n(written
 
 Why the written circuits are judged by Codex, not by Claude Opus: on the 300 calibration circuits of spaCy in the differ class the Opus judge agreed with the Codex verdicts on 85% (low effort; 89% at medium effort) and accepted 38 of the 95 circuits Codex rejected (40%; 34 at medium effort), while rejecting 7 of 205 that Codex accepted. Looking at those cases, Codex's rejections were mostly right: the Opus judge is more lenient, and it accepted 95% of the first written circuits. So the written circuits are judged by Codex like the readers' circuits; the Opus verdicts on the first 647 written circuits are kept locally for the comparison and not used.
 
+Long-segment run (2026-12-05, soplang-nlu \`eval-results/2026-12-05-long-labels/\`): ${n(total.deepseekWritten)} rows accepted by \`judge-deepseek-written\`, from segments of 41 or more words, segments with long lists, segments where brainVSS c13 and spaCy disagree and segments with constructions c13 gets wrong. DeepSeek is more lenient than the Codex judge on these circuits: on 100 earlier long circuits written by Codex (half accepted, half rejected by the Codex judge) it accepted 50 of the 50 Codex accepted and 44 of the 50 Codex rejected. Codex rejected about 8% of the circuits it wrote in the earlier run, so roughly 7% of these rows are expected to be circuits the Codex judge would reject. The cheaper route (spaCy's circuit accepted by DeepSeek, without Codex) was not used: DeepSeek accepted 14 of 50 long and 28 of 50 short spaCy circuits that Codex rejected.
+
 A judge's acceptance is a verdict of one model, not a human annotation. Rows accepted by agreement had no judge: about one in twenty is expected to be wrong.
 
 ## Left out
@@ -389,7 +567,7 @@ A judge's acceptance is a verdict of one model, not a human annotation. Rows acc
 | Reason | Segments |
 | --- | ---: |
 | In the real-segment dev set (soplang-nlu \`eval-results/2026-12-04-real-segments-dev/\`) | ${n(left.dev)} |
-| Matches an evaluation text (webmeet-dataset \`nlu/\`, the inputs of soplang-nlu \`eval-results/2026-12-04-official-2/\` and \`2026-12-03-public-prompts/\`, the locked dev and fresh-f lists of the v11 brainVSS export), whole or as a sentence or line of it, after lower-casing and collapsing spaces, or as letters and digits only | ${n(left.evaluation)} |
+| Matches an evaluation text (webmeet-dataset \`nlu/\`, the inputs of soplang-nlu \`eval-results/2026-12-04-official-2/\`, \`2026-12-04-official-3/\` (\`read.csv\`, \`pieces.csv\`, \`nlu.csv\`, \`labels.csv\`) and \`2026-12-03-public-prompts/\`, the locked dev and fresh-f lists of the v11 brainVSS export), whole or as a sentence or line of it, after lower-casing and collapsing spaces, or as letters and digits only | ${n(left.evaluation)} |
 | Text already labelled elsewhere in \`syntactic/\` | ${n(left.labelled)} |
 | Repeats a text already taken (exact text) | ${n(left.duplicate)} |
 | Neither reader wrote a valid circuit (\`validateSyntax\`) | ${n(left.none)} |
