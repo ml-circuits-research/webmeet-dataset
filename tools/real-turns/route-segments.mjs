@@ -402,11 +402,12 @@ if (action === 'long-write-list') {
   console.log(JSON.stringify({added: list.length, listedBefore: listed.size, spacyAccepted: [...spacyV.values()].filter(v => v.accepted).length, spacyNotJudgedYet: waiting}))
 }
 
-if (action === 'export') {
+// Every eligible segment with its accepted circuits (labelled) or the reason it has none (dropped, unlabelled).
+function classify() {
   const {grade, stageOf} = verdictsOf(), {keep, left, files: heldFiles} = eligible(), {out: written, stats: writtenStats} = writtenOf()
   const longSpacy = longVerdicts(join(long, 'spacy'), true), longWritten = longVerdicts(join(long, 'write'), false)
   const g = (text, c) => grade.get(text + '\0' + c)
-  const labelled = new Map(), dropped = {agreeRejected: 0, notAccepted: 0, notJudged: 0}
+  const labelled = new Map(), dropped = {agreeRejected: 0, notAccepted: 0, notJudged: 0}, unlabelled = []
   for (const r of keep) {
     if (r.kind === 'agree') {
       const v = g(r.text, r.spacyCore)
@@ -421,9 +422,20 @@ if (action === 'export') {
     if (!variants.length && r.spacy && longSpacy.get(r.text)?.accepted && longSpacy.get(r.text).sop === r.spacy) variants.push([r.spacy, 'spacy', 'judge-deepseek'])
     if (!variants.length && longWritten.get(r.text)?.accepted) variants.push([longWritten.get(r.text).sop, 'codex', 'judge-deepseek-written'])
     if (variants.length) labelled.set(r.text, {r, variants})
-    else if ((!r.spacy || g(r.text, r.spacyCore)) && (!r.rvss || g(r.text, r.rvssCore))) dropped.notAccepted++
-    else dropped.notJudged++
+    else if ((!r.spacy || g(r.text, r.spacyCore)) && (!r.rvss || g(r.text, r.rvssCore))) { dropped.notAccepted++; unlabelled.push({...r, why: 'judged, no circuit accepted'}) }
+    else { dropped.notJudged++; unlabelled.push({...r, why: 'not judged yet'}) }
   }
+  return {grade, stageOf, keep, left, heldFiles, written, writtenStats, labelled, dropped, unlabelled}
+}
+// leftover: the eligible segments with no accepted circuit (judged and rejected, or never judged), for another writer
+// (the real-prose label set of 2026-12-05, tools/real-prose/). Writes <out> as JSON lines {source, file, n, text, why}.
+if (action === 'leftover') {
+  const {unlabelled, dropped} = classify()
+  writeFileSync(named.out, unlabelled.map(r => JSON.stringify({source: r.source, file: r.file, n: r.n, text: r.text, why: r.why})).join('\n') + '\n')
+  console.log(JSON.stringify({leftover: unlabelled.length, dropped}))
+}
+if (action === 'export') {
+  const {grade, stageOf, keep, left, heldFiles, written, writtenStats, labelled, dropped} = classify()
   const csvCell = s => /[",\n\r]/u.test(s) ? '"' + s.replace(/"/gu, '""') + '"' : s
   const poolMeta = new Map()
   const meta = (source, file, n) => {
