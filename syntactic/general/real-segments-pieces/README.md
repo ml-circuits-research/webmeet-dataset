@@ -15,7 +15,7 @@ clauses without subject, verbless noun phrases.
 | What | Value |
 | --- | --- |
 | Source rows | every row of [../real-segments/](../real-segments/README.md) with a circuit (all folders: gsm8k, oasst2, wildchat, qa-pipeline), 37,819 rows, at webmeet-dataset commit `8c5045a4d2d894369c05cdf47dd68f17453e4aab` (the last change of that folder) |
-| Cutter | soplang-nlu `.local-data/cutter/ckpt-it2` (tiny-it2, DeepSeek style), CPU, 2.1 ms per text |
+| Cutter | soplang-nlu `.local-data/cutter/ckpt-it2` (tiny-it2) with the DeepSeek style token (`--style=deepseek-flash`, as in the tiny cutter's measures), CPU, about 2 ms per text |
 | Scripts | soplang-nlu `strategies/cutter/derive-pieces.mjs` (cut and derive), `strategies/cutter/write-pieces.mjs` (text checks, this folder) |
 | Results | soplang-nlu `eval-results/2026-12-05-pieces-c17/README.md` |
 
@@ -45,9 +45,9 @@ Cuts both as the cutter makes them (max 0) and with short pieces merged back alo
 
 Dropped: a piece, or its source row, that is an evaluation text or a sentence of one (`nlu/`, the official
 benchmarks 1-3 with ARC, the public prompts, the locked dev and fresh-f sets of soplang-nlu, the real-segments dev
-set, the 140 qa-formaliser measure/dev rows), or a piece of 5 or more words contained in one of them (206 source rows,
-158 pieces); a piece that is already the text of a real-segment row (37); a repeated piece text (the first is kept;
-1,808 repeats had another circuit).
+set, the 140 qa-formaliser measure/dev rows), or a piece of 5 or more words contained in one of them (300 source rows,
+252 pieces); a piece that is already the text of a real-segment row (68); a repeated piece text (the first is kept;
+3,133 repeats had another circuit).
 
 ## Columns
 
@@ -59,28 +59,37 @@ text of the source row).
 
 | Source | Rows |
 | --- | ---: |
-| gsm8k | 6,260 |
-| oasst2 | 1,936 |
-| wildchat | 19,880 |
-| qa-pipeline | 12 |
-| All | 28,088 |
+| gsm8k | 11,506 |
+| oasst2 | 4,397 |
+| wildchat | 32,361 |
+| qa-pipeline | 42 |
+| All | 48,306 |
 
 | Piece kind | Rows |
 | --- | ---: |
-| main | 15,581 |
-| sub | 3,993 |
-| nonfinite | 5,035 |
-| rel | 2,825 |
-| paren | 654 |
+| main | 26,155 |
+| sub | 6,921 |
+| nonfinite | 10,241 |
+| rel | 4,054 |
+| paren | 935 |
 
-Words per piece, 1-5 / 6-10 / 11-20 / 21-40 / 41+: 9,821 / 9,480 / 7,675 / 970 / 142.
+Words per piece, 1-5 / 6-10 / 11-20 / 21-40 / 41+: 18,036 / 18,212 / 11,192 / 815 / 51.
+
+Of the 56,759 pieces of the 19,508 rows that the cutter cuts into two or more pieces (max 0), 256 are literal and
+47,237 (83%) are derived cleanly; the others are dropped because the cut splits a wire (4,049), a relation with a word
+in the piece ties outside it (3,284), a coordination with a word in the piece has its conjuncts outside (1,013), or a
+value crosses the edge of the piece (919).
 
 ## Stated quality
 
 A piece's circuit is as good as its source row's circuit (see the stated quality of `../real-segments/`), restricted
 to the piece. The cut is the tiny cutter's and is not checked: a wrong cut that keeps whole wires (a subject cut off
 its verb, a list split) still gives valid pieces, each read correctly as the text it is. Of the rows whose pieces were
-all derived, joining the derived pieces again with the cut-then-read join reproduces the whole circuit's core for 51%
-with the cutter's attachments and 61% with attachments read off the gold circuit; the misses are mostly cuts that
-split a subject or complement off its clause (no joint, so the join adds no tie), coordinations of three or more
-conjuncts split across pieces, and the join's forced forms.
+all derived (13,782 at max 0), joining the derived pieces again with the cut-then-read join reproduces the whole
+circuit's core for 64.5% with the cutter's attachments and 73.0% with attachments read off the gold circuit; the misses are mostly cuts that
+split a subject or complement off its clause (no joint, so the join adds no tie), relations started at another wire
+of the same clause, coordinations of three or more conjuncts split across pieces, and the join's forced forms.
+
+History: the first version of this folder (commit `03279b3d6`, 28,088 rows) was cut without a style token by mistake,
+a mode the cutter never saw in training (coarser cuts, 73% of pieces derived, reverse check 51%/61%); it was replaced
+by this one.
