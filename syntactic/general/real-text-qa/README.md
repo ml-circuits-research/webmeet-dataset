@@ -78,37 +78,37 @@ syntax annotation was added; the words are the source's.
 
 | Rows | All | 1-10 words | 11-20 | 21-40 | 41+ |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| ami, segments | 2 | 0 | 0 | 2 | 0 |
-| ami, pieces | 6 | 2 | 4 | 0 | 0 |
-| docci, segments | 136 | 0 | 0 | 136 | 0 |
-| docci, pieces | 214 | 61 | 134 | 19 | 0 |
-| fineweb-edu, segments | 22 | 0 | 0 | 22 | 0 |
-| fineweb-edu, pieces | 43 | 17 | 23 | 3 | 0 |
-| gsm8k, segments | 7,236 | 2,217 | 3,631 | 1,383 | 5 |
-| gsm8k, pieces | 3,100 | 1,370 | 1,682 | 48 | 0 |
-| gutenberg, segments | 147 | 0 | 1 | 146 | 0 |
-| gutenberg, pieces | 388 | 167 | 202 | 19 | 0 |
-| helpsteer2, segments | 251 | 0 | 0 | 247 | 4 |
-| helpsteer2, pieces | 559 | 208 | 314 | 37 | 0 |
-| hh-rlhf, segments | 160 | 0 | 0 | 160 | 0 |
-| hh-rlhf, pieces | 360 | 121 | 228 | 11 | 0 |
-| oasst2, segments | 2,697 | 913 | 1,185 | 595 | 4 |
-| oasst2, pieces | 1,366 | 584 | 741 | 41 | 0 |
-| wikinews, segments | 88 | 0 | 0 | 87 | 1 |
-| wikinews, pieces | 179 | 61 | 102 | 16 | 0 |
-| wildchat, segments | 14,412 | 6,450 | 6,760 | 994 | 208 |
-| wildchat, pieces | 3,340 | 1,419 | 1,636 | 258 | 27 |
-| all segments | 25,151 | 9,580 | 11,577 | 3,772 | 222 |
-| all pieces | 9,555 | 4,010 | 5,066 | 452 | 27 |
+| ami, segments | 4 | 0 | 0 | 4 | 0 |
+| ami, pieces | 12 | 6 | 5 | 1 | 0 |
+| docci, segments | 174 | 0 | 0 | 174 | 0 |
+| docci, pieces | 311 | 98 | 185 | 28 | 0 |
+| fineweb-edu, segments | 39 | 0 | 0 | 39 | 0 |
+| fineweb-edu, pieces | 95 | 41 | 50 | 4 | 0 |
+| gsm8k, segments | 7,296 | 2,217 | 3,631 | 1,443 | 5 |
+| gsm8k, pieces | 3,261 | 1,432 | 1,777 | 52 | 0 |
+| gutenberg, segments | 219 | 0 | 1 | 218 | 0 |
+| gutenberg, pieces | 600 | 267 | 305 | 28 | 0 |
+| helpsteer2, segments | 345 | 0 | 0 | 341 | 4 |
+| helpsteer2, pieces | 828 | 319 | 462 | 47 | 0 |
+| hh-rlhf, segments | 221 | 0 | 0 | 221 | 0 |
+| hh-rlhf, pieces | 534 | 194 | 326 | 14 | 0 |
+| oasst2, segments | 2,790 | 913 | 1,185 | 688 | 4 |
+| oasst2, pieces | 1,632 | 693 | 891 | 48 | 0 |
+| wikinews, segments | 122 | 0 | 0 | 121 | 1 |
+| wikinews, pieces | 265 | 93 | 149 | 23 | 0 |
+| wildchat, segments | 14,644 | 6,450 | 6,760 | 1,226 | 208 |
+| wildchat, pieces | 4,017 | 1,727 | 1,973 | 290 | 27 |
+| all segments | 25,854 | 9,580 | 11,577 | 4,475 | 222 |
+| all pieces | 11,555 | 4,870 | 6,123 | 535 | 27 |
 
 | Writer of the segment rows (`source`) | Rows |
 | --- | ---: |
 | qa-formaliser:deepseek-flash | 19,429 |
 | cut-then-read:deepseek-flash | 1,768 |
-| cut-then-read:qwen4-35b-a3b | 1,593 |
-| cut-then-read:deepseek-flash+qwen4-35b-a3b | 1,208 |
+| cut-then-read:deepseek-flash+qwen4-35b-a3b | 1,767 |
+| cut-then-read:qwen4-35b-a3b | 1,737 |
 | qa-formaliser:qwen4-35b-a3b | 952 |
 | qa-formaliser:glm-5 | 200 |
 | cut-then-read:glm-5 | 1 |
 
-Segment rows with a non-empty `checks`: 8,511 of 25,151.
+Segment rows with a non-empty `checks`: 9,100 of 25,854.
