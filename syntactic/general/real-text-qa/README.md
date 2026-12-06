@@ -7,7 +7,11 @@ text with small errors is more useful than easy text; **no judge filters these r
 schema check is kept, and what a stricter pipeline would have doubted is written in a column.
 
 **This folder is written by code** (`tools/real-prose/export.mjs`) from the outputs kept locally in soplang-nlu
-`.local-data/silver/`. Do not edit the CSV files by hand; a new export rewrites them.
+`.local-data/silver/`. Do not edit the CSV files by hand; a new export rewrites them. Every later step is applied at
+export time, so it survives a new export: soplang-nlu `.local-data/silver/checkpoint.sh` asks the link question for new
+cut rows, keeps the answers in `.local-data/silver/<set>/links.jsonl` (keyed by the text, the cut and the pieces'
+circuits, so an answer is applied only to the pieces it was given), joins with them (`join-rows.mjs --links=`), and
+exports.
 
 ## How a circuit was made
 
@@ -19,6 +23,7 @@ schema check is kept, and what a stricter pipeline would have doubted is written
 | Engines | Local Qwen4-35B-A3B (llama.cpp, no thinking), DeepSeek Flash through Mistral Vibe (thinking low), GLM-5 through kiro-cli. They worked on disjoint shards of one list ordered by length (longest segments first). Kiro's other models were measured on the 30-row comparison of the qa-formaliser and were below local Qwen4; only GLM-5 was at its level. |
 | Retry | A text with no valid circuit is formalised again by another engine before it is given up. |
 | Join | The pieces' circuits are joined into the segment's circuit by soplang-nlu `strategies/cut-then-read/core.mjs` (`join`; a clause after the marker "to" or a bare infinitive after "help" is set back from imperative to nonfinite). `strategies/cutter/join-rows.mjs`. |
+| Link question | For a cut segment only, one more narrow question to DeepSeek Flash: given the whole text, the numbered pieces and each piece's items as short ids, which piece attaches to which item (and through which marker word), and which items form each coordination across pieces (all conjuncts). Code applies the answer to the join in place of the cut's attachments; the pieces' own circuits stay as they are. If the answer cannot be applied or the result fails `validateSyntax`, the code join stays. soplang-nlu `strategies/cut-then-read/links.mjs`, `strategies/cutter/link-rows.mjs`; pilot on 200 rows (judged blind, 45.5% -> 47.5%): `eval-results/2026-12-06-link-question/`. |
 | Check | Every row's circuit passes `validateSyntax` for its text. Nothing else: no judge, no agreement between engines. |
 
 ## The rows
@@ -31,7 +36,7 @@ have the columns `text, sop, source, accepted_by, checks`, 100 rows a file:
 | --- | --- |
 | `source` | the writer: `qa-formaliser:<engine>` (formalised whole) or `cut-then-read:<engine>[+<engine>]` (cut, its pieces formalised, joined) |
 | `accepted_by` | `schema-valid`: the circuit passes `validateSyntax`; no judge read it |
-| `checks` | what a stricter pipeline would have doubted, `; `-separated, empty when nothing: `problem <item>: <why>` (an item the formaliser left without a usable answer, which code settled: a word made a modifier of the nearest clause, a noun phrase a complement), `flag <question>: <items>` (a code check of `strategies/qa-formaliser/pipeline.mjs` flags the answer: "to" as an auxiliary or verb, a split quantity phrase, a multi-word linking word with different answers), `join: ...` (a piece with no usable attachment, a piece held as one fragment), with the piece id `P<k>` for a cut row |
+| `checks` | what a stricter pipeline would have doubted, `; `-separated, empty when nothing: `problem <item>: <why>` (an item the formaliser left without a usable answer, which code settled: a word made a modifier of the nearest clause, a noun phrase a complement), `flag <question>: <items>` (a code check of `strategies/qa-formaliser/pipeline.mjs` flags the answer: "to" as an auxiliary or verb, a split quantity phrase, a multi-word linking word with different answers), `join: ...` (a piece with no usable attachment, a piece held as one fragment), with the piece id `P<k>` for a cut row; `link-question` (the links between the pieces come from the link question; `link: ...` notes what code settled), or `link-question not applied: <reason>; code join kept`; `non-prose` (the text is not normal prose: code, tables, long number lists; soplang-nlu `tests/benchmark/syntax/official/prose-filter.mjs` `isProse`) |
 
 **Expected quality.** The engines answer each question at about 90-97% per item (local Qwen4 on 30 judged rows: clauses
 96.9%, noun phrases 93.5%, coordination 93.8%, ties 89.8%; soplang-nlu `eval-results/2026-12-05-qa-formaliser/`), so
@@ -73,35 +78,35 @@ syntax annotation was added; the words are the source's.
 
 | Rows | All | 1-10 words | 11-20 | 21-40 | 41+ |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| docci, segments | 27 | 0 | 0 | 27 | 0 |
-| docci, pieces | 33 | 7 | 18 | 8 | 0 |
-| fineweb-edu, segments | 4 | 0 | 0 | 4 | 0 |
-| fineweb-edu, pieces | 4 | 0 | 3 | 1 | 0 |
-| gsm8k, segments | 6,872 | 2,204 | 3,406 | 1,260 | 2 |
-| gsm8k, pieces | 2,784 | 1,252 | 1,489 | 43 | 0 |
-| gutenberg, segments | 24 | 0 | 0 | 24 | 0 |
-| gutenberg, pieces | 68 | 30 | 35 | 3 | 0 |
-| helpsteer2, segments | 34 | 0 | 0 | 34 | 0 |
-| helpsteer2, pieces | 61 | 17 | 35 | 9 | 0 |
-| hh-rlhf, segments | 24 | 0 | 0 | 24 | 0 |
-| hh-rlhf, pieces | 56 | 18 | 34 | 4 | 0 |
-| oasst2, segments | 2,408 | 884 | 1,125 | 396 | 3 |
-| oasst2, pieces | 930 | 419 | 488 | 23 | 0 |
+| docci, segments | 42 | 0 | 0 | 42 | 0 |
+| docci, pieces | 65 | 11 | 45 | 9 | 0 |
+| fineweb-edu, segments | 5 | 0 | 0 | 5 | 0 |
+| fineweb-edu, pieces | 7 | 2 | 4 | 1 | 0 |
+| gsm8k, segments | 6,893 | 2,217 | 3,406 | 1,268 | 2 |
+| gsm8k, pieces | 2,804 | 1,263 | 1,497 | 44 | 0 |
+| gutenberg, segments | 38 | 0 | 0 | 38 | 0 |
+| gutenberg, pieces | 99 | 40 | 51 | 8 | 0 |
+| helpsteer2, segments | 41 | 0 | 0 | 41 | 0 |
+| helpsteer2, pieces | 82 | 28 | 43 | 11 | 0 |
+| hh-rlhf, segments | 31 | 0 | 0 | 31 | 0 |
+| hh-rlhf, pieces | 70 | 19 | 47 | 4 | 0 |
+| oasst2, segments | 2,445 | 913 | 1,125 | 404 | 3 |
+| oasst2, pieces | 953 | 431 | 499 | 23 | 0 |
 | wikinews, segments | 15 | 0 | 0 | 15 | 0 |
 | wikinews, pieces | 24 | 10 | 9 | 5 | 0 |
-| wildchat, segments | 13,008 | 5,658 | 6,590 | 557 | 203 |
-| wildchat, pieces | 2,279 | 1,015 | 1,044 | 193 | 27 |
-| all segments | 22,416 | 8,746 | 11,121 | 2,341 | 208 |
-| all pieces | 6,239 | 2,768 | 3,155 | 289 | 27 |
+| wildchat, segments | 13,829 | 6,449 | 6,591 | 586 | 203 |
+| wildchat, pieces | 2,343 | 1,033 | 1,079 | 204 | 27 |
+| all segments | 23,339 | 9,579 | 11,122 | 2,430 | 208 |
+| all pieces | 6,447 | 2,837 | 3,274 | 309 | 27 |
 
 | Writer of the segment rows (`source`) | Rows |
 | --- | ---: |
-| qa-formaliser:deepseek-flash | 18,595 |
+| qa-formaliser:deepseek-flash | 19,429 |
 | cut-then-read:qwen4-35b-a3b | 1,468 |
-| cut-then-read:deepseek-flash+qwen4-35b-a3b | 801 |
-| cut-then-read:deepseek-flash | 780 |
+| cut-then-read:deepseek-flash | 868 |
+| cut-then-read:deepseek-flash+qwen4-35b-a3b | 802 |
 | qa-formaliser:qwen4-35b-a3b | 571 |
 | qa-formaliser:glm-5 | 200 |
 | cut-then-read:glm-5 | 1 |
 
-Segment rows with a non-empty `checks`: 2,693 of 22,416.
+Segment rows with a non-empty `checks`: 6,035 of 23,339.
