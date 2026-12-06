@@ -7,7 +7,11 @@ text with small errors is more useful than easy text; **no judge filters these r
 schema check is kept, and what a stricter pipeline would have doubted is written in a column.
 
 **This folder is written by code** (`tools/real-prose/export.mjs`) from the outputs kept locally in soplang-nlu
-`.local-data/silver/`. Do not edit the CSV files by hand; a new export rewrites them.
+`.local-data/silver/`. Do not edit the CSV files by hand; a new export rewrites them. Every later step is applied at
+export time, so it survives a new export: soplang-nlu `.local-data/silver/checkpoint.sh` asks the link question for new
+cut rows, keeps the answers in `.local-data/silver/<set>/links.jsonl` (keyed by the text, the cut and the pieces'
+circuits, so an answer is applied only to the pieces it was given), joins with them (`join-rows.mjs --links=`), and
+exports.
 
 ## How a circuit was made
 
@@ -19,6 +23,7 @@ schema check is kept, and what a stricter pipeline would have doubted is written
 | Engines | Local Qwen4-35B-A3B (llama.cpp, no thinking), DeepSeek Flash through Mistral Vibe (thinking low), GLM-5 through kiro-cli. They worked on disjoint shards of one list ordered by length (longest segments first). Kiro's other models were measured on the 30-row comparison of the qa-formaliser and were below local Qwen4; only GLM-5 was at its level. |
 | Retry | A text with no valid circuit is formalised again by another engine before it is given up. |
 | Join | The pieces' circuits are joined into the segment's circuit by soplang-nlu `strategies/cut-then-read/core.mjs` (`join`; a clause after the marker "to" or a bare infinitive after "help" is set back from imperative to nonfinite). `strategies/cutter/join-rows.mjs`. |
+| Link question | For a cut segment only, one more narrow question to DeepSeek Flash: given the whole text, the numbered pieces and each piece's items as short ids, which piece attaches to which item (and through which marker word), and which items form each coordination across pieces (all conjuncts). Code applies the answer to the join in place of the cut's attachments; the pieces' own circuits stay as they are. If the answer cannot be applied or the result fails `validateSyntax`, the code join stays. soplang-nlu `strategies/cut-then-read/links.mjs`, `strategies/cutter/link-rows.mjs`; pilot on 200 rows (judged blind, 45.5% -> 47.5%): `eval-results/2026-12-06-link-question/`. |
 | Check | Every row's circuit passes `validateSyntax` for its text. Nothing else: no judge, no agreement between engines. |
 
 ## The rows
@@ -31,7 +36,7 @@ have the columns `text, sop, source, accepted_by, checks`, 100 rows a file:
 | --- | --- |
 | `source` | the writer: `qa-formaliser:<engine>` (formalised whole) or `cut-then-read:<engine>[+<engine>]` (cut, its pieces formalised, joined) |
 | `accepted_by` | `schema-valid`: the circuit passes `validateSyntax`; no judge read it |
-| `checks` | what a stricter pipeline would have doubted, `; `-separated, empty when nothing: `problem <item>: <why>` (an item the formaliser left without a usable answer, which code settled: a word made a modifier of the nearest clause, a noun phrase a complement), `flag <question>: <items>` (a code check of `strategies/qa-formaliser/pipeline.mjs` flags the answer: "to" as an auxiliary or verb, a split quantity phrase, a multi-word linking word with different answers), `join: ...` (a piece with no usable attachment, a piece held as one fragment), with the piece id `P<k>` for a cut row |
+| `checks` | what a stricter pipeline would have doubted, `; `-separated, empty when nothing: `problem <item>: <why>` (an item the formaliser left without a usable answer, which code settled: a word made a modifier of the nearest clause, a noun phrase a complement), `flag <question>: <items>` (a code check of `strategies/qa-formaliser/pipeline.mjs` flags the answer: "to" as an auxiliary or verb, a split quantity phrase, a multi-word linking word with different answers), `join: ...` (a piece with no usable attachment, a piece held as one fragment), with the piece id `P<k>` for a cut row; `link-question` (the links between the pieces come from the link question; `link: ...` notes what code settled), or `link-question not applied: <reason>; code join kept`; `non-prose` (the text is not normal prose: code, tables, long number lists; soplang-nlu `tests/benchmark/syntax/official/prose-filter.mjs` `isProse`) |
 
 **Expected quality.** The engines answer each question at about 90-97% per item (local Qwen4 on 30 judged rows: clauses
 96.9%, noun phrases 93.5%, coordination 93.8%, ties 89.8%; soplang-nlu `eval-results/2026-12-05-qa-formaliser/`), so
