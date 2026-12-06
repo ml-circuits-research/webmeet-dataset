@@ -69,28 +69,27 @@ Not used for their licences: Dolly-15k, Wikipedia, Simple English Wikipedia, Wik
 Each row's text and circuit carry its source's licence. Changes: the text was cut into segments and pieces, and the
 syntax annotation was added; the words are the source's.
 
-## Counts (export of 2026-12-05)
+## Counts (export of 2026-12-06)
 
 | Rows | All | 1-10 words | 11-20 | 21-40 | 41+ |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| gsm8k, segments | 165 | 0 | 20 | 143 | 2 |
-| gsm8k, pieces | 320 | 138 | 174 | 8 | 0 |
-| oasst2, segments | 114 | 14 | 54 | 43 | 3 |
-| oasst2, pieces | 122 | 57 | 61 | 4 | 0 |
-| wildchat, segments | 735 | 400 | 26 | 106 | 203 |
-| wildchat, pieces | 898 | 389 | 341 | 141 | 27 |
-| all segments | 1,014 | 414 | 100 | 292 | 208 |
-| all pieces | 1,340 | 584 | 576 | 153 | 27 |
+| gsm8k, segments | 2,029 | 0 | 1,560 | 467 | 2 |
+| gsm8k, pieces | 1,113 | 466 | 613 | 34 | 0 |
+| oasst2, segments | 573 | 14 | 435 | 121 | 3 |
+| oasst2, pieces | 328 | 146 | 172 | 10 | 0 |
+| wildchat, segments | 3,844 | 388 | 2,965 | 288 | 203 |
+| wildchat, pieces | 1,396 | 629 | 574 | 166 | 27 |
+| all segments | 6,446 | 402 | 4,960 | 876 | 208 |
+| all pieces | 2,837 | 1,241 | 1,359 | 210 | 27 |
 
 | Writer of the segment rows (`source`) | Rows |
 | --- | ---: |
-| cut-then-read:qwen4-35b-a3b | 257 |
-| qa-formaliser:kiro:glm-5 | 211 |
-| qa-formaliser:qwen4-35b-a3b | 202 |
-| cut-then-read:deepseek-flash | 197 |
-| qa-formaliser:deepseek-flash | 73 |
-| cut-then-read:deepseek-flash+qwen4-35b-a3b | 43 |
-| cut-then-read:qwen4-35b-a3b+deepseek-flash | 30 |
-| cut-then-read:kiro:glm-5 | 1 |
+| qa-formaliser:deepseek-flash | 4,848 |
+| cut-then-read:qwen4-35b-a3b | 632 |
+| cut-then-read:deepseek-flash+qwen4-35b-a3b | 289 |
+| cut-then-read:deepseek-flash | 275 |
+| qa-formaliser:qwen4-35b-a3b | 201 |
+| qa-formaliser:glm-5 | 200 |
+| cut-then-read:glm-5 | 1 |
 
-Segment rows with a non-empty `checks`: 309 of 1,014.
+Segment rows with a non-empty `checks`: 913 of 6,446.
