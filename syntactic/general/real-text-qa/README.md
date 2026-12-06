@@ -73,29 +73,35 @@ syntax annotation was added; the words are the source's.
 
 | Rows | All | 1-10 words | 11-20 | 21-40 | 41+ |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| docci, segments | 1 | 0 | 0 | 1 | 0 |
-| docci, pieces | 3 | 0 | 3 | 0 | 0 |
-| gsm8k, segments | 5,635 | 1,465 | 2,927 | 1,241 | 2 |
-| gsm8k, pieces | 2,740 | 1,240 | 1,459 | 41 | 0 |
-| gutenberg, segments | 2 | 0 | 0 | 2 | 0 |
-| gutenberg, pieces | 8 | 6 | 2 | 0 | 0 |
-| oasst2, segments | 1,924 | 582 | 976 | 363 | 3 |
-| oasst2, pieces | 861 | 399 | 449 | 13 | 0 |
-| wikinews, segments | 1 | 0 | 0 | 1 | 0 |
-| wikinews, pieces | 3 | 2 | 1 | 0 | 0 |
-| wildchat, segments | 10,011 | 3,898 | 5,418 | 492 | 203 |
-| wildchat, pieces | 2,116 | 963 | 949 | 177 | 27 |
-| all segments | 17,574 | 5,945 | 9,321 | 2,100 | 208 |
-| all pieces | 5,731 | 2,610 | 2,863 | 231 | 27 |
+| docci, segments | 27 | 0 | 0 | 27 | 0 |
+| docci, pieces | 33 | 7 | 18 | 8 | 0 |
+| fineweb-edu, segments | 4 | 0 | 0 | 4 | 0 |
+| fineweb-edu, pieces | 4 | 0 | 3 | 1 | 0 |
+| gsm8k, segments | 6,872 | 2,204 | 3,406 | 1,260 | 2 |
+| gsm8k, pieces | 2,784 | 1,252 | 1,489 | 43 | 0 |
+| gutenberg, segments | 24 | 0 | 0 | 24 | 0 |
+| gutenberg, pieces | 68 | 30 | 35 | 3 | 0 |
+| helpsteer2, segments | 34 | 0 | 0 | 34 | 0 |
+| helpsteer2, pieces | 61 | 17 | 35 | 9 | 0 |
+| hh-rlhf, segments | 24 | 0 | 0 | 24 | 0 |
+| hh-rlhf, pieces | 56 | 18 | 34 | 4 | 0 |
+| oasst2, segments | 2,408 | 884 | 1,125 | 396 | 3 |
+| oasst2, pieces | 930 | 419 | 488 | 23 | 0 |
+| wikinews, segments | 15 | 0 | 0 | 15 | 0 |
+| wikinews, pieces | 24 | 10 | 9 | 5 | 0 |
+| wildchat, segments | 13,008 | 5,658 | 6,590 | 557 | 203 |
+| wildchat, pieces | 2,279 | 1,015 | 1,044 | 193 | 27 |
+| all segments | 22,416 | 8,746 | 11,121 | 2,341 | 208 |
+| all pieces | 6,239 | 2,768 | 3,155 | 289 | 27 |
 
 | Writer of the segment rows (`source`) | Rows |
 | --- | ---: |
-| qa-formaliser:deepseek-flash | 14,029 |
+| qa-formaliser:deepseek-flash | 18,595 |
 | cut-then-read:qwen4-35b-a3b | 1,468 |
-| cut-then-read:deepseek-flash+qwen4-35b-a3b | 800 |
+| cut-then-read:deepseek-flash+qwen4-35b-a3b | 801 |
+| cut-then-read:deepseek-flash | 780 |
 | qa-formaliser:qwen4-35b-a3b | 571 |
-| cut-then-read:deepseek-flash | 505 |
 | qa-formaliser:glm-5 | 200 |
 | cut-then-read:glm-5 | 1 |
 
-Segment rows with a non-empty `checks`: 2,287 of 17,574.
+Segment rows with a non-empty `checks`: 2,693 of 22,416.
