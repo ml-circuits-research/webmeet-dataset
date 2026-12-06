@@ -73,23 +73,23 @@ syntax annotation was added; the words are the source's.
 
 | Rows | All | 1-10 words | 11-20 | 21-40 | 41+ |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| gsm8k, segments | 2,029 | 0 | 1,560 | 467 | 2 |
-| gsm8k, pieces | 1,113 | 466 | 613 | 34 | 0 |
-| oasst2, segments | 573 | 14 | 435 | 121 | 3 |
-| oasst2, pieces | 328 | 146 | 172 | 10 | 0 |
-| wildchat, segments | 3,844 | 388 | 2,965 | 288 | 203 |
-| wildchat, pieces | 1,396 | 629 | 574 | 166 | 27 |
-| all segments | 6,446 | 402 | 4,960 | 876 | 208 |
-| all pieces | 2,837 | 1,241 | 1,359 | 210 | 27 |
+| gsm8k, segments | 3,120 | 132 | 2,223 | 763 | 2 |
+| gsm8k, pieces | 1,705 | 702 | 962 | 41 | 0 |
+| oasst2, segments | 986 | 41 | 712 | 230 | 3 |
+| oasst2, pieces | 566 | 254 | 300 | 12 | 0 |
+| wildchat, segments | 5,437 | 528 | 4,306 | 400 | 203 |
+| wildchat, pieces | 1,701 | 791 | 707 | 176 | 27 |
+| all segments | 9,543 | 701 | 7,241 | 1,393 | 208 |
+| all pieces | 3,972 | 1,747 | 1,969 | 229 | 27 |
 
 | Writer of the segment rows (`source`) | Rows |
 | --- | ---: |
-| qa-formaliser:deepseek-flash | 4,848 |
-| cut-then-read:qwen4-35b-a3b | 632 |
-| cut-then-read:deepseek-flash+qwen4-35b-a3b | 289 |
-| cut-then-read:deepseek-flash | 275 |
+| qa-formaliser:deepseek-flash | 7,378 |
+| cut-then-read:qwen4-35b-a3b | 927 |
+| cut-then-read:deepseek-flash+qwen4-35b-a3b | 514 |
+| cut-then-read:deepseek-flash | 322 |
 | qa-formaliser:qwen4-35b-a3b | 201 |
 | qa-formaliser:glm-5 | 200 |
 | cut-then-read:glm-5 | 1 |
 
-Segment rows with a non-empty `checks`: 913 of 6,446.
+Segment rows with a non-empty `checks`: 1,354 of 9,543.
