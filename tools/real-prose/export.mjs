@@ -11,13 +11,23 @@
 // pipeline would have doubted (empty when nothing): assembler problems, code-check flags, join problems.
 // sources.jsonl: one line per row (row, sha256 of the text, source, upstream id, turn, segment, kind, licence).
 import {createHash} from 'node:crypto'
-import {copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs'
+import {copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs'
 import {dirname, join} from 'node:path'
 import {fileURLToPath, pathToFileURL} from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..'), nlu = join(root, '../soplang-nlu')
 const {readCsv} = await import(pathToFileURL(join(nlu, 'tests/benchmark/syntax/lib.mjs')))
 const {validateSyntax} = await import(pathToFileURL(join(nlu, 'lib/syntax.mjs')))
-const out = join(root, 'syntactic/general/real-text-qa'), pool = join(root, 'imported/_work/real-segments-v1/pool')
+// the `links` column (semantic role of each linking word): from soplang-nlu strategies/links-column answers, or the
+// cell an earlier export wrote when it still fits the circuit (tools/links-column/apply.mjs does the other folders)
+const {linksCell, loadAnswers, ANSWERS_FILE} = await import(pathToFileURL(join(nlu, 'strategies/links-column/core.mjs')))
+const out = process.env.REAL_TEXT_QA_OUT ?? join(root, 'syntactic/general/real-text-qa'), pool = join(root, 'imported/_work/real-segments-v1/pool')
+const linkAnswers = loadAnswers(existsSync(ANSWERS_FILE) ? readFileSync(ANSWERS_FILE, 'utf8').split('\n') : [])
+const earlierLinks = new Map()   // text + "\0" + sop -> links cell of the current files, read before they are removed
+const readEarlier = d => { for (const f of existsSync(d) ? readdirSync(d) : []) { const p = join(d, f)
+  if (f.endsWith('.csv')) { const [h, ...b] = readCsv(readFileSync(p, 'utf8')); const li = h.indexOf('links'); if (li >= 0) for (const r of b) if (r[li]) earlierLinks.set(r[0] + '\0' + r[1], r[li]) }
+  else if (statSync(p).isDirectory()) readEarlier(p) } }
+readEarlier(out)
+const linksOfRow = (text, sop) => linksCell(text, sop, linkAnswers, earlierLinks.get(text + '\0' + sop) ?? '').cell
 const jsonl = f => readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
 const csvCell = s => /[",\n\r]/u.test(s) ? '"' + s.replace(/"/gu, '""') + '"' : s
 const LICENCE = {gsm8k: ['MIT', 'https://opensource.org/license/mit'], oasst2: ['Apache-2.0', 'https://www.apache.org/licenses/LICENSE-2.0'],
@@ -58,7 +68,7 @@ for (const [source, {segments, pieces}] of [...bySource.entries()].sort()) {
     for (let i = 0, k = 1; i < list.length; i += 100, k++) {
       const file = String(k).padStart(4, '0') + '.csv', rel = (kind === 'segments' ? source : source + '/pieces') + '/' + file
       const part = list.slice(i, i + 100)
-      writeFileSync(join(dir, file), ['text,sop,source,accepted_by,checks', ...part.map(r => [r.text, r.sop, r.source, 'schema-valid', r.checks].map(csvCell).join(','))].join('\n') + '\n')
+      writeFileSync(join(dir, file), ['text,sop,source,accepted_by,links,checks', ...part.map(r => [r.text, r.sop, r.source, 'schema-valid', linksOfRow(r.text, r.sop), r.checks].map(csvCell).join(','))].join('\n') + '\n')
       part.forEach((r, j) => sourceLines.push(JSON.stringify({row: rel + '#' + (j + 1), sha256: createHash('sha256').update(r.text).digest('hex'), source, ...r.prov, licence: r.licence[0], licence_url: r.licence[1]})))
     }
     ;(counts[source] ??= {})[kind] = list.length
