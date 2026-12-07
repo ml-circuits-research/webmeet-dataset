@@ -63,7 +63,7 @@ text was cut into segments and pieces, and the syntax annotation was added; the 
 
 Only the folders that hold rows exist.
 
-## Counts (export of 2026-12-07)
+## Counts (export of 2026-12-07, after the owner stopped the local Qwen job at 15:20)
 
 | Folder | Rows |
 | --- | ---: |
@@ -74,10 +74,10 @@ Only the folders that hold rows exist.
 | `gutenberg/` | 838 |
 | `helpsteer2/` | 1,582 |
 | `hh-rlhf/` | 1,220 |
-| `oasst2/` | 10,790 |
+| `oasst2/` | 11,128 |
 | `wikinews/` | 495 |
-| `wildchat/` | 27,316 |
-| all | 45,459 |
+| `wildchat/` | 28,883 |
+| all | 47,364 |
 
 | Writer of the first circuit (`source`) | Rows |
 | --- | ---: |
