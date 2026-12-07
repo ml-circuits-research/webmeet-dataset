@@ -50,6 +50,7 @@ A session of several turns is several rows: the `context` of a row is the text o
 | --- | --- |
 | `origin` | `benchmark-1`: 100 rows with goals written by Claude Opus and judged by Codex (2026-12-04); `real-pending-eval`: the held-out share of the real sessions; `official-eval`: a real turn of the official syntax benchmark that first got an accepted goal in an official semantic-goal run |
 | `accepted_goals` | JSON list of goal circuits a judge accepted one by one in an official run (every wire and the goal as a whole); not a complete label: a goal the rules did not write is not there |
+| `unresolved` | JSON. How the row's circuits were changed on 2026-12-07 when unresolved things got criteria (soplang-nlu `tools/convert-unresolved.mjs`): `{"<cell>": {"rules": [pronoun, reply, be, amount], "old": "<old circuit>", "by": "certain" or "qwen"}}`; `removed: true` when the Qwen judge rejected the converted form and the old circuit left `accepted_goals`; `kept` when a label column kept the old circuit. Empty when nothing changed |
 
 ## How rows get their goals
 
