@@ -1,0 +1,28 @@
+# Real turns (evaluation only)
+
+1,600 whole English messages that real users typed to a chat assistant, kept for measuring the readers. **Evaluation
+only**: nothing is trained or tuned on them (the rule of the dataset: a path with an `eval` folder never reaches
+training; see [the map](../../../README.md)).
+
+| What | Where |
+| --- | --- |
+| The turns | `sample.jsonl`: one JSON line per turn, `{id, source, source_id, turn, text}`; texts and ids exactly as drawn on 2026-12-03 |
+| Licences | `sources/<source>/ATTRIBUTION.md` and `LICENSE` |
+| Who reads them | the official syntax benchmark (soplang-nlu `tests/benchmark/syntax/official/run-v4.mjs`: a fresh 10% at every run, cut into pieces) and the official semantic-goal benchmark (`tests/benchmark/semantic-goal/run-official.mjs`: whole turns) |
+| Where it came from | soplang-nlu `eval-results/2026-12-04-official-2/real/` (moved here on 2026-12-07; the run folder keeps its report) |
+
+## The sources
+
+| Source | Turns, and why they are here |
+| --- | --- |
+| MT-Bench | 160: both turns of all 80 records, read independently; follow-ups and multi-part requests |
+| ARC-Challenge | 100: a frozen subset of the test split; questions with lettered answers. CC-BY-SA-4.0 (share-alike): evaluation only, never imported elsewhere |
+| IFEval | 220 + 321: the public and transfer pools; constrained instructions, passages, formatting |
+| Public fixtures | 6: texts with attachments and names |
+| WildChat-1M | 400: a seeded 10% reserve of conversations from two pinned shards; real first turns, pasted material included |
+| OpenAssistant oasst2 | 193: the validation split, English prompter turns |
+| GSM8K | 200: the test split, question only; multi-sentence word problems |
+
+Within each new source, two thirds of the quota went to turns with a line break, a list marker, a quotation, several
+sentences or at least 100 words. Both passes used a seeded SHA-256 order of the source ids. 807 of the turns are the
+inputs of the earlier public run, byte for byte. The selection code is `tools/real-turns/` of this dataset.
