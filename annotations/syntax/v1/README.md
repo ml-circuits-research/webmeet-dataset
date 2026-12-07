@@ -80,3 +80,5 @@ Not moved, on purpose: judge calibration experiments (other models and prompt ve
 already here: Vibe GLM and Mistral, Claude and Sonnet audits, the local-judge prompt development of 2026-12-06), blind
 comparisons of pipelines by slot (no circuit per verdict), copies of run folders (snapshots), the model answer cache of
 the local judge, and the semantic-goal layer.
+
+**File size.** No file of `judged/` is larger than 25 MB (GitHub refuses files over 100 MB). A large run is written as several files (`<run>.jsonl`, `<run>.2.jsonl`, ...; `tests/benchmark/syntax/verdict-store.mjs`, `MAX_FILE_BYTES`). The two Codex bulk files of 2026-11-29 (81 and 97 MB) were split on 2026-12-07 into `2026-11-29-codex-remaining.p01-p04.jsonl` and `2026-11-29-codex-remaining-2.p01-p04.jsonl`; the one record that named the old file in `supersedes` now names its part.
