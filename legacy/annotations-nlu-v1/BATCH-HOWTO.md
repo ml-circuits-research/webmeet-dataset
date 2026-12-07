@@ -75,7 +75,7 @@ Run from soplang-nlu. Check the existing dataset shard first. The confirmation c
 
 ```bash
 cd "$SOP_NLU_DIR"
-shard="$WEBMEET_DIR/annotations/nlu/v1/batches/2026-11-26-sol-$batch.jsonl"
+shard="$WEBMEET_DIR/legacy/annotations-nlu-v1/batches/2026-11-26-sol-$batch.jsonl"
 if [ -f "$shard" ]; then
   echo "Already published: $shard"
 else
