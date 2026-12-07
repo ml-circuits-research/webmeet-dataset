@@ -82,6 +82,6 @@ Only the folders that hold rows exist.
 | Writer of the first circuit (`source`) | Rows |
 | --- | ---: |
 | qa-formaliser:deepseek-flash | 25,607 |
-| qa-formaliser:qwen4-35b-a3b | 19,852 |
+| qa-formaliser:qwen4-35b-a3b | 21,757 |
 
-Units read: targeted DeepSeek 22,194, targeted Qwen 12,550 (the file as it stood at 12:36; its labelling continues, a new export takes the rest), new-source DeepSeek 7,400, new-source Qwen 9,600. Left out: 1 with no valid circuit, 132 evaluation texts (100 equals an evaluation text, 32 in the evaluation inventory). Texts already in another folder of `syntactic/`: 5,883 with the same circuit (no change), 12 got the unit's circuit as a further variant. Rows with a second engine's different circuit as `sop2`: 222; texts labelled alike by both engines: 35.
+Units read: targeted DeepSeek 22,194, targeted Qwen 14,455 (the whole file; the job was stopped at 15:20), new-source DeepSeek 7,400, new-source Qwen 9,600. Left out: 1 with no valid circuit, 132 evaluation texts (100 equals an evaluation text, 32 in the evaluation inventory). Texts already in another folder of `syntactic/`: 5,895 with the same circuit (no change), 12 got the unit's circuit as a further variant. Rows with a second engine's different circuit as `sop2`: 222; texts labelled alike by both engines: 35.
