@@ -22,6 +22,7 @@ its circuits; a file holds at most 100 rows.
 | [`semantic-goal/verdicts/`](semantic-goal/verdicts/README.md) | The verdict cache of the goal judges (16 files, 5.9 MB) |
 | `semantic-goal/colab/` | A Colab notebook run by hand: 1,000 held-out turns annotated by the local model (goes to `legacy/` once imported) |
 | [`legacy/`](legacy/README.md) | Kept for history, not worked on: the semantic circuits of WebMeet, the old annotation folders, the clause-cut set, the old worker log |
+| [`lexicon/`](lexicon/README.md) | The English word tables of the readers (grammar words, linking words, verb frames, irregular forms), curated here; soplang-nlu installs a generated copy beside its models |
 | `tools/` | Checkers and import tools; `node tools/layers.mjs check` checks the whole layout |
 | `imported/` | Local downloads and work files of the imports (3.6 GB); never in git |
 
@@ -36,7 +37,7 @@ WebMeet messages of `legacy/semantic/` are the same as those of `syntax/train/<t
 
 | Where the rule is applied | How |
 | --- | --- |
-| soplang-nlu `lib/dataset-paths.mjs` | `isEvalPath`, `isLegacyPath`, `notForTraining`, `trainingOnly` (refuses an eval or legacy path), `heldOutTexts` (the eval folders plus the few evaluation sets kept in soplang-nlu `eval-results/`); every training and data-building script uses it. soplang-nlu `strategies/cutter/model.py` refuses the same paths in Python |
+| soplang-nlu `lib/dataset-paths.mjs` | `isEvalPath`, `isLegacyPath`, `notForTraining`, `trainingOnly` (refuses an eval or legacy path), `heldOutTexts` (the eval folders plus the few evaluation sets kept in soplang-nlu's run folders, `SOP_NLU_RUNS`); every training and data-building script uses it. soplang-nlu `strategies/cutter/model.py` refuses the same paths in Python |
 | `tools/eval-rule.mjs` | The same rule for the dataset's own tools (`isLegacyPath`, `notForTraining`, `legacyDirs`) |
 | `node tools/layers.mjs check` | Fails when a held-out text is also a training text: `syntax/eval/nlu` against `syntax/train/` and `legacy/semantic/` (also up to case, spaces and punctuation), the real turns against `syntax/train/`, `semantic-goal/eval` inputs against `semantic-goal/train` inputs; it also fails on a new `eval` folder it does not check yet, and on a folder named `legacy` other than the top-level `legacy/` |
 
