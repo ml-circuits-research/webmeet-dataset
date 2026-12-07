@@ -13,6 +13,7 @@ and soplang-nlu `lib/dataset-paths.mjs`; the scripts that read it as a reference
 | `annotations-syntax-v1/reference/` | Syntax references rewritten from accepted `nlu` circuits (`reference-nlu-v1.jsonl`) | `annotations/syntax/v1/reference/` (moved 2026-12-07) |
 | [`rephrasing/`](rephrasing/README.md) | Clause cuts of real texts for the tiny cutter (train, dev, test written by language models, checked by code); its dev and test are the cutter's own model-selection splits, not a benchmark | `rephrasing/` (moved 2026-12-07) |
 | `worker-log.md` | The log of the data worker sessions of 2026-11 | `worker-log.md` (moved 2026-12-07) |
+| `overruled-verdicts/2026-11-29-codex-sol.jsonl` | 44 Codex Sol syntax judgments (85 lines) that disagree with the Claude Opus judgment that counts for the same reading; kept out of the cache because Opus is the stronger judge and, being dated later, they would win under "newest counts" | soplang-nlu `eval-results/2026-11-29-codex-remaining/not-imported-verdicts.jsonl` (moved 2026-12-07) |
 
 The judges' verdicts of `annotations/syntax/v1/judged/` and `annotations/semantic-goal/judged/` were not moved here:
 they became the verdict caches `syntax/verdicts/` and `semantic-goal/verdicts/` (every judgment kept; see their
