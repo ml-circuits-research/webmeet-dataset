@@ -22,9 +22,13 @@ const {validateSyntax} = await import(pathToFileURL(join(nlu, 'lib/syntax.mjs'))
 const {linksCell, loadAnswers, ANSWERS_FILE} = await import(pathToFileURL(join(nlu, 'strategies/links-column/core.mjs')))
 const out = process.env.REAL_TEXT_QA_OUT ?? join(root, 'syntactic/general/real-text-qa'), pool = join(root, 'imported/_work/real-segments-v1/pool')
 const linkAnswers = loadAnswers(existsSync(ANSWERS_FILE) ? readFileSync(ANSWERS_FILE, 'utf8').split('\n') : [])
+// further variants (sop2, source2, accepted_by2, sop3, ...) that other tools added to a row (export-units.mjs): kept while
+// the row's text and circuit stay the same
+const VARIANT_CELLS = ['sop2', 'source2', 'accepted_by2', 'sop3', 'source3', 'accepted_by3'], earlierVariants = new Map()
 const earlierLinks = new Map()   // text + "\0" + sop -> links cell of the current files, read before they are removed
 const readEarlier = d => { for (const f of existsSync(d) ? readdirSync(d) : []) { const p = join(d, f)
-  if (f.endsWith('.csv')) { const [h, ...b] = readCsv(readFileSync(p, 'utf8')); const li = h.indexOf('links'); if (li >= 0) for (const r of b) if (r[li]) earlierLinks.set(r[0] + '\0' + r[1], r[li]) }
+  if (f.endsWith('.csv')) { const [h, ...b] = readCsv(readFileSync(p, 'utf8')); const li = h.indexOf('links'), vi = VARIANT_CELLS.map(c => h.indexOf(c))
+    for (const r of b) { if (li >= 0 && r[li]) earlierLinks.set(r[0] + '\0' + r[1], r[li]); if (vi[0] >= 0 && r[vi[0]]) earlierVariants.set(r[0] + '\0' + r[1], vi.map(i => r[i] ?? '')) } }
   else if (statSync(p).isDirectory()) readEarlier(p) } }
 readEarlier(out)
 const linksOfRow = (text, sop) => linksCell(text, sop, linkAnswers, earlierLinks.get(text + '\0' + sop) ?? '').cell
@@ -68,7 +72,8 @@ for (const [source, {segments, pieces}] of [...bySource.entries()].sort()) {
     for (let i = 0, k = 1; i < list.length; i += 100, k++) {
       const file = String(k).padStart(4, '0') + '.csv', rel = (kind === 'segments' ? source : source + '/pieces') + '/' + file
       const part = list.slice(i, i + 100)
-      writeFileSync(join(dir, file), ['text,sop,source,accepted_by,links,checks', ...part.map(r => [r.text, r.sop, r.source, 'schema-valid', linksOfRow(r.text, r.sop), r.checks].map(csvCell).join(','))].join('\n') + '\n')
+      const several = part.some(r => earlierVariants.has(r.text + '\0' + r.sop)), more = r => several ? earlierVariants.get(r.text + '\0' + r.sop) ?? VARIANT_CELLS.map(() => '') : []
+      writeFileSync(join(dir, file), [['text,sop,source,accepted_by', ...several ? VARIANT_CELLS : [], 'links,checks'].join(','), ...part.map(r => [r.text, r.sop, r.source, 'schema-valid', ...more(r), linksOfRow(r.text, r.sop), r.checks].map(csvCell).join(','))].join('\n') + '\n')
       part.forEach((r, j) => sourceLines.push(JSON.stringify({row: rel + '#' + (j + 1), sha256: createHash('sha256').update(r.text).digest('hex'), source, ...r.prov, licence: r.licence[0], licence_url: r.licence[1]})))
     }
     ;(counts[source] ??= {})[kind] = list.length

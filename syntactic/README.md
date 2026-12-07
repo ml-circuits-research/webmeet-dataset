@@ -15,6 +15,8 @@ A file here has the name and the place of its source file: `syntactic/drawing/st
 
 For whole turns with layout, use the [real-text decisions](real-text-decisions.md) alongside the syntax schema.
 
+Generated training labels with no judge (`accepted_by` `schema-valid`) stand in their own folders of `general/`, each with a README: [real-text-qa](general/real-text-qa/README.md) (real segments and pieces, formalised step by step) and [real-text-units](general/real-text-units/README.md) (the targeted pieces and the new-source units of the brainVSS training of 2026-12-06/07, kept before only in soplang-nlu `.local-data/silver/`).
+
 ## Several acceptable circuits: variants
 
 A message may have more than one acceptable syntactic circuit (owner's decision of 2026-11-29). A row holds up to three, its *variants*: the primary label in `sop`, and up to two further variants in `sop2` and `sop3`. The full header is

@@ -35,3 +35,48 @@ This folder used to hold a file `labels.jsonl` that repeated the labels, and lin
 A message has one label. When a judge accepts several circuits of one message in the same run, the label is the circuit most formalizers wrote, and among equals the first one in the judge's packets. The other accepted circuits stay in `judged/` as accepted: more than one reading of a message can be right, and a formalizer that writes one of them is not counted as wrong.
 
 A syntactic file holds only the present label of each message. What a row held before is in the history of this repository.
+
+## The verdict store of every judging tool (since 2026-12-07)
+
+`judged/` is the only store of verdicts. Every tool that asks a judge about a circuit looks the circuit up here first,
+by its text and its core, and writes its new verdicts here, one new file per run (soplang-nlu
+`tests/benchmark/syntax/verdict-store.mjs`; command line `verdicts.mjs todo | lookup | add`; the official benchmark v4,
+`hybrid-judge.sh` and the fitting scripts of the brainVSS selector and ensemble chooser use it). An accepted circuit that
+differs from its row's variants becomes the row's next variant (`sop2`, `sop3`; L10) in `nlu/` or `syntactic/`,
+except an acceptance of the local Qwen judge alone (a final verdict, but no variant: in the owner's scheme of 2026-12-06
+only a DeepSeek acceptance of a Qwen rejection, or an acceptance of a stronger judge, becomes L10) and a text that is
+evaluation only (real pieces of the official benchmarks, the real-segment dev set): their verdicts stay here only.
+
+From 2026-11-29 to 2026-12-07 the verdicts were kept in side files of soplang-nlu instead. On 2026-12-07 they were moved
+here by soplang-nlu `tests/benchmark/syntax/migrate-side-verdicts.mjs` (idempotent; a verdict already here for the same
+text and core with the same decision is not written again). The files it added:
+
+| File in `judged/` | Verdicts of | Judge |
+| --- | --- | --- |
+| `2026-11-29-nlu-benchmark` | the NLU benchmark of 2026-11-29 | Codex `gpt-6.2-sol` |
+| `2026-11-29-long-texts-codex` | the held-out long texts | Codex |
+| `2026-11-30-official-1` | official benchmark v1, seed 1 | Codex `gpt-6.2-sol` |
+| `2026-12-01-e7b` | readings of the brainVSS e7b experiment | Codex |
+| `2026-12-03-public-prompts`, `-opus-low` | public prompts, whole and segmented | Codex; Claude Opus (low effort) |
+| `2026-12-03-first-reading` | first-reading live candidates | Codex |
+| `2026-12-04-official-2-codex`, `-opus-low` | official benchmark v2, seed 2, with its real turns | Codex (rubric `af788036606f`); Claude Opus (low), the agreement check of that run |
+| `2026-12-04-official-3-codex` | official benchmark v3 before the one-judge protocol | Codex `gpt-6.2-sol` |
+| `2026-12-04-real-segments-dev` | the real-segment dev set (evaluation only) | Codex |
+| `2026-12-05-one-judge` | official v3 judged again by one judge (majority of 3 votes where a vote flipped) | DeepSeek `deepseek-v4-1-flash-1017`, effort low, `rules.md` |
+| `2026-12-05-ceiling`, `2026-12-05-qa-formaliser` | the label-ceiling study; the question-answer formaliser pilot | DeepSeek |
+| `2026-12-06-reranker`, `-ensemble-chooser`, `-ensemble-c22` | candidates of the first-reading selector and ensemble chooser fits (real-segment fitting texts) and their official reads | DeepSeek |
+| `2026-12-06-long-piece-cuts`, `-c22-pretrained-seg`, `-short-cuts-abbr`, `-small-fixes-stack` | official v3 reads of those experiments | DeepSeek |
+| `2026-12-06-official-4-s230325456` | official benchmark v4, first seed | local Qwen judge, its rejections once to DeepSeek |
+| `2026-12-06-noise-revisit`, `2026-12-07-c24` (and later numbered parts) | c23 and c24 (selector, chooser, official) | local Qwen judge (`local qwen4-35b-a3b, local-judge default settings`), its rejections once to DeepSeek |
+| `2026-12-06-packets-recovered` | DeepSeek packet verdicts that no resolved file kept (majority of the votes of a pair) | DeepSeek |
+| `2026-12-06-unions-recovered` | verdicts found only in the unions that later runs assembled | as named on each line |
+
+`judge` on each line names the judge as above; `source` names the reader(s) that wrote the circuit when the work file
+recorded it, else `unrecorded`. Where a verdict of the one-judge protocol (2026-12-05 on) disagrees with an earlier Codex
+or Claude verdict on the same circuit, its line names that file in `supersedes`: the circuit was judged again under the
+new rules. Other disagreements (two verdicts of the same protocol) keep both lines; the first file by name counts.
+
+Not moved, on purpose: judge calibration experiments (other models and prompt versions measured against verdicts
+already here: Vibe GLM and Mistral, Claude and Sonnet audits, the local-judge prompt development of 2026-12-06), blind
+comparisons of pipelines by slot (no circuit per verdict), copies of run folders (snapshots), the model answer cache of
+the local judge, and the semantic-goal layer.
