@@ -55,3 +55,4 @@ A goal is the same when `context`, `input`, `sop` and `rules` are equal; a refer
 | `2026-12-07-convert-types.jsonl` | The type conversion of the labels (484 proposals, 360 accepted); moved from `soplang-nlu` |
 | `2026-12-07-semantic-goal-step3.jsonl` | Step 3: the session registry and the context fixes |
 | `2026-12-07-semantic-goal-mining.jsonl` | Step 3: real examples of `declaration`, `answer` and `topic` checked wire by wire |
+| `2026-12-07-oracle-hints.jsonl` | Oracle (perfect) segmenter hints on benchmark 1, evaluation only: the goals and references of the rules with hints computed from the labels (`soplang-nlu/eval-results/2026-12-07-oracle-hints`) |
