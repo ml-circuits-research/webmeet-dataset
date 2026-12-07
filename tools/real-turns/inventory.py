@@ -85,14 +85,14 @@ def inventory():
             (work / (group+'-'+k+'.txt')).write_text(''.join(h+'\n' for h in sorted(values)))
         totals[group] = dict(counts, distinctExact=len(exact), distinctNormalized=len(normalized))
         print(group, totals[group], flush=True)
-    save('corpus', (p for folder in ['syntactic','legacy'] for p in (dataset/folder).rglob('*.csv')))
+    save('corpus', (p for folder in ['syntax/train','legacy'] for p in (dataset/folder).rglob('*.csv')))
     brain = repo / '.local-data/brainvss/e1/v10/train.texts.json'
     rvss = repo / '.local-data/rvss/at-d20'
     save('models', (rvss/k/'distill.jsonl.gz' for k in 'abcp'), [(brain, json.loads(brain.read_text()))])
     tracked = subprocess.check_output(['git','-C',repo,'ls-tree','-r','--name-only','c5e2171','eval-results'],text=True).splitlines()
     archived = [repo/p for p in tracked if re.search(r'\.(csv|jsonl?)(\.gz)?$', p)]
     current = [run/'concat/texts.json',run/'long/documents.json']
-    save('evaluation', [*sorted((dataset/'nlu').rglob('*.csv')), *archived, *current])
+    save('evaluation', [*sorted((dataset/'syntax/eval/nlu').rglob('*.csv')), *archived, *current])
     (work/'inventory.json').write_text(json.dumps(totals,indent=2)+'\n')
 
 

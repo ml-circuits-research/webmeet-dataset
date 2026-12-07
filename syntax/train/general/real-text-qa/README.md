@@ -17,7 +17,7 @@ exports.
 
 | Step | What happens |
 | --- | --- |
-| Texts | The segments of the real-segments pool (`imported/_work/real-segments-v1/pool/`, cut from real turns by the library cutter `readerInput(text, {segments: true})`) that have no accepted circuit in `../real-segments/` (`node tools/real-turns/route-segments.mjs leftover`). The same exclusions as real-segments apply: evaluation texts (webmeet-dataset `nlu/`, official benchmarks 2 and 3, public prompts, the v11 brainVSS dev and fresh-f lists), the real-segment dev set, texts labelled elsewhere in `syntactic/`. |
+| Texts | The segments of the real-segments pool (`imported/_work/real-segments-v1/pool/`, cut from real turns by the library cutter `readerInput(text, {segments: true})`) that have no accepted circuit in `../real-segments/` (`node tools/real-turns/route-segments.mjs leftover`). The same exclusions as real-segments apply: evaluation texts (webmeet-dataset `syntax/eval/nlu/`, official benchmarks 2 and 3, public prompts, the v11 brainVSS dev and fresh-f lists), the real-segment dev set, texts labelled elsewhere in `syntax/train/`. |
 | Cut | A segment of more than 20 words is never formalised whole. The tiny cutter trained on circuit cuts (soplang-nlu `.local-data/cutter/from-circuits/ckpt`, "tiny-circ") cuts it into clause pieces (a piece is a clause; the joint is the marker or conjunction that opens it; each piece's attachment kept), and the pieces are merged back along their attachments up to 20 words (cut-then-read `mergePieces`, as `e2e.mjs --max=20`). soplang-nlu `strategies/cutter/cut-rows.mjs`. |
 | Formalise | Each segment of at most 20 words, and each piece, is formalised by the question-answer formaliser (soplang-nlu `strategies/qa-formaliser/`): four narrow questions (clauses, noun phrases, coordination, ties) to ONE engine; code assembles the circuit. `strategies/qa-formaliser/label-rows.mjs`. |
 | Engines | Local Qwen4-35B-A3B (llama.cpp, no thinking), DeepSeek Flash through Mistral Vibe (thinking low), GLM-5 through kiro-cli. They worked on disjoint shards of one list ordered by length (longest segments first). Kiro's other models were measured on the 30-row comparison of the qa-formaliser and were below local Qwen4; only GLM-5 was at its level. |
@@ -51,7 +51,7 @@ parent segment (SHA-256) for a piece row, and the licence.
 Left-out real segments (rows with `origin` "real-segments left out" in sources.jsonl): the sources of `../real-segments/`.
 New real-text pieces (`origin` "new real-text piece"; drawn by `tools/real-prose/pieces.mjs`: English prose pieces of
 6-40 words, `isProse` of soplang-nlu `tests/benchmark/syntax/official/prose-filter.mjs`, at most 3 per turn or paragraph,
-every evaluation text and every text of `nlu/` and `syntactic/` held out by text, sentence, line and any shared run of 8
+every evaluation text and every text of `syntax/eval/nlu/` and `syntax/train/` held out by text, sentence, line and any shared run of 8
 words, and by the hashed evaluation inventory of `tools/real-turns/inventory.py`; training sides of the sources only:
 WildChat outside its evaluation hash bucket, oasst2 train split, GSM8K train split).
 
@@ -69,7 +69,7 @@ WildChat outside its evaluation hash bucket, oasst2 train split, GSM8K train spl
 | `gutenberg/` | [Project Gutenberg](https://www.gutenberg.org): public-domain books, headers and licence text removed | public domain in the USA (`SOURCE.md`) |
 
 Not used for their licences: Dolly-15k, Wikipedia, Simple English Wikipedia, Wikibooks (CC BY-SA), WikiHow
-(non-commercial). Photo, meeting, article and chapter groups held out in `nlu/long-texts/` are left out whole.
+(non-commercial). Photo, meeting, article and chapter groups held out in `syntax/eval/nlu/long-texts/` are left out whole.
 
 Each row's text and circuit carry its source's licence. Changes: the text was cut into segments and pieces, and the
 syntax annotation was added; the words are the source's.

@@ -38,9 +38,9 @@ licence and the url.
 
 | Case | What happens |
 | --- | --- |
-| a text equal to a text of another folder of `syntactic/` | no new row; when its circuit differs from that row's variants and the row has fewer than three, it becomes the row's next variant (`sop2`/`sop3`, accepted_by `schema-valid`) |
+| a text equal to a text of another folder of `syntax/train/` | no new row; when its circuit differs from that row's variants and the row has fewer than three, it becomes the row's next variant (`sop2`/`sop3`, accepted_by `schema-valid`) |
 | a text labelled by both engines | one row; DeepSeek's circuit first, a different Qwen circuit as `sop2` |
-| an evaluation text | left out: a text of `nlu/`, or equal (letters and digits) to a text, sentence or line of an evaluation file of soplang-nlu (official benchmarks 1-4, public prompts, real-segments dev, qa-formaliser, qa-pipeline, the diagnoses, one-judge, `tests/benchmark/`, the v11 dev lists), or sharing a run of 8 words with one, or whose hash is in the evaluation inventory of the real turns |
+| an evaluation text | left out: a text of `syntax/eval/nlu/`, or equal (letters and digits) to a text, sentence or line of an evaluation file of soplang-nlu (official benchmarks 1-4, public prompts, real-segments dev, qa-formaliser, qa-pipeline, the diagnoses, one-judge, `tests/benchmark/`, the v11 dev lists), or sharing a run of 8 words with one, or whose hash is in the evaluation inventory of the real turns |
 | a unit with no valid circuit | left out |
 
 ## Sources and licences
@@ -84,4 +84,4 @@ Only the folders that hold rows exist.
 | qa-formaliser:deepseek-flash | 25,607 |
 | qa-formaliser:qwen4-35b-a3b | 21,757 |
 
-Units read: targeted DeepSeek 22,194, targeted Qwen 14,455 (the whole file; the job was stopped at 15:20), new-source DeepSeek 7,400, new-source Qwen 9,600. Left out: 1 with no valid circuit, 132 evaluation texts (100 equals an evaluation text, 32 in the evaluation inventory). Texts already in another folder of `syntactic/`: 5,895 with the same circuit (no change), 12 got the unit's circuit as a further variant. Rows with a second engine's different circuit as `sop2`: 222; texts labelled alike by both engines: 35.
+Units read: targeted DeepSeek 22,194, targeted Qwen 14,455 (the whole file; the job was stopped at 15:20), new-source DeepSeek 7,400, new-source Qwen 9,600. Left out: 1 with no valid circuit, 132 evaluation texts (100 equals an evaluation text, 32 in the evaluation inventory). Texts already in another folder of `syntax/train/`: 5,895 with the same circuit (no change), 12 got the unit's circuit as a further variant. Rows with a second engine's different circuit as `sop2`: 222; texts labelled alike by both engines: 35.

@@ -9,11 +9,11 @@
 | Imported | 2026-11-29, held out (never trained on) |
 
 What was taken: 4,000 utterances of the en-US test (2,374) and dev (1,626) partitions, sampled evenly across the 18
-scenarios. The train partition was not needed here; it is imported for training in `syntactic/general/massive-train/` (owner's decision of 2026-12-02), with no text of this folder or of the test and dev partitions. Utterance texts only, as written (lower case, no final punctuation).
+scenarios. The train partition was not needed here; it is imported for training in `syntax/train/general/massive-train/` (owner's decision of 2026-12-02), with no text of this folder or of the test and dev partitions. Utterance texts only, as written (lower case, no final punctuation).
 
 Left out:
 - messages that do not stand alone (see `../README.md`);
-- duplicates and messages already in `syntactic/` or `legacy/`;
+- duplicates and messages already in `syntax/train/` or `legacy/`;
 - 589 messages the spell checker would change. Many of these are names or the wake word "olly", not typos.
 
 Overlap: MASSIVE, SLURP and HWU64 are one family of texts, so SLURP and HWU64 are never imported for training.

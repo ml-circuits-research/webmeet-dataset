@@ -2,7 +2,7 @@
 
 Decision (2026-12-03, label majority): in "the letter q", "the word bombs" or "the word 'SALE'" the noun that says what kind of expression is cited is the nominal's `head`; the cited expression is a `dependent` of that nominal or a nominal of its own tied to it by a relation without a marker. Writer guide: soplang-nlu docs/schema/rules.md, Rule 5.5. Judge rubric: soplang-nlu tests/benchmark/syntax/rules.md (same case, L3 otherwise).
 
-## Count (syntactic/ and nlu/, 2026-12-03)
+## Count (syntax/train/ and syntax/eval/nlu/, 2026-12-03)
 
 | Form | Label occurrences |
 | --- | ---: |

@@ -19,10 +19,10 @@
 // packets writes judge packets imported/_work/real-segments-v1/judge/<stage>/<source>/NNNN.circuits.jsonl, one per
 // pool file, n = the row of the pool file: stage spacy holds spaCy's circuit of every differ and one segment; stage
 // rvss holds rVSS's circuit of the differ and one segments whose spaCy circuit the judge rejected or that have none.
-// Segments of the dev set, evaluation texts and texts already in syntactic/ are left out. A packet only grows (rows
+// Segments of the dev set, evaluation texts and texts already in syntax/train/ are left out. A packet only grows (rows
 // are appended), so its verdicts stay valid; --max caps the circuits of the stage (pool files are taken in an order
 // that interleaves the sources by their size). Judge them with: sh tools/real-turns/judge-labels.sh 4 <judge/stage>.
-// export writes syntactic/general/real-segments/<source>/NNNN.csv (100 rows a file) with sources.jsonl, README.md and
+// export writes syntax/train/general/real-segments/<source>/NNNN.csv (100 rows a file) with sources.jsonl, README.md and
 // the licence files; see that README. A re-run keeps the rows already exported in their order (filling a second
 // circuit when a new verdict accepts one) and appends the new rows.
 import {createHash} from 'node:crypto'
@@ -116,7 +116,7 @@ function heldOut() {
     if (/\.jsonl(\.gz)?$/u.test(file)) for (const l of content.split('\n')) { if (l.trim()) addDocument(JSON.parse(l)) } else addDocument(JSON.parse(content))
   }
   const files = {nlu: 0, evaluation: 0}
-  for (const file of walk(join(root, 'nlu'))) {
+  for (const file of walk(join(root, 'syntax/eval/nlu'))) {
     if (file.endsWith('.csv')) { const [header, ...body] = readCsv(readFileSync(file, 'utf8')); for (const r of body) if (r[0]) addText(r[0]); files.nlu++ }
     else if (file.endsWith('.jsonl')) { json(file); files.nlu++ }
   }
@@ -138,10 +138,10 @@ function heldOut() {
   return {has: text => held.has(squash(text)) || held.has('\0' + loose(text)), files}
 }
 const devTexts = () => new Set(csvRows(join(devDir, 'segments.csv')).map(r => squash(r.text)))
-// Texts already labelled in syntactic/ (outside this export): tools/layers.mjs keeps every text of syntactic/ unique.
-const out = join(root, 'syntactic/general/real-segments')
+// Texts already labelled in syntax/train/ (outside this export): tools/layers.mjs keeps every text of syntax/train/ unique.
+const out = join(root, 'syntax/train/general/real-segments')
 function labelledElsewhere() {
-  const seen = new Set(), dir = join(root, 'syntactic')
+  const seen = new Set(), dir = join(root, 'syntax/train')
   for (const f of readdirSync(dir, {recursive: true}).map(String).filter(f => f.endsWith('.csv') && !f.startsWith('general/real-segments/')))
     for (const r of readCsv(readFileSync(join(dir, f), 'utf8')).slice(1)) if (r[0]) seen.add(r[0])
   return seen
@@ -455,7 +455,7 @@ if (action === 'export') {
     const lost = before.filter(t => !byText.has(t)).length
     if (lost) console.error(`${source}: ${lost} rows exported before have no label now (left out)`)
     mkdirSync(dir, {recursive: true})
-    for (const f of ['ATTRIBUTION.md', 'LICENSE']) copyFileSync(join(root, 'syntactic/general/real-turns-pending', source, f), join(dir, f))
+    for (const f of ['ATTRIBUTION.md', 'LICENSE']) copyFileSync(join(root, 'syntax/train/general/real-turns-pending', source, f), join(dir, f))
     const c = (counts[source] = {rows: 0, agreement: 0, judgeSpacy: 0, judgeRvss: 0, judgeWritten: 0, deepseekSpacy: 0, deepseekWritten: 0, twoCircuits: 0, files: 0, byLength: {}})
     for (let at = 0, k = 1; at < order.length; at += 100, k++) {
       const part = order.slice(at, at + 100).map(t => byText.get(t)), wide = part.some(l => l.variants.length > 1)
@@ -580,7 +580,7 @@ A judge's acceptance is a verdict of one model, not a human annotation. Rows acc
 | --- | ---: |
 | In the real-segment dev set (soplang-nlu \`eval-results/2026-12-04-real-segments-dev/\`) | ${n(left.dev)} |
 | Matches an evaluation text (webmeet-dataset \`nlu/\`, the inputs of soplang-nlu \`eval-results/2026-12-04-official-2/\`, \`2026-12-04-official-3/\` (\`read.csv\`, \`pieces.csv\`, \`nlu.csv\`, \`labels.csv\`) and \`2026-12-03-public-prompts/\`, the locked dev and fresh-f lists of the v11 brainVSS export), whole or as a sentence or line of it, after lower-casing and collapsing spaces, or as letters and digits only | ${n(left.evaluation)} |
-| Text already labelled elsewhere in \`syntactic/\` | ${n(left.labelled)} |
+| Text already labelled elsewhere in \`syntax/train/\` | ${n(left.labelled)} |
 | Repeats a text already taken (exact text) | ${n(left.duplicate)} |
 | Neither reader wrote a valid circuit (\`validateSyntax\`) | ${n(left.none)} |
 | Agreement that the judge rejected (calibration only) | ${n(dropped.agreeRejected)} |

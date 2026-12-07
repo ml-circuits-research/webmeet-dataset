@@ -10,7 +10,7 @@ import pyarrow.parquet as pq
 
 ctx = runpy.run_path(str(Path(__file__).with_name('inventory.py')))
 dataset, repo, work, run, norm, digest = (ctx[k] for k in ('dataset','repo','work','run','norm','digest'))
-out = dataset/'syntactic/general/real-turns-pending'
+out = dataset/'syntax/train/general/real-turns-pending'
 sources = {'wildchat': (400, 14000), 'oasst2': (193, 8000), 'gsm8k': (200, 6000)}
 seed = 'official-real-2'
 english = set(Path('/usr/share/dict/american-english').read_text().casefold().splitlines())
@@ -81,7 +81,7 @@ def read_source(source):
 def collect():
     data = {}
     old_groups = {}
-    for split, folder in [('train', dataset/'syntactic/general'),('eval',dataset/'nlu')]:
+    for split, folder in [('train', dataset/'syntax/train/general'),('eval',dataset/'syntax/eval/nlu')]:
         texts = set()
         for p in (folder/'long-texts/oasst2').glob('*.csv'):
             with p.open(newline='') as f: texts.update(norm(r['text']) for r in csv.DictReader(f))

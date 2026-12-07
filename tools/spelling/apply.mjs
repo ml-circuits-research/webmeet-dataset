@@ -1,17 +1,17 @@
-// Applies spelling corrections to both layers of the dataset (semantic/ and syntactic/). No language model.
+// Applies spelling corrections to both layers of the dataset (semantic/ and syntax/train/). No language model.
 //
 //   node tools/spelling/apply.mjs [--file tools/spelling/2026-11-28-corrections.jsonl] [--root DIR] [--dry] [--report FILE]
 //        [--knowledge ../sop-knowledge-worlds]
 //
 // Each line of the corrections file is {old, new, words: [[wrong, right], ...]}. A message is found by its TEXT in
-// every file of semantic/ and syntactic/ (never by file and row). For each row that holds it:
+// every file of semantic/ and syntax/train/ (never by file and row). For each row that holds it:
 //   - the message cell becomes `new`;
 //   - a pair whose two sides are single words (word for word):
 //       semantic/  the wrong word is replaced by the right one, as a whole word, in the values of the keys that quote
 //                  the message (words, predicate, text, sort, value, name, description, …) in every sop column; then a
 //                  key that now repeats another is removed, as tools/check.mjs asks (words = value, sort_words = sort,
 //                  name_words = name, a request's words = the whole text);
-//       syntactic/ the wrong word is replaced inside the quoted values of every circuit cell: `sop` and, in a file that has
+//       syntax/train/ the wrong word is replaced inside the quoted values of every circuit cell: `sop` and, in a file that has
 //                  them, the further variants `sop2`, `sop3` (verb="mkae" -> verb="make");
 //   - an inflected word also corrects its stem where a value quotes the stem (coluds -> clouds: sort_words=colud -> cloud);
 //   - a semantic row is reported for a human look when a filler wire held the misspelled word alone and its right
@@ -20,7 +20,7 @@
 //   - a pair that changes where words begin and end (split, merge, moved space: "av atar" -> "avatar"):
 //       semantic/  the wrong span is replaced where a value quotes it whole; a row where a part of it is still quoted
 //                  alone is reported for a human look;
-//       syntactic/ the cells sop, source and accepted_by, and those of the further variants (sop2, source2,
+//       syntax/train/ the cells sop, source and accepted_by, and those of the further variants (sop2, source2,
 //                  accepted_by2, sop3, source3, accepted_by3), are emptied, so that the message is labelled again.
 // A correction whose `new` is already the text of another message is skipped and reported (texts stay unique).
 // Only the files that change are written, and in them only the cells that change; every other byte stays as it is.
@@ -179,7 +179,7 @@ function fixSyntactic(sop, pairs) {
 
 // --- load
 const corrections = readFileSync(file, 'utf8').split('\n').filter(l => l.trim()).map(l => JSON.parse(l))
-const layers = {semantic: join(root, 'legacy/semantic'), syntactic: join(root, 'syntactic')}
+const layers = {semantic: join(root, 'legacy/semantic'), syntactic: join(root, 'syntax/train')}
 const files = {}          // path -> {rows, header, changed}
 const where = {semantic: new Map(), syntactic: new Map()}   // text -> [{path, k}]
 for (const [layer, dir] of Object.entries(layers)) for (const path of csvFiles(dir)) {

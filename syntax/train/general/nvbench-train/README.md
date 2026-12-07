@@ -1,7 +1,7 @@
 # nvbench-train: chart requests for training
 
 Chart requests of nvBench ("Show a bar chart of X, and group by attribute Y", "bin the date by month", "sort in desc
-by ..."), added on 2026-12-01 because the training set had no text of this kind. The held-out `nlu/nvbench/` stays
+by ..."), added on 2026-12-01 because the training set had no text of this kind. The held-out `syntax/eval/nlu/nvbench/` stays
 held out: no request of this folder is a phrasing of a chart that has a phrasing there.
 
 | Field | Value |
@@ -20,9 +20,9 @@ for what is the code of each role ..."). They are kept as they are.
 
 nvBench has 7,247 charts with 25,762 phrasings in all. The choice (seed `nvbench-train-2026-12-01`, no language model):
 
-1. **Held-out charts left out whole.** A chart (an nvBench key) with any phrasing in `nlu/nvbench/` is left out with
+1. **Held-out charts left out whole.** A chart (an nvBench key) with any phrasing in `syntax/eval/nlu/nvbench/` is left out with
    all its phrasings, since they are paraphrases of a held-out request: 1,031 charts, 4,490 phrasings.
-2. **Known texts left out.** A text already in `nlu/` (any folder), `syntactic/` or `legacy/` is left out, compared
+2. **Known texts left out.** A text already in `syntax/eval/nlu/` (any folder), `syntax/train/` or `legacy/` is left out, compared
    exactly, after lowercasing and collapsing spaces, and up to case, spaces and punctuation. After step 1 none was
    left. The texts were checked again just before the files were written.
 3. Duplicates (up to case, spaces and punctuation) and texts over 300 characters are left out.
@@ -34,7 +34,7 @@ nvBench has 7,247 charts with 25,762 phrasings in all. The choice (seed `nvbench
 
 ## How it was labelled
 
-The same procedure as the labels of `nlu/` (`soplang-nlu/eval-results/2026-11-29-nlu-codex/`), with the same prompt and
+The same procedure as the labels of `syntax/eval/nlu/` (`soplang-nlu/eval-results/2026-11-29-nlu-codex/`), with the same prompt and
 rules files:
 
 | Step | Command | Result |

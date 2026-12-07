@@ -1,8 +1,12 @@
 // Build the unlabelled pool of real sessions of the semantic-goal layer from the screened real-turn pool.
-//   node tools/semantic-goal/sessions.mjs [--wildchat 700] [--gsm8k 600]
-// Input (read only): syntactic/general/real-turns-pending/<source>/*.csv.pending (n, text, source_id, group_id), and
+//   node tools/semantic-goal/sessions.mjs --out <folder outside the dataset> [--wildchat 700] [--gsm8k 600]
+// Ran on 2026-12-04. On 2026-12-07 its output was merged into the layout of the dataset (README.md): the training
+// share stands in semantic-goal/train/<source>/ as rows not judged yet (empty accepted_by), the held-out share in
+// semantic-goal/eval/<source>/ with origin real-pending-eval. Those folders also hold judged rows, so this tool never
+// writes them: it writes <out>/train/<source>/ and <out>/eval/<source>/, to be compared or merged by text.
+// Input (read only): syntax/train/general/real-turns-pending/<source>/*.csv.pending (n, text, source_id, group_id), and
 // imported/_downloads/oasst2/2023-11-05_oasst2_ready.messages.jsonl.gz for the parent of each OpenAssistant message.
-// Output: semantic-goal/real-pending/<source>/NNNN.csv and semantic-goal/real-pending-eval/<source>/NNNN.csv,
+// Output: <out>/train/<source>/NNNN.csv and <out>/eval/<source>/NNNN.csv,
 // columns context,input,source_id, at most 100 rows per file, with the source's ATTRIBUTION.md and LICENSE. Both folders are rewritten on every run.
 //   Sessions. oasst2: the prompter (user) messages of one conversation tree; a row's context is the earlier user
 //     turns of its thread (root to the message), joined by a blank line, oldest first. A row is kept only when every
@@ -12,22 +16,25 @@
 //   Size. Every oasst2 session the pool gives; wildchat and gsm8k sessions ranked by
 //     SHA-256("semantic-goal-sessions\0" + session id) and the first --wildchat / --gsm8k taken.
 //   Held-out evaluation share. A session whose SHA-256(session id), first 32 bits, falls below 10% of 2^32 goes to
-//     real-pending-eval. The session id is the oasst2 tree id, the wildchat conversation hash, the gsm8k row id.
+//     eval (origin real-pending-eval). The session id is the oasst2 tree id, the wildchat conversation hash, the gsm8k row id.
 //   Screening. The pool's screening is kept; a row whose text matches the `secret` pattern of
 //     tools/real-turns/select.py is left out, and with it the later turns of its thread.
 // Deterministic: the same pool gives the same files.
 import {createHash} from 'node:crypto'
 import {copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs'
-import {dirname, join} from 'node:path'
+import {dirname, join, relative, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {gunzipSync} from 'node:zlib'
 import {cell, csvRows} from '../rows.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
-const pool = join(root, 'syntactic/general/real-turns-pending')
+const pool = join(root, 'syntax/train/general/real-turns-pending')
 const oasstMessages = join(root, 'imported/_downloads/oasst2/2023-11-05_oasst2_ready.messages.jsonl.gz')
 const args = process.argv.slice(2), named = {}
 for (let i = 0; i < args.length; i += 2) named[args[i].replace(/^--/u, '')] = args[i + 1]
+if (!named.out) { console.error('Usage: node tools/semantic-goal/sessions.mjs --out <folder outside the dataset> [--wildchat 700] [--gsm8k 600]'); process.exit(2) }
+const out = resolve(named.out)
+if (!relative(root, out).startsWith('..')) { console.error('--out must be outside the dataset: train/ and eval/ there hold judged rows'); process.exit(2) }
 const quota = {wildchat: Number(named.wildchat ?? 700), gsm8k: Number(named.gsm8k ?? 600)}
 const PER_FILE = 100, EVAL_SHARE = 0.1
 
@@ -86,7 +93,7 @@ function singleTurnSessions(source) {
 }
 
 function write(folder, source, sessions) {
-  const dir = join(root, 'semantic-goal', folder, source)
+  const dir = join(out, folder, source)
   rmSync(dir, {recursive: true, force: true})
   mkdirSync(dir, {recursive: true})
   for (const notice of ['ATTRIBUTION.md', 'LICENSE']) copyFileSync(join(pool, source, notice), join(dir, notice))
@@ -102,7 +109,7 @@ function write(folder, source, sessions) {
 const report = {}
 for (const [source, sessions] of [['oasst2', oasstSessions()], ['wildchat', singleTurnSessions('wildchat')], ['gsm8k', singleTurnSessions('gsm8k')]]) {
   report[source] = {...stats[source],
-    train: write('real-pending', source, sessions.filter(s => !heldOut(s.id))),
-    eval: write('real-pending-eval', source, sessions.filter(s => heldOut(s.id)))}
+    train: write('train', source, sessions.filter(s => !heldOut(s.id))),
+    eval: write('eval', source, sessions.filter(s => heldOut(s.id)))}
 }
 console.log(JSON.stringify(report, null, 1))

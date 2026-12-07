@@ -1,4 +1,4 @@
-// Writes syntactic/general/real-text-qa/: real-text rows whose circuits the question-answer formaliser wrote
+// Writes syntax/train/general/real-text-qa/: real-text rows whose circuits the question-answer formaliser wrote
 // (soplang-nlu strategies/qa-formaliser, one engine per text, no judge), segments over 20 words cut first and joined.
 //   node tools/real-prose/export.mjs <final.jsonl>...
 // <final.jsonl>: soplang-nlu strategies/cutter/join-rows.mjs outputs. A line names its origin: `source` (wildchat,
@@ -20,7 +20,7 @@ const {validateSyntax} = await import(pathToFileURL(join(nlu, 'lib/syntax.mjs'))
 // the `links` column (semantic role of each linking word): from soplang-nlu strategies/links-column answers, or the
 // cell an earlier export wrote when it still fits the circuit (tools/links-column/apply.mjs does the other folders)
 const {linksCell, loadAnswers, ANSWERS_FILE} = await import(pathToFileURL(join(nlu, 'strategies/links-column/core.mjs')))
-const out = process.env.REAL_TEXT_QA_OUT ?? join(root, 'syntactic/general/real-text-qa'), pool = join(root, 'imported/_work/real-segments-v1/pool')
+const out = process.env.REAL_TEXT_QA_OUT ?? join(root, 'syntax/train/general/real-text-qa'), pool = join(root, 'imported/_work/real-segments-v1/pool')
 const linkAnswers = loadAnswers(existsSync(ANSWERS_FILE) ? readFileSync(ANSWERS_FILE, 'utf8').split('\n') : [])
 // further variants (sop2, source2, accepted_by2, sop3, ...) that other tools added to a row (export-units.mjs): kept while
 // the row's text and circuit stay the same
@@ -79,7 +79,7 @@ for (const [source, {segments, pieces}] of [...bySource.entries()].sort()) {
     ;(counts[source] ??= {})[kind] = list.length
   }
   // licence files of the source
-  const g = join(root, 'syntactic/general'), lic = join(g, 'real-segments/qa-pipeline/licences')
+  const g = join(root, 'syntax/train/general'), lic = join(g, 'real-segments/qa-pipeline/licences')
   for (const f of ['LICENSE', 'ATTRIBUTION.md']) if (existsSync(join(g, 'real-segments', source, f))) copyFileSync(join(g, 'real-segments', source, f), join(out, source, f))
   for (const f of existsSync(lic) ? readdirSync(lic).filter(f => f.startsWith(source + '-')) : []) copyFileSync(join(lic, f), join(out, source, f))
   if (existsSync(join(g, 'long-texts', source, 'SOURCE.md'))) copyFileSync(join(g, 'long-texts', source, 'SOURCE.md'), join(out, source, 'SOURCE.md'))

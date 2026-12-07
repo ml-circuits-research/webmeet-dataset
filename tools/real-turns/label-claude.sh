@@ -7,7 +7,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 P=${1:-6}; ROWS=${2:-25}; ORDER=${3:-forward}; ENGINE=${4:-claude}; EFFORT=${5:-low}; [ "$ENGINE" = claude ] && MODEL=opus || MODEL=gpt-6.2-sol
-pool=syntactic/general/real-turns-pending; work=imported/_work/real-turns-v2
+pool=syntax/train/general/real-turns-pending; work=imported/_work/real-turns-v2
 writer=../soplang-nlu/tests/benchmark/syntax/codex/write-batch.mjs
 for s in wildchat oasst2 gsm8k; do mkdir -p "$work/$s"; done
 for k in $(seq -w 1 142); do for s in wildchat oasst2 gsm8k; do

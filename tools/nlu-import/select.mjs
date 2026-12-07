@@ -1,10 +1,10 @@
 // Chooses the messages of the public corpora extracted by extract.py and writes them as dataset files:
-//   node tools/nlu-import/select.mjs heldout  [--seed nlu-2026-11-29] [--dry]   -> nlu/<source>/NNNN.csv (held out, never trained on)
-//   node tools/nlu-import/select.mjs training [--seed nlu-2026-11-29] [--dry] [--only a,b] -> syntactic/general/<folder>/NNNN.csv
+//   node tools/nlu-import/select.mjs heldout  [--seed nlu-2026-11-29] [--dry]   -> syntax/eval/nlu/<source>/NNNN.csv (held out, never trained on)
+//   node tools/nlu-import/select.mjs training [--seed nlu-2026-11-29] [--dry] [--only a,b] -> syntax/train/general/<folder>/NNNN.csv
 // Reads imported/_work/extracted/<source>.jsonl ({text, split, group, domain, tag}). No language model.
 //
-// Every message must be new: its normalised text (lower case, letters and digits only) is not in syntactic/ or
-// legacy/ (nor, for training, in nlu/), nor already chosen. A message the symbolic-spell checker (strategy
+// Every message must be new: its normalised text (lower case, letters and digits only) is not in syntax/train/ or
+// legacy/ (nor, for training, in syntax/eval/nlu/), nor already chosen. A message the symbolic-spell checker (strategy
 // trained-model, the one tools/spelling/verify/detect.mjs uses) would change is left out, as in the earlier general
 // imports; a change that touches only a hesitation word (um, uh, er) is not a typo (tools/spelling/README.md). The left
 // out messages and the checker's proposals go to tools/spelling/2026-11-29-import-candidates.jsonl, to be verified
@@ -71,8 +71,8 @@ async function main() {
   const walk = dir => !existsSync(dir) ? [] : readdirSync(dir).flatMap(entry => { const path = join(dir, entry); return statSync(path).isDirectory() ? walk(path) : path.endsWith('.csv') ? [path] : [] })
   const textsOf = dir => walk(dir).flatMap(file => rawRows(readFileSync(file, 'utf8')).slice(1).map(firstCell).filter(t => t.trim()))
   const known = new Set()
-  for (const dir of ['syntactic', 'legacy']) for (const t of textsOf(join(root, dir))) known.add(norm(t))
-  const nluTexts = phase === 'training' ? textsOf(join(root, 'nlu')) : []
+  for (const dir of ['syntax/train', 'legacy']) for (const t of textsOf(join(root, dir))) known.add(norm(t))
+  const nluTexts = phase === 'training' ? textsOf(join(root, 'syntax/eval/nlu')) : []
   for (const t of nluTexts) known.add(norm(t))
   console.log(`known normalised texts: ${known.size} (nlu: ${nluTexts.length})`)
 
@@ -197,8 +197,8 @@ async function main() {
 
     for (const [folder, tag, run] of plan) {
       const rows = shuffle(await run(), 'order-' + folder)
-      write(join(root, 'nlu', folder), tag, rows)
-      report['nlu/' + folder].splits = tally(rows)
+      write(join(root, 'syntax/eval/nlu', folder), tag, rows)
+      report['syntax/eval/nlu/' + folder].splits = tally(rows)
     }
   } else {
     const max = 600, ok = r => basicOk(r.text, max) && wordsOf(r.text).length >= 3
@@ -241,7 +241,7 @@ async function main() {
     const only = named.only ? new Set(named.only.split(',')) : null
     for (const [folder, tag, rows, pass] of plan) {
       if (only && !only.has(folder)) continue
-      const dir = join(root, 'syntactic/general', folder)
+      const dir = join(root, 'syntax/train/general', folder)
       const ordered = roundRobin(rows(), 'train-' + folder)
       const {kept, counts} = await take(ordered, {pass, label: folder})
       // an existing folder (first import) keeps its files; the new messages continue its numbering
@@ -251,8 +251,8 @@ async function main() {
         let next = Math.max(...existing) + 1
         if (!dry) for (let i = 0; i < rowsOut.length; i += 100, next++)
           writeFileSync(join(dir, String(next).padStart(4, '0') + '.csv'), 'text,sop,source,accepted_by\n' + rowsOut.slice(i, i + 100).map(r => [quote(r.text), '', quote(tag), ''].join(',')).join('\n') + '\n')
-        report['syntactic/general/' + folder] = {added: rowsOut.length, files: Math.ceil(rowsOut.length / 100), appendedAfter: Math.max(...existing), counts}
-      } else { write(dir, tag, rowsOut); report['syntactic/general/' + folder].counts = counts }
+        report['syntax/train/general/' + folder] = {added: rowsOut.length, files: Math.ceil(rowsOut.length / 100), appendedAfter: Math.max(...existing), counts}
+      } else { write(dir, tag, rowsOut); report['syntax/train/general/' + folder].counts = counts }
       for (const r of kept) known.add(norm(r.text))
     }
   }

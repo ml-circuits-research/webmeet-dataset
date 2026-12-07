@@ -43,7 +43,7 @@ Cuts both as the cutter makes them (max 0) and with short pieces merged back alo
 
 ## Checks by text
 
-Dropped: a piece, or its source row, that is an evaluation text or a sentence of one (`nlu/`, the official
+Dropped: a piece, or its source row, that is an evaluation text or a sentence of one (`syntax/eval/nlu/`, the official
 benchmarks 1-3 with ARC, the public prompts, the locked dev and fresh-f sets of soplang-nlu, the real-segments dev
 set, the 140 qa-formaliser measure/dev rows), or a piece of 5 or more words contained in one of them (300 source rows,
 252 pieces); a piece that is already the text of a real-segment row (68); a repeated piece text (the first is kept;

@@ -1,8 +1,8 @@
-# NLU candidates for a held-out `nlu/` test set
+# NLU candidates for a held-out `syntax/eval/nlu/` test set
 
 Research of 2026-11-29 (web only: nothing was downloaded or run). Goal: English user requests and commands to an assistant, under a permissive licence (CC0, CC BY, CC BY-SA, MIT, Apache-2.0), to import as a **held-out** test set (one message per row) that a language-model judge formalizes and that is **never trained on**.
 
-Already imported for training (excluded here): CLINC150, Schema-Guided Dialogue (SGD), SNIPS (NLU benchmark and built-in intents). See `syntactic/general/*/SOURCE.md`.
+Already imported for training (excluded here): CLINC150, Schema-Guided Dialogue (SGD), SNIPS (NLU benchmark and built-in intents). See `syntax/train/general/*/SOURCE.md`.
 
 ## Summary table
 
@@ -68,7 +68,7 @@ Already imported for training (excluded here): CLINC150, Schema-Guided Dialogue 
 | Taskmaster vs SGD | Both Google, collected separately; only the movie and restaurant domains coincide. No shared text expected. |
 | PRESTO, SMCalFlow, Taskmaster, MultiWOZ, TreeDST split between held-out and training | Split by whole dialogue (or whole source file), never by row, so that no dialogue sits on both sides. |
 
-## Recommendation for `nlu/` (held out, never trained on)
+## Recommendation for `syntax/eval/nlu/` (held out, never trained on)
 
 Target about 16,000 messages. Take rows from the sources' own test/dev splits where they exist, sample evenly across domains/intents, deduplicate, drop rows the symbolic-spell checker would change (as for the training imports), and keep only messages that stand alone (no reply that only makes sense in context, such as "yes", "the second one", "that's all, thanks").
 
@@ -87,11 +87,11 @@ Gap: no permissive real corpus covers document editing or diagram editing comman
 
 ## Permissive sets that could go to training instead
 
-Only from families not used in `nlu/`, or the dialogue-disjoint remainder of a family used there:
+Only from families not used in `syntax/eval/nlu/`, or the dialogue-disjoint remainder of a family used there:
 
 | Source | Licence | Note |
 | --- | --- | --- |
-| TOPv2 (all 8 domains) | CC BY-SA (confirm in zip) | large, varied assistant commands; deduplicate against MTOP rows in `nlu/` |
+| TOPv2 (all 8 domains) | CC BY-SA (confirm in zip) | large, varied assistant commands; deduplicate against MTOP rows in `syntax/eval/nlu/` |
 | Facebook multilingual 2019, English | confirm in zip | alarm, reminder, weather |
 | PRESTO remainder | CC BY 4.0 | about 90,000 more user turns |
 | SMCalFlow remainder | CC BY-SA 4.0 | calendar; share-alike applies to derived circuits, as for SGD |
@@ -102,7 +102,7 @@ Only from families not used in `nlu/`, or the dialogue-disjoint remainder of a f
 | MagicBrush remainder | CC BY 4.0 | drawing-like edits |
 | oasst1 (English prompter turns), Dolly 15k | Apache-2.0, CC BY-SA 3.0 | open questions and tasks; long, use as a small slice |
 
-Not for training: SLURP and HWU64 (same text as MASSIVE in `nlu/`).
+Not for training: SLURP and HWU64 (same text as MASSIVE in `syntax/eval/nlu/`).
 
 ## Download URLs (data files only)
 

@@ -11,5 +11,5 @@
 What was taken: 2,500 user turns of the validation dialogues, at most 2 per dialogue, sampled evenly across the
 kinds of request read from the turn's program: create, find, update, delete, weather, people, places, time, other.
 Turns marked `skip` were left out, and so were messages that do not stand alone, duplicates, messages already in the
-dataset, and messages the spell checker would change (see `../README.md`). Training (`syntactic/general/smcalflow/`)
+dataset, and messages the spell checker would change (see `../README.md`). Training (`syntax/train/general/smcalflow/`)
 takes only the train dialogues, so no dialogue sits on both sides.

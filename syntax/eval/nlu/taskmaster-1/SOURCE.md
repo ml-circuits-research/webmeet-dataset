@@ -14,4 +14,4 @@ What was taken: 500 user turns of at least 5 words, at most one per dialogue, sa
 - duplicates and messages already in the dataset;
 - messages the spell checker would change (see `../README.md`).
 
-Training (`syntactic/general/taskmaster/`) leaves out every dialogue that has a turn here.
+Training (`syntax/train/general/taskmaster/`) leaves out every dialogue that has a turn here.

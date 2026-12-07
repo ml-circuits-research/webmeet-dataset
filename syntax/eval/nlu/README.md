@@ -7,14 +7,14 @@ test set**. Decided by the owner on 2026-11-29.
 
 | Rule | What it means |
 | --- | --- |
-| Never trained on | No formalizer, model or rule set is trained, tuned or fitted on these messages or on their circuits. No training tool reads this folder: they read `syntactic/` (and `legacy/`) by name, never the root of the dataset. |
+| Never trained on | No formalizer, model or rule set is trained, tuned or fitted on these messages or on their circuits. No training tool reads this folder: they read `syntax/train/` (and `legacy/`) by name, never the root of the dataset. |
 | Formalized by Codex only | The circuits here are written by Codex and checked by a second Codex pass (`soplang-nlu/tests/benchmark/syntax/codex/write-batch.mjs`, then `judge-batch.mjs --mode full`). spaCy, rVSS and the other formalizers never write labels here, so a test of them on this folder is a test on messages they have not seen. |
-| Not in the training layers | No message of this folder is in `syntactic/` or `legacy/`, also up to case, spaces and punctuation. `node tools/layers.mjs check` checks it. Corpora that share text with a source here are never imported for training (SLURP and HWU64, because of MASSIVE). |
+| Not in the training layers | No message of this folder is in `syntax/train/` or `legacy/`, also up to case, spaces and punctuation. `node tools/layers.mjs check` checks it. Corpora that share text with a source here are never imported for training (SLURP and HWU64, because of MASSIVE). |
 | Split by dialogue | Where a source has dialogues, a dialogue is either here or in training, never in both. |
 
 ## Layout
 
-Same files as `syntactic/general/`: `nlu/<source>/NNNN.csv`, at most 100 messages per file, columns
+Same files as `syntax/train/general/`: `syntax/eval/nlu/<source>/NNNN.csv`, at most 100 messages per file, columns
 `text,sop,source,accepted_by`. Each folder has a `SOURCE.md` with the licence, the URL, the citation and what was
 taken. Before labelling, `sop` is empty and `source` names the corpus. A labelled row has `source` "codex" and
 `accepted_by` "codex".
@@ -43,12 +43,12 @@ heldout` chooses the messages. No language model is involved.
    - replies that start with an answer word ("yes", "no", "okay", "thanks", "sounds good");
    - follow-ups ("how about 7:30 then?");
    - references to an earlier choice ("the second one", "instead").
-4. Duplicates are removed, also up to case, spaces and punctuation, and so is any message already in `syntactic/` or
+4. Duplicates are removed, also up to case, spaces and punctuation, and so is any message already in `syntax/train/` or
    `legacy/`.
 5. A message the symbolic-spell checker would change is left out, as in the training imports: the examples are
    spelled correctly. The left-out messages and the checker's proposals are listed in
    `tools/spelling/2026-11-29-import-candidates.jsonl`, to be verified before any pair goes to symbolic-spell. A
-   change that touches only a hesitation word ("um", "uh") is not a typo. Candidates whose `source` is a held-out corpus (MASSIVE, PRESTO test, SMCalFlow validation, MTOP, MagicBrush, Banking77, nvBench, Taskmaster-1) must never be added to `syntactic/`, also after their spelling is corrected.
+   change that touches only a hesitation word ("um", "uh") is not a typo. Candidates whose `source` is a held-out corpus (MASSIVE, PRESTO test, SMCalFlow validation, MTOP, MagicBrush, Banking77, nvBench, Taskmaster-1) must never be added to `syntax/train/`, also after their spelling is corrected.
 
 The downloads stay out of the repository, in `imported/_downloads/<source>/`.
 

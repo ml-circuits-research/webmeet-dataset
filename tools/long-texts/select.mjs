@@ -2,16 +2,16 @@
 // for training (owner, 2026-11-29):
 //   node tools/long-texts/select.mjs [--seed long-2026-11-29] [--dry]
 // Reads imported/_work/long-texts/<source>.jsonl ({source, kind, group, text, words, title, url, doc, para}) of every
-// source. Writes syntactic/general/long-texts/<source>/NNNN.csv (training) and nlu/long-texts/<source>/NNNN.csv (held
+// source. Writes syntax/train/general/long-texts/<source>/NNNN.csv (training) and syntax/eval/nlu/long-texts/<source>/NNNN.csv (held
 // out, never trained on): at most 100 rows per file, columns text,sop,source,accepted_by, sop empty. A group (a dialogue
 // tree, a meeting, an article, a book chapter, a photograph) is on one side only: the other rows of a held-out group are left
 // out of the import (listed in imported/_work/long-texts/dropped-for-held-out-groups.jsonl). Paragraph rows come first,
 // then the documents, each document's paragraphs in order; documents.jsonl beside the files lists every document:
 // {doc, title, url, kind, words, paragraphs: [{n, text, row[, reason]}]} in the order of the text (the rows are found by
-// their text). The held-out choice is described where it is made (below) and in nlu/long-texts/README.md. No language model.
+// their text). The held-out choice is described where it is made (below) and in syntax/eval/nlu/long-texts/README.md. No language model.
 //
-// Every text must be new: its normalised text (lower case, letters and digits only) is not in syntactic/, legacy/ or
-// nlu/ outside long-texts/, nor already chosen. A text the symbolic-spell checker (strategy trained-model) would change
+// Every text must be new: its normalised text (lower case, letters and digits only) is not in syntax/train/, legacy/ or
+// syntax/eval/nlu/ outside long-texts/, nor already chosen. A text the symbolic-spell checker (strategy trained-model) would change
 // is left out, as in the earlier imports (a change that touches only a hesitation word is not a typo); a document's
 // paragraph that fails stays in documents.jsonl with row false. The left-out texts and the checker's proposals go to
 // imported/_work/long-texts/spell-candidates.jsonl (not sent to symbolic-spell: unverified).
@@ -63,9 +63,9 @@ async function main() {
   const shuffle = (list, key) => list.map((x, i) => [rand(key + '\0' + i + '\0' + (x.text ?? x.id ?? '')), x]).sort((a, b) => a[0] - b[0]).map(p => p[1])
   const walk = dir => !existsSync(dir) ? [] : readdirSync(dir).flatMap(entry => { const path = join(dir, entry); return statSync(path).isDirectory() ? walk(path) : path.endsWith('.csv') ? [path] : [] })
   const textsOf = dir => walk(dir).flatMap(file => rawRows(readFileSync(file, 'utf8')).slice(1).map(firstCell).filter(t => t.trim()))
-  const longOut = [join(root, 'syntactic/general/long-texts'), join(root, 'nlu/long-texts')]
+  const longOut = [join(root, 'syntax/train/general/long-texts'), join(root, 'syntax/eval/nlu/long-texts')]
   const known = new Set()
-  for (const dir of ['syntactic', 'legacy', 'nlu'])
+  for (const dir of ['syntax/train', 'legacy', 'syntax/eval/nlu'])
     for (const file of walk(join(root, dir))) if (!longOut.some(o => file.startsWith(o + '/')))
       for (const t of rawRows(readFileSync(file, 'utf8')).slice(1).map(firstCell)) if (t.trim()) known.add(norm(t))
   console.log(`known normalised texts: ${known.size}`)
@@ -159,7 +159,7 @@ async function main() {
   }
 
   // ---- the held-out set: exactly 100 texts (owner, 2026-11-29), chosen for diversity by a criterion fixed in advance
-  // (nlu/long-texts/README.md): 5 whole documents (one each of a meeting transcript, a Simple English and an English
+  // (syntax/eval/nlu/long-texts/README.md): 5 whole documents (one each of a meeting transcript, a Simple English and an English
   // Wikipedia article, a how-to (Wikibooks, else a chapter of a Gutenberg instruction book, else a news article), a story chapter) and 95 paragraphs in fixed quotas per kind of text,
   // each kind spread over five length bands and its sources in turn, and within a slot the paragraph whose content words
   // are farthest (Jaccard) from every text chosen so far. Nothing here looks at labels or results.
@@ -214,8 +214,8 @@ async function main() {
     for (const r of parasOut) if (heldGroups.has(r.group) && !heldText.has(r.text)) dropped.push({source, text: r.text, group: r.group})
     for (const d of docsOut) if (heldGroups.has(d.group) && !heldDocs.includes(d)) dropped.push(...d.rows.map(r => ({source, text: r.text, group: d.group, doc: d.doc})))
     const sides = [
-      [false, 'syntactic/general/long-texts', shuffle(parasOut.filter(r => !heldGroups.has(r.group)), 'order-' + source), docsOut.filter(d => !heldGroups.has(d.group))],
-      [true, 'nlu/long-texts', parasOut.filter(r => heldText.has(r.text)), docsOut.filter(d => heldDocs.includes(d))]]
+      [false, 'syntax/train/general/long-texts', shuffle(parasOut.filter(r => !heldGroups.has(r.group)), 'order-' + source), docsOut.filter(d => !heldGroups.has(d.group))],
+      [true, 'syntax/eval/nlu/long-texts', parasOut.filter(r => heldText.has(r.text)), docsOut.filter(d => heldDocs.includes(d))]]
     for (const [side, dirName, paras, ds] of sides) {
       const dir = join(root, dirName, source), rows = [...paras, ...ds.flatMap(d => d.rows)]
       if (!dry) {

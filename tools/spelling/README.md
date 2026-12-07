@@ -1,6 +1,6 @@
 # Spelling corrections
 
-On 2026-11-28 the owner decided that the messages of this dataset must be spelled correctly. A misspelled word is corrected in the data, in both layers (`semantic/` and `syntactic/`). Each (misspelled message, corrected message) pair also goes to the dataset of the spell checker `symbolic-spell`.
+On 2026-11-28 the owner decided that the messages of this dataset must be spelled correctly. A misspelled word is corrected in the data, in both layers (`semantic/` and `syntax/train/`). Each (misspelled message, corrected message) pair also goes to the dataset of the spell checker `symbolic-spell`.
 
 Only words that do not exist are corrected:
 
@@ -56,7 +56,7 @@ The model rejected these rows; the kind is guessed from the word the checker cha
 
 ### Real-word errors (171 rows, `2026-11-28-real-word.jsonl`)
 
-Here the wrong word exists in English, so by the owner's rule it is not a misspelling. In context it is clearly a typo ("ad a diamond" -> "add a diamond", "join the tow flows" -> "two"). On 2026-11-28 the owner decided to correct them, and to keep the odd sentence in `syntactic/general/real-word-variants/` (see [Applied](#applied-2026-11-28)).
+Here the wrong word exists in English, so by the owner's rule it is not a misspelling. In context it is clearly a typo ("ad a diamond" -> "add a diamond", "join the tow flows" -> "two"). On 2026-11-28 the owner decided to correct them, and to keep the odd sentence in `syntax/train/general/real-word-variants/` (see [Applied](#applied-2026-11-28)).
 
 Its `old` is the text after `corrections.jsonl`, so `apply.mjs --file 2026-11-28-real-word.jsonl` can be run after the first file.
 
@@ -96,7 +96,7 @@ To check the rest when a model budget is available again: run `node tools/spelli
 ## Applying (phase 2)
 
 ```sh
-node tools/spelling/apply.mjs                 # corrections.jsonl into semantic/ and syntactic/, then layers.mjs check
+node tools/spelling/apply.mjs                 # corrections.jsonl into semantic/ and syntax/train/, then layers.mjs check
 node tools/spelling/apply.mjs --file tools/spelling/2026-11-28-real-word.jsonl   # if the owner accepts them
 node tools/spelling/to-symbolic-spell.mjs     # the pairs of corrections + collisions into symbolic-spell, then npm test
 ```
@@ -105,8 +105,8 @@ node tools/spelling/to-symbolic-spell.mjs     # the pairs of corrections + colli
 
 | Correction | What happens to the circuits |
 | --- | --- |
-| word for word | `semantic/`: the wrong word is replaced in the values that quote the message (words, predicate, text, sort, value, name, …). An inflected word also fixes its stem (coluds -> clouds also fixes `sort_words=colud`). A key that now repeats another is removed, as `tools/check.mjs` asks. `syntactic/`: the word is replaced inside the quoted values (`verb="mkae"` -> `verb="make"`). |
-| word boundaries change (split, merge) | `semantic/`: the whole span is replaced where a value quotes it. `syntactic/`: `sop`, `source` and `accepted_by` are emptied, so the message gets a new label. |
+| word for word | `semantic/`: the wrong word is replaced in the values that quote the message (words, predicate, text, sort, value, name, …). An inflected word also fixes its stem (coluds -> clouds also fixes `sort_words=colud`). A key that now repeats another is removed, as `tools/check.mjs` asks. `syntax/train/`: the word is replaced inside the quoted values (`verb="mkae"` -> `verb="make"`). |
+| word boundaries change (split, merge) | `semantic/`: the whole span is replaced where a value quotes it. `syntax/train/`: `sop`, `source` and `accepted_by` are emptied, so the message gets a new label. |
 | one wrong word corrected in two ways ("cae" -> car and cat) | the semantic quotes are left as they are and the syntactic circuit is emptied. |
 
 A correction whose new text already exists is skipped. A semantic row is reported for a human look when:
@@ -115,7 +115,7 @@ A correction whose new text already exists is skipped. A semantic row is reporte
 - a word was corrected in two ways;
 - a filler wire held the misspelled word alone and the right spelling is a content word (`text=roteight` -> rotate).
 
-The history in `annotations/syntax/v1/judged/` keeps the old texts; it is not edited.
+The history in `syntax/verdicts/` keeps the old texts; it is not edited.
 
 **Test run on a temporary copy (2026-11-28; the copy is deleted).**
 
@@ -150,7 +150,7 @@ The owner decided the following, and it was done on the dataset itself.
 | 179,584 | messages in `semantic/` after (183,497 - 3,913 deleted) |
 
 - Every deleted row is listed in `2026-11-28-deleted.jsonl` as `{old, keptAs, file}`. A row was deleted only if its text was in the list, the kept text was another row at that moment, and the row was not in the unverified file.
-- The 167 real-word sentences stay as separate rows of the syntactic layer only, in `syntactic/general/real-word-variants/` (see its `SOURCE.md`). In 41 of them, a misspelling was corrected first and only the real-word typo is kept.
+- The 167 real-word sentences stay as separate rows of the syntactic layer only, in `syntax/train/general/real-word-variants/` (see its `SOURCE.md`). In 41 of them, a misspelling was corrected first and only the real-word typo is kept.
 - Circuits: 1,855 semantic rows changed and 330 repeated keys removed; 865 syntactic circuits had a word replaced; 8 were emptied for a new label.
 - Fixed by hand after the run: the "cae" row (car and cat); the "roteight" row (its filler); "gold da connection" became "bold": a link width, not a colour; "plase" had been read as a chart measure, and "please" is now a filler; the "ic an't" unread wire was removed; and "cloudss" and "editss", where the stem rule had undone the correction. `apply.mjs` no longer makes a stem pair for a doubled ending.
 - Still worth a look: "it overlaps a blocks, maybe 1 curvy" (it was "may e 1 curvy", probably "make e 1 curvy"; the circuit still says predicate=may, name="e 1"), "aftershave n2?" (aftershave is in a filler wire), "lt's" -> "let's" (filler), and the "cae" row ("cat" has no wire).

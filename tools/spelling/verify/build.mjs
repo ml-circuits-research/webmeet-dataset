@@ -27,7 +27,7 @@ const dict = new Set(readFileSync(join(spellDir, '.cache/spell/english.txt'), 'u
 const SHORT = new Set(['a','i','am','an','as','at','be','by','do','go','he','hi','if','in','is','it','me','my','no','of','oh','ok','on','or','so','to','up','us','we','ad','ax','ox','pa','ma','ow','yo','ye','eh','ah','uh','um','hm'])
 const isWord = w => { const l = w.toLowerCase(); return l.length <= 2 ? SHORT.has(l) : dict.has(l) }
 const HES = new Set(["um","umm","uh","uhh","uhm","er","erm","hm","hmm","ah","oh","mm","eh"]); const hes = {test: w => HES.has(String(w).toLowerCase())}
-// every message text of syntactic/ (first cell of every record)
+// every message text of syntax/train/ (first cell of every record)
 const csvFiles = d => readdirSync(d).flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? csvFiles(p) : n.endsWith('.csv') ? [p] : [] })
 function firstCells(text) {
   const out = []; let cell = '', q = false, col = 0
@@ -41,7 +41,7 @@ function firstCells(text) {
   }
   return out.slice(1)
 }
-const texts = new Set(csvFiles(join(root, 'syntactic')).flatMap(f => firstCells(readFileSync(f, 'utf8'))))
+const texts = new Set(csvFiles(join(root, 'syntax/train')).flatMap(f => firstCells(readFileSync(f, 'utf8'))))
 
 // a block that changes word boundaries, split into its smallest parts: a word edit at either end that the space
 // change does not need is its own pair ("ofthe roundd" -> "of the round" gives "ofthe" -> "of the" and "roundd" -> "round")

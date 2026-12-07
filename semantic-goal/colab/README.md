@@ -5,6 +5,9 @@ model (Qwen4-35B-A3B, Q4_K_M GGUF, under llama.cpp), run by hand on Colab Pro. T
 evaluation: `soplang-nlu` checks every circuit with its checker, compares it with the rules' output and judges it.
 Kind: How-to.
 
+**Temporary folder.** Once the returned CSV is imported (soplang-nlu `tests/benchmark/semantic-goal/import-colab.mjs`)
+and its accepted circuits stand in `semantic-goal/eval/`, this folder moves to `legacy/semantic-goal-colab/`.
+
 ## What is here
 
 | File | What it is |
@@ -18,7 +21,7 @@ Kind: How-to.
 ## How to run
 
 1. Open the notebook in Colab, either way:
-   - from GitHub: https://colab.research.google.com/github/ml-circuits-research/webmeet-dataset/blob/main/colab/semantic-goal-annotate/annotate.ipynb
+   - from GitHub: https://colab.research.google.com/github/ml-circuits-research/webmeet-dataset/blob/main/semantic-goal/colab/annotate.ipynb
      (the repository is public; the notebook then fetches `rows.csv`, `prompt.txt` and `schema.json` from GitHub by itself,
      once this folder is pushed to `main`);
    - or File → Upload notebook, and upload `rows.csv`, `prompt.txt` and `schema.json` to `/content/` (Files panel on the left). If
@@ -109,7 +112,7 @@ with one row per request, an optional `notes` field, and a form checklist before
 made in a first local test (several goals in one string, lines starting with `$`, an id written twice, keys out of
 order, values of several words, raw line breaks in a value), each a rule already stated in the form, and the rule on
 references outside the text. Its examples are
-the 12 seed rows that writer uses (`semantic-goal/seed/0001.csv`) and its 9 composed examples
+the 12 seed rows that writer uses (`semantic-goal/examples/0001.csv`) and its 9 composed examples
 (`writer-examples.jsonl`); no evaluation row is among them.
 
 ## The rows: evaluation only
@@ -117,15 +120,15 @@ the 12 seed rows that writer uses (`semantic-goal/seed/0001.csv`) and its 9 comp
 Every row is a held-out real user turn, **for evaluation only, never for training**. They come from the pool of the
 official semantic-goal benchmark (`soplang-nlu/tests/benchmark/semantic-goal/run-official.mjs`), which is:
 
-- `semantic-goal/real-pending-eval/` (held-out real sessions: oasst2 with earlier turns, WildChat, GSM8K);
-- the 1,600 eval-only real turns of the syntax official benchmark v4 (`soplang-nlu/eval-results/2026-12-04-official-2/real/sample.jsonl`,
+- the rows of `semantic-goal/eval/` with origin `real-pending-eval` (held-out real sessions: oasst2 with earlier turns, WildChat, GSM8K);
+- the 1,600 eval-only real turns of the syntax official benchmark v4 (`syntax/eval/real-turns/sample.jsonl`,
   the pool of `tests/benchmark/syntax/official/run-v4.mjs`): WildChat, MT-Bench, IFEval, IFEval-transfer, oasst2,
   GSM8K; ARC left out (share-alike licence) and the fixtures; an MT-Bench second turn has its first turn as context.
 
 Left out as in that benchmark: texts with a credential or contact details (6), and any input that is also an input of
-the training side or the seed (`semantic-goal/real-pending/`, `semantic-goal/train/` with its sentence rows,
-`semantic-goal/seed/`; none was). The pool has 1,779 rows; it is the pool of `run-official.mjs` (its 100 rows of
-`benchmark-1/` are texts of these same sources, 84 of them are drawn here and have written, judged labels to compare
+the training side or the examples (`semantic-goal/train/` with its sentence rows, `semantic-goal/examples/`; none
+was). The pool has 1,779 rows; it is the pool of `run-official.mjs` (its 100 rows of
+origin `benchmark-1` are texts of these same sources, 84 of them are drawn here and have written, judged labels to compare
 with). Each run of the official benchmark draws a fresh 10% of the same pool, so its draws and these 1,000 rows
 overlap; both are evaluation only, and a circuit accepted here may later be reused by that benchmark as an accepted
 circuit of the row.
@@ -145,6 +148,6 @@ By source: WildChat 306, oasst2 240, MT-Bench 124, IFEval-transfer 131, IFEval 1
 again: `node tests/benchmark/semantic-goal/colab-prepare.mjs` in `soplang-nlu` (same seed by default); `build.json`
 holds the SHA-256 of both files.
 
-Licences of the texts: those of their sources, as in `semantic-goal/real-pending-eval/*/ATTRIBUTION.md` and
-`soplang-nlu/eval-results/2026-12-04-official-2/real/sources/` (WildChat ODC-BY 1.0, oasst2 Apache-2.0, GSM8K MIT,
+Licences of the texts: those of their sources, as in `semantic-goal/eval/*/ATTRIBUTION.md` and
+`syntax/eval/real-turns/sources/` (WildChat ODC-BY 1.0, oasst2 Apache-2.0, GSM8K MIT,
 IFEval Apache-2.0, MT-Bench Apache-2.0). No share-alike source is among the rows (ARC left out).

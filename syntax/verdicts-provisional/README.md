@@ -1,6 +1,6 @@
 # Provisional labels (picks)
 
-Owner decision 2026-11-30: every message of the bulk labelling of `syntactic/general/` gets a label as soon as both
+Owner decision 2026-11-30: every message of the bulk labelling of `syntax/train/general/` gets a label as soon as both
 readers (spaCy and rVSS a19b) and the ModernBERT verifier score exist for it, so the dataset is fully labelled even if
 Codex stops. Codex then only cleans the doubtful ones, lowest score first.
 

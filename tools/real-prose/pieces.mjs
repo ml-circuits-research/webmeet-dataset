@@ -1,6 +1,6 @@
 // Draws the real-prose pieces to label (2026-12-05): English prose pieces of 6-40 words from permissive sources
 // already used by webmeet-dataset, cut with the library cutter, with every evaluation text and every text already in
-// syntactic/ held out. The design follows tools/real-turns/new-sources.mjs (screens and held-out scan).
+// syntax/train/ held out. The design follows tools/real-turns/new-sources.mjs (screens and held-out scan).
 //   node tools/real-prose/pieces.mjs --turns <turns.jsonl> --out <pieces.jsonl> [--total 46000] [--seed real-prose-1]
 // Inputs:
 //   <turns.jsonl> from dump-turns.py: WildChat (user turns and assistant answers), oasst2 (prompter and assistant), GSM8K
@@ -9,13 +9,13 @@
 //     HelpSteer2 train (first prompt turn and response), FineWeb-Edu sample-10BT (400 documents);
 //   imported/_work/long-texts/: DOCCI descriptions, AMI meeting notes (abstract, decisions, problems, actions; no
 //     transcripts), Wikinews reports, Project Gutenberg books; groups (photo, meeting, article, chapter) held out in
-//     nlu/long-texts are left out whole.
+//     syntax/eval/nlu/long-texts are left out whole.
 // Not used (licence): Dolly-15k, Wikipedia, Simple Wikipedia, Wikibooks (CC-BY-SA), WikiHow (non-commercial).
 // Cut: readerInput(text, {segments: true}) of soplang-nlu/lib/syntax.mjs (the library's segment cut, as the official
 // benchmark v3 cuts its real turns). Kept: non-literal pieces of 6-40 words (wordsOf), isProse of
 // tests/benchmark/syntax/official/prose-filter.mjs, no link / e-mail / phone, English letters, at most 3 pieces per turn.
 // Held out (a piece is dropped when its letters-and-digits form equals a held-out text, sentence or line, or it shares
-// a run of 8 words with one): webmeet-dataset nlu/ and syntactic/ (all labelled texts, real-segments included),
+// a run of 8 words with one): webmeet-dataset syntax/eval/nlu/ and syntax/train/ (all labelled texts, real-segments included),
 // soplang-nlu tests/benchmark/, eval-results official-1/2/3, public-prompts, real-segments-dev, qa-formaliser,
 // qa-pipeline, the v11 brainVSS dev and fresh-f lists; and the hashed evaluation inventory of
 // .local-data/official/real-import/evaluation-normalized.txt (tools/real-turns/inventory.py), checked for the piece
@@ -78,10 +78,10 @@ gz(join(data, 'hh-rlhf/helpful-base-train.jsonl.gz')).forEach((r, i) => {
 for (const f of readdirSync(join(data, 'fineweb-edu')).filter(f => f.endsWith('.json')).sort())
   for (const {row} of JSON.parse(readFileSync(join(data, 'fineweb-edu', f), 'utf8')).rows) turns.push({source: 'fineweb-edu', kind: 'document', source_id: row.id, group: row.id, text: row.text})
 {
-  // long-text candidates; groups with a text in nlu/ (held out) are left out whole
+  // long-text candidates; groups with a text in syntax/eval/nlu/ (held out) are left out whole
   const nluTexts = new Set()
   const walkCsv = dir => readdirSync(dir, {recursive: true}).map(String).filter(f => f.endsWith('.csv')).map(f => join(dir, f))
-  for (const f of walkCsv(join(root, 'nlu'))) for (const r of readCsv(readFileSync(f, 'utf8')).slice(1)) if (r[0]) nluTexts.add(loose(r[0]))
+  for (const f of walkCsv(join(root, 'syntax/eval/nlu'))) for (const r of readCsv(readFileSync(f, 'utf8')).slice(1)) if (r[0]) nluTexts.add(loose(r[0]))
   const heldGroups = new Set(jsonl(join(long, 'dropped-for-held-out-groups.jsonl')).map(r => r.source + '/' + r.group))
   const rows = ['docci', 'ami', 'wikinews', 'gutenberg'].flatMap(s => jsonl(join(long, s + '.jsonl')))
   for (const r of rows) if (nluTexts.has(loose(r.text))) heldGroups.add(r.source + '/' + r.group)
@@ -158,7 +158,7 @@ function scanFile(file) {
   if (/\.(txt|md|tsv)$/u.test(file)) scanText(content)
 }
 const walk = dir => existsSync(dir) ? readdirSync(dir, {recursive: true}).map(String).map(f => join(dir, f)).filter(f => statSync(f).isFile()) : []
-const heldDirs = [join(root, 'nlu'), join(root, 'syntactic'), join(nlu, 'tests/benchmark'),
+const heldDirs = [join(root, 'syntax/eval/nlu'), join(root, 'syntax/train'), join(nlu, 'tests/benchmark'),
   ...['2026-11-30-official-1', '2026-12-04-official-2', '2026-12-04-official-3', '2026-12-03-public-prompts', '2026-12-04-real-segments-dev',
     '2026-12-05-qa-formaliser', '2026-12-05-qa-pipeline'].map(d => join(nlu, 'eval-results', d))]
 const heldFiles = [join(nlu, '.local-data/brainvss/e1/v11/dev.inputs.jsonl'), join(nlu, '.local-data/brainvss/e1/v11/fresh-f.inputs.jsonl')]

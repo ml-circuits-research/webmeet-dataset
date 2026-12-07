@@ -9,6 +9,6 @@
 
 Changed: user turns only, deduplicated, at most 30,000 taken, messages the symbolic-spell checker would change left out. Please cite Rastogi et al. 2020 (AAAI) and Lee et al. 2022 (SGD-X).
 
-Added on 2026-11-29 (owner: the parts left out of the first import, in full): 121,206 messages (files 0285 to 1497), the user turns of every dialogue of train, dev and test beyond the first 30,000, taken by `tools/nlu-import/select.mjs training` with the filters of the new imports (at least 3 words, at most 600 characters, no duplicate up to case, spaces and punctuation, nothing already in `syntactic/`, `legacy/` or the held-out `nlu/`, the same spell filter).
+Added on 2026-11-29 (owner: the parts left out of the first import, in full): 121,206 messages (files 0285 to 1497), the user turns of every dialogue of train, dev and test beyond the first 30,000, taken by `tools/nlu-import/select.mjs training` with the filters of the new imports (at least 3 words, at most 600 characters, no duplicate up to case, spaces and punctuation, nothing already in `syntax/train/`, `legacy/` or the held-out `syntax/eval/nlu/`, the same spell filter).
 
 The sop column is empty until a formalizer and a judge fill it.

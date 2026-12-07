@@ -1,12 +1,12 @@
 // Writes the `links` column of the syntactic CSVs from the answers file of soplang-nlu strategies/links-column
 // (the semantic role of every linking word of the row's circuit; format and values in
 // soplang-nlu/eval-results/2026-12-06-links-column/README.md). Idempotent: run it again after new answers.
-//   node tools/links-column/apply.mjs [--answers=<answers.jsonl>] [--all] [--check] [<folder or file under syntactic/>...]
+//   node tools/links-column/apply.mjs [--answers=<answers.jsonl>] [--all] [--check] [<folder or file under syntax/train/>...]
 // A row's cell comes from the answers when they cover every linking word of its circuit; otherwise the cell it has
 // is kept when it still fits the circuit (every key a linking-word wire of the row, every linking word once, values
 // from the lists); otherwise it is empty. The column stands right after `accepted_by`. A file gets the column when
 // one of its rows has a value (--all: every file). Only the `links` cell of a row is touched: the other cells keep
-// their bytes. syntactic/general/real-text-qa is left out: its exporter (tools/real-prose/export.mjs) writes the
+// their bytes. syntax/train/general/real-text-qa is left out: its exporter (tools/real-prose/export.mjs) writes the
 // column itself on every export, from the same answers.
 // --check: change nothing; report rows whose cell does not fit the circuit.
 import {existsSync, readFileSync, readdirSync, statSync, writeFileSync} from 'node:fs'
@@ -19,7 +19,7 @@ const args = process.argv.slice(2), opt = n => args.find(a => a.startsWith(`--${
 const all = args.includes('--all'), check = args.includes('--check')
 const answersFile = opt('answers') ?? ANSWERS_FILE
 const answers = loadAnswers(existsSync(answersFile) ? readFileSync(answersFile, 'utf8').split('\n') : [])
-const base = join(root, 'syntactic'), skip = join(base, 'general/real-text-qa')
+const base = join(root, 'syntax/train'), skip = join(base, 'general/real-text-qa')
 const targets = args.filter(a => !a.startsWith('--'))
 const files = []
 const walk = p => { if (p === skip) return; if (statSync(p).isDirectory()) for (const f of readdirSync(p).sort()) walk(join(p, f)); else if (p.endsWith('.csv')) files.push(p) }

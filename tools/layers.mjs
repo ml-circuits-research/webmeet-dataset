@@ -1,23 +1,31 @@
-// The two layers of the dataset, `semantic/` and `syntactic/`, kept as mirrors: the same paths, the
-// same messages in the same order, different circuits. No language model is involved.
+// The checks of the dataset's layout (README.md). No language model is involved.
+// The webmeet messages stand in two layers kept as mirrors: legacy/semantic/ (the old semantic circuits) and
+// syntax/train/ (the syntax labels): the same paths, the same messages in the same order, different circuits.
 //
 //   node tools/layers.mjs split [--max 100] [--dry]
-//       Splits every file of semantic/ that holds more than --max messages into parts
+//       Splits every file of legacy/semantic/ that holds more than --max messages into parts
 //       <name>.01.csv, <name>.02.csv, … of at most --max messages each, in the order of the file.
 //       Every part repeats the header. The bytes of every row are kept as they are: the header
 //       followed by the rows of all parts is the original file, and this is checked before the
-//       original is removed. A file of syntactic/ with the same path is split at the same rows.
+//       original is removed. A file of syntax/train/ with the same path is split at the same rows.
 //   node tools/layers.mjs check
-//       Checks the mirror: every file of syntactic/ outside syntactic/general/ has a file of semantic/ with the same path,
-//       and both hold the same messages in the same order. Prints what differs and exits with 1.
-//       It also checks nlu/ (the held-out messages, never trained on): files of at most 100 messages, every text unique,
-//       and no text of nlu/ in syntactic/ or legacy/semantic/, also up to case, spaces and punctuation.
+//       1. The mirror: every file of syntax/train/ outside syntax/train/general/ has a file of legacy/semantic/ with
+//          the same path, and both hold the same messages in the same order; every text of syntax/train/ is unique,
+//          and a file of syntax/train/general/ holds at most 100 messages.
+//       2. The train/eval rule (tools/eval-rule.mjs: a folder named eval is never training data):
+//          - syntax/eval/nlu: files of at most 100 messages, every text unique, and no text of it in syntax/train/ or
+//            legacy/semantic/, also up to case, spaces and punctuation;
+//          - syntax/eval/real-turns: no real turn is a text of syntax/train/;
+//          - semantic-goal/eval: no input of it is an input of semantic-goal/train/.
+//       Prints every problem and exits with 1 when there is one.
 import {existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync} from 'node:fs'
 import {dirname, join, relative} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {evalDirs} from './eval-rule.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const LAYERS = {semantic: join(root, 'legacy/semantic'), syntactic: join(root, 'syntactic')}
+const LAYERS = {semantic: join(root, 'legacy/semantic'), syntactic: join(root, 'syntax/train')}
+const SG = {train: join(root, 'semantic-goal/train'), eval: join(root, 'semantic-goal/eval')}
 
 /** The rows of a CSV text as they are written, each with its line ending; a line break inside quotes does not end a row. */
 export function rawRows(text) {
@@ -41,6 +49,22 @@ export function firstCell(row) {
     else if (row[i + 1] === '"') { cell += '"'; i++ } else break
   }
   return cell
+}
+
+/** The rows of a CSV text as lists of cells (quotes, doubled quotes and line breaks inside quotes). */
+export function parseCsv(text) {
+  const rows = []
+  let row = [], cell = '', quoted = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (quoted) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++ } else quoted = false } else cell += c; continue }
+    if (c === '"') quoted = true
+    else if (c === ',') { row.push(cell); cell = '' }
+    else if (c === '\n') { row.push(cell.replace(/\r$/u, '')); rows.push(row); row = []; cell = '' }
+    else cell += c
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row) }
+  return rows
 }
 
 /** The parts of a file: [[header, ...rows]] with at most `max` rows after the header. */
@@ -74,21 +98,21 @@ function split(max, dry) {
     if (existsSync(mirror)) {
       const mirrorRows = rawRows(readFileSync(mirror, 'utf8'))
       if (mirrorRows.length !== rows.length || mirrorRows.some((row, k) => k && firstCell(row) !== firstCell(rows[k])))
-        throw new Error(relative(root, mirror) + ' does not hold the messages of its semantic file in the same order; nothing was split')
+        throw new Error(relative(root, mirror) + ' does not hold the messages of its file of legacy/semantic/ in the same order; nothing was split')
       mirrorParts = partsOf(mirrorRows, max)
     }
-    console.log(`${relative(root, file)}: ${rows.length - 1} messages -> ${parts.length} parts` + (mirrorParts ? ' (and its syntactic file)' : ''))
+    console.log(`${relative(root, file)}: ${rows.length - 1} messages -> ${parts.length} parts` + (mirrorParts ? ' (and its file of syntax/train/)' : ''))
     files++; made += parts.length
     if (dry) continue
     parts.forEach((part, k) => writeFileSync(partName(file, k), closed(part, newline).join('')))
     unlinkSync(file)
     if (mirrorParts) { mirrorParts.forEach((part, k) => writeFileSync(partName(mirror, k), closed(part, newline).join(''))); unlinkSync(mirror) }
   }
-  console.log(`${files} files over ${max} messages ${dry ? 'would be' : 'were'} split into ${made} parts. semantic/ ${dry ? 'would hold' : 'holds'} ${csvFiles(LAYERS.semantic).length + (dry ? made - files : 0)} files.`)
+  console.log(`${files} files over ${max} messages ${dry ? 'would be' : 'were'} split into ${made} parts. legacy/semantic/ ${dry ? 'would hold' : 'holds'} ${csvFiles(LAYERS.semantic).length + (dry ? made - files : 0)} files.`)
 }
 
-// syntactic/general/ holds messages of the syntactic layer only (public corpora, generated messages): it has no
-// semantic file. The check keeps its files at most 100 messages and every text of syntactic/ unique.
+// syntax/train/general/ holds messages of the syntax layer only (public corpora, generated messages): it has no
+// file in legacy/semantic/. The check keeps its files at most 100 messages and every text of syntax/train/ unique.
 const GENERAL = join(LAYERS.syntactic, 'general')
 function check() {
   const problems = [], seen = new Map()
@@ -103,13 +127,13 @@ function check() {
   }
   for (const file of csvFiles(LAYERS.syntactic).filter(file => !file.startsWith(GENERAL + '/'))) {
     const source = join(LAYERS.semantic, relative(LAYERS.syntactic, file))
-    if (!existsSync(source)) { problems.push(relative(root, file) + ': no semantic file with this path'); continue }
+    if (!existsSync(source)) { problems.push(relative(root, file) + ': no file of legacy/semantic/ with this path'); continue }
     const here = rawRows(readFileSync(file, 'utf8')).slice(1).map(firstCell), there = rawRows(readFileSync(source, 'utf8')).slice(1).map(firstCell)
-    if (here.length !== there.length) problems.push(`${relative(root, file)}: ${here.length} messages, its semantic file has ${there.length}`)
-    else { const at = here.findIndex((message, k) => message !== there[k]); if (at >= 0) problems.push(`${relative(root, file)}: message ${at + 1} differs from its semantic file`) }
+    if (here.length !== there.length) problems.push(`${relative(root, file)}: ${here.length} messages, its file of legacy/semantic/ has ${there.length}`)
+    else { const at = here.findIndex((message, k) => message !== there[k]); if (at >= 0) problems.push(`${relative(root, file)}: message ${at + 1} differs from its file of legacy/semantic/`) }
   }
-  // nlu/: held out, never trained on; no message of it may stand in the training layers
-  const NLU = join(root, 'nlu'), loose = text => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+  // syntax/eval/nlu: held out, never trained on; no message of it may stand in the training layers
+  const NLU = join(root, 'syntax/eval/nlu'), loose = text => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
   const nluFiles = existsSync(NLU) ? csvFiles(NLU) : [], trained = new Set([...seen.keys()].map(loose)), nluSeen = new Map()
   for (const file of csvFiles(LAYERS.semantic)) for (const text of rawRows(readFileSync(file, 'utf8')).slice(1).map(firstCell)) trained.add(loose(text))
   for (const file of nluFiles) {
@@ -118,13 +142,25 @@ function check() {
     for (const [k, text] of texts.entries()) {
       if (nluSeen.has(text)) problems.push(`${relative(root, file)}: message ${k + 1} repeats a message of ${nluSeen.get(text)}`)
       else nluSeen.set(text, relative(root, file))
-      if (trained.has(loose(text))) problems.push(`${relative(root, file)}: message ${k + 1} (held out) is also in syntactic/ or legacy/semantic/`)
+      if (trained.has(loose(text))) problems.push(`${relative(root, file)}: message ${k + 1} (held out) is also in syntax/train/ or legacy/semantic/`)
     }
   }
+  // syntax/eval/real-turns: the 1,600 real turns of the official syntax benchmark
+  const turnsFile = join(root, 'syntax/eval/real-turns/sample.jsonl')
+  const turns = existsSync(turnsFile) ? readFileSync(turnsFile, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line).text) : []
+  for (const [k, text] of turns.entries()) if (seen.has(text)) problems.push(`syntax/eval/real-turns/sample.jsonl: turn ${k + 1} (held out) is also in ${seen.get(text)}`)
+  // semantic-goal: no input of the eval pool is an input of the training rows
+  const inputs = dir => csvFiles(dir).flatMap(file => { const [h, ...rows] = parseCsv(readFileSync(file, 'utf8')); const at = h.indexOf('input'); return at < 0 ? [] : rows.filter(r => r.length > 1).map(r => [r[at].trim(), file]) })
+  const sgTrain = new Map(inputs(SG.train)), sgEval = inputs(SG.eval)
+  for (const [text, file] of sgEval) if (sgTrain.has(text)) problems.push(`${relative(root, file)}: an input (held out) is also an input of ${relative(root, sgTrain.get(text))}`)
+  // every folder named eval is one of those checked here: a new one must get its check
+  const known = ['syntax/eval', 'semantic-goal/eval'].map(dir => join(root, dir))
+  for (const dir of evalDirs(root)) if (!known.includes(dir)) problems.push(`${relative(root, dir)}: a folder named eval that tools/layers.mjs does not check yet`)
   const done = csvFiles(LAYERS.syntactic).length - general.length, all = csvFiles(LAYERS.semantic).length
   for (const problem of problems) console.log(problem)
-  console.log(`${done} of ${all} semantic files have their syntactic file. ${problems.length ? problems.length + ' problems.' : 'Every one mirrors its source: same path, same messages, same order.'}` +
-    ` syntactic/general/: ${general.length} files of the syntactic layer only. ${seen.size} distinct messages in syntactic/. nlu/: ${nluSeen.size} held-out messages in ${nluFiles.length} files.`)
+  console.log(`${done} of ${all} files of legacy/semantic/ have their file in syntax/train/. ${problems.length ? problems.length + ' problems.' : 'Every one mirrors its source: same path, same messages, same order.'}` +
+    ` syntax/train/general/: ${general.length} files of the syntax layer only. ${seen.size} distinct messages in syntax/train/.` +
+    ` Held out: syntax/eval/nlu ${nluSeen.size} messages in ${nluFiles.length} files, syntax/eval/real-turns ${turns.length} turns, semantic-goal/eval ${sgEval.length} rows (against ${sgTrain.size} training inputs).`)
   if (problems.length) process.exit(1)
 }
 

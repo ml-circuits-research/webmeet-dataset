@@ -36,7 +36,7 @@ added; the words are the source's.
 `tools/real-turns/new-sources.mjs` read the pinned downloads (kept outside the repositories), cut them, screened out
 pieces with links, e-mail addresses or phone numbers and pieces that are not English letters, and dropped every piece
 that equals an evaluation or benchmark text, sentence or line, or shares a run of 8 words with one: webmeet-dataset
-`nlu/` and `syntactic/`, soplang-nlu `tests/benchmark/`, `eval-results/2026-11-30-official-1`,
+`syntax/eval/nlu/` and `syntax/train/`, soplang-nlu `tests/benchmark/`, `eval-results/2026-11-30-official-1`,
 `2026-12-04-official-2`, `2026-12-04-official-3`, `2026-12-03-public-prompts`, `2026-12-04-real-segments-dev` and the
 v11 brainVSS dev and fresh-f lists (3,148 pieces equal and 792 near copies left out). The 500-piece pilot is
 stratified by source and length (75 / 126 / 174 / 125 pieces of 1-10 / 11-20 / 21-40 / 41+ words, at most 2 per turn).

@@ -2,7 +2,7 @@
 // passages: readerInput(text, {segments: true}) of soplang-nlu/lib/syntax.mjs, the same cut as lib/segmented-reader.mjs).
 // The reader meets a real turn only through these segments, so the writer labels segments, not whole turns.
 //   node tools/real-turns/segments.mjs [--out imported/_work/real-segments-v1/pool] [--rows 200] [--max-words 120]
-// Input: syntactic/general/real-turns-pending/<source>/*.csv.pending (n, text, source_id, group_id).
+// Input: syntax/train/general/real-turns-pending/<source>/*.csv.pending (n, text, source_id, group_id).
 // Output: <out>/<source>/NNNN.csv (n, text, source_id, turn, segment), exact duplicates of a segment text kept once
 // (first turn in packet order); fenced literals and segments of fewer than 2 words are left out; turns that already
 // have a whole-turn label in imported/_work/real-turns-v2 are left out (their labels are projected separately).
@@ -15,7 +15,7 @@ const {readCsv, writeCsv} = await import(join(nlu, 'tests/benchmark/syntax/lib.m
 const args = process.argv.slice(2), named = {}
 for (let i = 0; i < args.length; i += 2) named[args[i].slice(2)] = args[i + 1]
 const out = join(root, named.out ?? 'imported/_work/real-segments-v1/pool'), perFile = Number(named.rows ?? 200), maxWords = Number(named['max-words'] ?? 120)
-const pool = join(root, 'syntactic/general/real-turns-pending'), whole = join(root, 'imported/_work/real-turns-v2')
+const pool = join(root, 'syntax/train/general/real-turns-pending'), whole = join(root, 'imported/_work/real-turns-v2')
 const seen = new Set(), stats = {}
 for (const source of ['wildchat', 'oasst2', 'gsm8k']) {
   const s = stats[source] = {turns: 0, labelledWhole: 0, segments: 0, kept: 0, literal: 0, short: 0, long: 0, duplicate: 0}

@@ -18,7 +18,7 @@ const nluDir=resolve(nlu),knowledgeDir=resolve(knowledge)
 const {createAnalysisValidator,hasCompleteSource}=await import(pathToFileURL(join(nluDir,'lib/check-analysis.mjs')))
 const validate=await createAnalysisValidator({knowledgeDir})
 const paths=git(root,'ls-tree','-r','--name-only',revision).trim().split('\n')
-const registry=paths.filter(path=>/^annotations\/nlu\/v1\/(?:readings|batches\/[^/]+)\.jsonl$/u.test(path))
+const registry=paths.filter(path=>/^(?:annotations\/nlu\/v1|legacy\/annotations-nlu-v1)\/(?:readings|batches\/[^/]+)\.jsonl$/u.test(path))
 const native=new Map(), findingCounts={}
 let circuits=0, currentCircuits=0
 for(const path of registry){
@@ -43,7 +43,7 @@ for(const path of registry){
   }
 }
 const converted=new Map()
-const conversionPaths=paths.filter(path=>/^annotations\/nlu\/v1\/conversions\/(?:vibe|sol)\/[^/]+\.jsonl\.gz$/u.test(path))
+const conversionPaths=paths.filter(path=>/^(?:annotations\/nlu\/v1|legacy\/annotations-nlu-v1)\/conversions\/(?:vibe|sol)\/[^/]+\.jsonl\.gz$/u.test(path))
 for(const path of conversionPaths){
   const bytes=execFileSync('git',['-C',root,'show',revision+':'+path],{maxBuffer:128*1024*1024})
   for(const line of gunzipSync(bytes).toString('utf8').split('\n').filter(Boolean)){
@@ -54,7 +54,7 @@ for(const path of conversionPaths){
   }
 }
 const raw=new Map()
-const rawPaths=paths.filter(path=>/^annotations\/nlu\/v1\/raw-conversions\/(?:vibe|sol)\/[^/]+\.jsonl\.gz$/u.test(path))
+const rawPaths=paths.filter(path=>/^(?:annotations\/nlu\/v1|legacy\/annotations-nlu-v1)\/raw-conversions\/(?:vibe|sol)\/[^/]+\.jsonl\.gz$/u.test(path))
 for(const path of rawPaths){
   const bytes=execFileSync('git',['-C',root,'show',revision+':'+path],{maxBuffer:128*1024*1024})
   for(const line of gunzipSync(bytes).toString('utf8').split('\n').filter(Boolean)){

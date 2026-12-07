@@ -8,7 +8,7 @@
 | OpenAssistant oasst2, Apache-2.0 | 5,026 | 193 | Reviewed English human prompter messages from upstream train and validation. The source ID is the message UUID, the group ID is the conversation tree. Existing opposite-side OASST tree matches are excluded. |
 | GSM8K main, MIT | 6,000 | 200 | Original train/test split. Stable IDs are the split plus zero-based row offset in the pinned Parquet. Only the question is imported. |
 
-Source notices and license texts accompany each directory. See [pinned data URLs and SHA-256 checksums](../../../tools/real-turns/files.json). WildChat supplies chat requests, OASST adds both opening and follow-up turns, and GSM8K supplies multi-sentence questions. The two WildChat shards are a sampling frame with limited time coverage. These fixed quotas describe a challenge benchmark and a labelling pool, not production topic frequencies.
+Source notices and license texts accompany each directory. See [pinned data URLs and SHA-256 checksums](../../../../tools/real-turns/files.json). WildChat supplies chat requests, OASST adds both opening and follow-up turns, and GSM8K supplies multi-sentence questions. The two WildChat shards are a sampling frame with limited time coverage. These fixed quotas describe a challenge benchmark and a labelling pool, not production topic frequencies.
 
 ## Screening and separation
 
@@ -32,7 +32,7 @@ Labelling waits for the list, quotation, newline and Markdown conventions job. O
 
 ```sh
 set -eu
-pool=syntactic/general/real-turns-pending
+pool=syntax/train/general/real-turns-pending
 work=imported/_work/real-turns-v2
 writer=../soplang-nlu/tests/benchmark/syntax/codex/write-batch.mjs
 for source in wildchat oasst2 gsm8k; do

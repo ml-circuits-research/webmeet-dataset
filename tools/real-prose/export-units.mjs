@@ -1,4 +1,4 @@
-// Writes syntactic/general/real-text-units/: the unit rows labelled by the question-answer formaliser for the brainVSS
+// Writes syntax/train/general/real-text-units/: the unit rows labelled by the question-answer formaliser for the brainVSS
 // training (soplang-nlu strategies/qa-formaliser/label-rows.mjs, four narrow questions, code builds the circuit,
 // validateSyntax; no judge), kept until 2026-12-07 only in soplang-nlu .local-data/silver/:
 //   targeted/units-deepseek.jsonl, targeted/units-qwen.jsonl  pieces chosen by error pattern and reader disagreement
@@ -7,12 +7,12 @@
 //                                                            real-text pieces (tools/real-prose/pieces.mjs)
 //   node --max-old-space-size=24000 tools/real-prose/export-units.mjs [--dry-run] [--limit-qwen-targeted N]
 // Rules (owner, 2026-12-07):
-//   - a text equal to a text of syntactic/ (outside this folder) is no new row: its circuit becomes a further variant
+//   - a text equal to a text of syntax/train/ (outside this folder) is no new row: its circuit becomes a further variant
 //     of that row (sop2, sop3) when it differs from the row's variants and the row has room; a row with no label gets
 //     it as its label;
 //   - a text seen twice among the units (DeepSeek first, then Qwen; targeted first) is one row; a second, different
 //     circuit is its further variant;
-//   - evaluation texts are never added: a text of nlu/, or one equal (letters and digits) to a text, sentence or line of
+//   - evaluation texts are never added: a text of syntax/eval/nlu/, or one equal (letters and digits) to a text, sentence or line of
 //     an evaluation file of soplang-nlu, or sharing a run of 8 words with one, or whose hash is in the evaluation
 //     inventory of the real turns (soplang-nlu .local-data/official/real-import/evaluation-normalized.txt);
 //   - every row keeps its source corpus, upstream id, licence and url (sources.jsonl), and its writer:
@@ -27,7 +27,7 @@ const {readCsv, readLabels, writeLabels, labelLine, normalForm, MAX_VARIANTS} = 
 const {validateSyntax} = await import(pathToFileURL(join(nlu, 'lib/syntax.mjs')))
 const args = process.argv.slice(2), dryRun = args.includes('--dry-run')
 const limitAt = args.indexOf('--limit-qwen-targeted'), limitQwen = limitAt >= 0 ? Number(args[limitAt + 1]) : Infinity
-const out = join(root, 'syntactic/general/real-text-units'), FOLDER = 'general/real-text-units/'
+const out = join(root, 'syntax/train/general/real-text-units'), FOLDER = 'general/real-text-units/'
 const jl = f => readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
 const csvCell = s => /[",\n\r]/u.test(s) ? '"' + s.replace(/"/gu, '""') + '"' : s
 const sha = t => createHash('sha256').update(t).digest('hex')
@@ -80,7 +80,7 @@ function scanFile(file) {
 }
 const walk = dir => existsSync(dir) ? readdirSync(dir, {recursive: true}).map(String).map(f => join(dir, f)).filter(f => { try { return statSync(f).isFile() } catch { return false } }) : []
 const ev = readdirSync(join(nlu, 'eval-results')).filter(d => /official|public-prompts|real-segments-dev|qa-formaliser|qa-pipeline|syntax-benchmark|nlu-benchmark|diagnosis|one-judge/u.test(d))
-const evalFiles = [join(root, 'nlu'), join(nlu, 'tests/benchmark'), ...ev.map(d => join(nlu, 'eval-results', d))].flatMap(walk)
+const evalFiles = [join(root, 'syntax/eval/nlu'), join(nlu, 'tests/benchmark'), ...ev.map(d => join(nlu, 'eval-results', d))].flatMap(walk)
   .concat([join(nlu, '.local-data/brainvss/e1/v11/dev.inputs.jsonl'), join(nlu, '.local-data/brainvss/e1/v11/fresh-f.inputs.jsonl')].filter(existsSync))
 let scanned = 0
 for (const f of evalFiles) if (!/\/(cache|packets)\//u.test(f) && /\.(jsonl?|csv|txt|md|tsv)$/u.test(f)) { scanFile(f); scanned++ }
@@ -89,8 +89,8 @@ const evalHashes = new Set(readFileSync(join(nlu, '.local-data/official/real-imp
 for (const u of units) if (evalHashes.has(sha(pyNorm(u.text)))) hit(u, 'in the evaluation inventory')
 stats.evalFilesScanned = scanned
 
-// ---- one row per text; existing texts of syntactic/ get a variant instead
-const labels = readLabels(join(root, 'syntactic'))
+// ---- one row per text; existing texts of syntax/train/ get a variant instead
+const labels = readLabels(join(root, 'syntax/train'))
 const outside = text => { const files = [labels.files.get(text), ...labels.also.get(text) ?? []].filter(Boolean); return files.some(f => !f.startsWith(FOLDER)) }
 const rows = new Map(), changes = new Map()
 const coreOfLine = (text, sop) => normalForm(text, sop)?.core ?? '\0' + sop
@@ -136,7 +136,7 @@ if (!dryRun) {
     }
     stats.bySource[source] = list.length
     // the licence files of the source, as the other real-text folders hold them
-    for (const from of [join(root, 'syntactic/general/real-text-qa', source), join(root, 'syntactic/general/real-segments', source)]) {
+    for (const from of [join(root, 'syntax/train/general/real-text-qa', source), join(root, 'syntax/train/general/real-segments', source)]) {
       if (!existsSync(from)) continue
       for (const f of readdirSync(from)) if (!f.endsWith('.csv') && !statSync(join(from, f)).isDirectory() && !existsSync(join(out, source, f))) copyFileSync(join(from, f), join(out, source, f))
     }

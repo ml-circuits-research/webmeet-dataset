@@ -2,7 +2,7 @@
 
 Customer messages of Banking77's train split ("I just topped off my card, will I be charged for it?", "Why is my
 cash withdrawal still not showing?"), added on 2026-12-02 by the owner's decision because the training set had almost
-none of the banking vocabulary (top up, topped off, card payment declined). The held-out `nlu/banking77/` (from the
+none of the banking vocabulary (top up, topped off, card payment declined). The held-out `syntax/eval/nlu/banking77/` (from the
 test split) stays held out.
 
 | Field | Value |
@@ -20,9 +20,9 @@ The train split has 10,003 messages. The choice (seed `coverage-2026-12-02`, no 
 
 | Left out | Messages |
 | --- | ---: |
-| Text in `nlu/` (held out), compared up to case, spaces and punctuation | 11 |
-| Text in Banking77's test split, though not chosen for `nlu/` | 14 |
-| Text already in `syntactic/` or `legacy/` | 27 |
+| Text in `syntax/eval/nlu/` (held out), compared up to case, spaces and punctuation | 11 |
+| Text in Banking77's test split, though not chosen for `syntax/eval/nlu/` | 14 |
+| Text already in `syntax/train/` or `legacy/` | 27 |
 | Duplicates inside the split | 31 |
 | Fewer than 3 words | 6 |
 | A text the symbolic-spell checker (strategy `trained-model`) would change, as in the other imports | 319 |
@@ -30,11 +30,11 @@ The train split has 10,003 messages. The choice (seed `coverage-2026-12-02`, no 
 | No verdict of the self-check | 19 |
 
 9,595 messages were chosen, the 77 intents taking turns; 9,574 are here. The texts were checked again against
-`nlu/`, `syntactic/` and `legacy/` just before the files were written.
+`syntax/eval/nlu/`, `syntax/train/` and `legacy/` just before the files were written.
 
 ## How it was labelled
 
-As `nvbench-train/` and `nlu/`, with the same prompt and rules files:
+As `nvbench-train/` and `syntax/eval/nlu/`, with the same prompt and rules files:
 
 | Step | Command | Result |
 | --- | --- | --- |

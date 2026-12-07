@@ -1,10 +1,10 @@
-# syntactic/general/long-texts: paragraphs and documents
+# syntax/train/general/long-texts: paragraphs and documents
 
-Most messages of the dataset are short: in 2026-11 the median was 11 words in webmeet, 9 in `syntactic/general/` and
-7 in `nlu/`, and only about 1% of webmeet messages had more than 50 words. An assistant also gets longer inputs: a
+Most messages of the dataset are short: in 2026-11 the median was 11 words in webmeet, 9 in `syntax/train/general/` and
+7 in `syntax/eval/nlu/`, and only about 1% of webmeet messages had more than 50 words. An assistant also gets longer inputs: a
 request of several sentences, meeting notes, a procedure, a report, a description of a scene, an encyclopedic
 paragraph. This folder holds such texts from public corpora with permissive licences (owner, 2026-11-29), for
-training. Exactly 100 texts of the same import are held out in `nlu/long-texts/` (see its README).
+training. Exactly 100 texts of the same import are held out in `syntax/eval/nlu/long-texts/` (see its README).
 
 ## What is here
 
@@ -26,8 +26,8 @@ and the counts. Not used: WikiHow (its licence is non-commercial) and every othe
 ## The rows
 
 A row is a paragraph of 40 to 400 words, or one paragraph of a document. The columns are those of the rest of
-`syntactic/` (`text,sop,source,accepted_by`), at most 100 rows per file, every text unique in the dataset (also up to
-case, spaces and punctuation, and against `nlu/` and `legacy/`). As in the earlier imports, a text the symbolic-spell
+`syntax/train/` (`text,sop,source,accepted_by`), at most 100 rows per file, every text unique in the dataset (also up to
+case, spaces and punctuation, and against `syntax/eval/nlu/` and `legacy/`). As in the earlier imports, a text the symbolic-spell
 checker would change is left out; its proposal is kept for verification in
 `imported/_work/long-texts/spell-candidates.jsonl` and is not sent to symbolic-spell. Texts with links, code,
 formulas, tables, e-mail addresses or phone numbers are left out, and so are messages flagged by the source as

@@ -18,4 +18,4 @@ Left out:
 - duplicates;
 - messages the spell checker would change (see `../README.md`).
 
-Training (`syntactic/general/magicbrush/`) leaves out every editing session (image) that has an instruction here.
+Training (`syntax/train/general/magicbrush/`) leaves out every editing session (image) that has an instruction here.

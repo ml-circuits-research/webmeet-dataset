@@ -1,9 +1,9 @@
-# nlu/long-texts: 100 held-out long texts
+# syntax/eval/nlu/long-texts: 100 held-out long texts
 
 This folder holds **exactly 100 long texts** of public corpora with permissive licences: 95 paragraphs of 40 to 400
-words and 5 whole documents of 1,000 to 3,000 words. They are held out like the rest of `nlu/` (see `../README.md`):
+words and 5 whole documents of 1,000 to 3,000 words. They are held out like the rest of `syntax/eval/nlu/` (see `../README.md`):
 never trained on, formalized by Codex only. They are a fixed part of the official benchmark (owner, 2026-11-29). The
-other long texts of the same import are in `syntactic/general/long-texts/` (training); its README describes the
+other long texts of the same import are in `syntax/train/general/long-texts/` (training); its README describes the
 sources, the cleaning, the documents and how long texts are cut for formalization.
 
 ## How the 100 were chosen
@@ -52,11 +52,11 @@ held-out groups whole left 112 rows of the same dialogues, meetings, articles an
 | 258 | labels in total (`source` and `accepted_by` "codex") |
 | 5 | rows with no label: 1 with no valid circuit, 4 with no usable verdict |
 
-As in the rest of `nlu/`, the self-check is the same model judging its own circuits, not an independent measure.
+As in the rest of `syntax/eval/nlu/`, the self-check is the same model judging its own circuits, not an independent measure.
 Details: `soplang-nlu/eval-results/2026-11-29-long-texts-codex/`.
 
 ## Layout
 
-`nlu/long-texts/<source>/NNNN.csv`, columns `text,sop,source,accepted_by`, as in the rest of `nlu/`. A folder with a
+`syntax/eval/nlu/long-texts/<source>/NNNN.csv`, columns `text,sop,source,accepted_by`, as in the rest of `syntax/eval/nlu/`. A folder with a
 held-out document has its `documents.jsonl`; a folder with a text cut for formalization has its `cuts.jsonl` (see the
 training README).

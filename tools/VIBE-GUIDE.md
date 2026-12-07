@@ -11,8 +11,8 @@ rest much more cheaply.
 | Easy half (spaCy and hmm-rules write the same circuit), GLM 5.3 | 622 of 673 parts, 77,364 rows read, 690 flagged (0.89%): the easy half is about 99% clean | `soplang-nlu/eval-results/2026-11-28-vibe-batches/*/*-simple.pNN.verdicts.jsonl` |
 | Pilot GLM / DeepSeek against Opus | easy rows: GLM close to Opus; hard rows: GLM catches only 61% of Opus's rejections | `soplang-nlu/eval-results/2026-11-28-vibe-pilot/`, `…-vibe-advanced-pilot/` |
 | Hard half, level 1 (plan B) | DeepSeek V4.1 Flash 124 of 428 parts (14,135 rows, 9.4% rejected); GLM 36 of 428 (3,632 rows, 16.8% rejected) | `soplang-nlu/eval-results/2026-11-28-hard-half/level1/{deepseek,glm}/` |
-| Dataset scout (Mistral Large 4, web) | found the corpora imported into `syntactic/general/` (CLINC150, SGD, SNIPS: 63,097 messages) | `syntactic/general/*/SOURCE.md` |
-| Targeted messages (GLM) | 2,397 messages, typos corrected, in `syntactic/general/generated-glm-2026-11-28/`; 267 typo pairs moved to symbolic-spell | |
+| Dataset scout (Mistral Large 4, web) | found the corpora imported into `syntax/train/general/` (CLINC150, SGD, SNIPS: 63,097 messages) | `syntax/train/general/*/SOURCE.md` |
+| Targeted messages (GLM) | 2,397 messages, typos corrected, in `syntax/train/general/generated-glm-2026-11-28/`; 267 typo pairs moved to symbolic-spell | |
 | General messages (mistral-medium, then Mistral Large) | ~20,000 messages over 22 topics, not yet quality-filtered; 10 topics of the first run were thrown away (the model wrote a random-template script) | `imported/_generate/` (not in git) |
 | Typos in webmeet | candidates from symbolic-spell, verification partly done | `tools/spelling/` (see its README) |
 

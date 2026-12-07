@@ -3,7 +3,7 @@
 Utterances of MASSIVE's en-US train partition ("wake me up at five am this week", "what's the weather like in
 chicago tomorrow"), added on 2026-12-02 by the owner's decision, for the spoken style the training set lacked
 (numbers and times written as words, lower case with no punctuation, newspaper and app names). The held-out
-`nlu/massive/` (from the test and dev partitions) stays held out.
+`syntax/eval/nlu/massive/` (from the test and dev partitions) stays held out.
 
 | Field | Value |
 | --- | --- |
@@ -23,9 +23,9 @@ The en-US train partition has 11,514 utterances. The choice (seed `coverage-2026
 
 | Left out | Utterances |
 | --- | ---: |
-| Text in `nlu/` (held out), compared up to case, spaces and punctuation | 52 |
-| Text in MASSIVE's test or dev partition, though not chosen for `nlu/` | 13 |
-| Text already in `syntactic/` or `legacy/` | 675 |
+| Text in `syntax/eval/nlu/` (held out), compared up to case, spaces and punctuation | 52 |
+| Text in MASSIVE's test or dev partition, though not chosen for `syntax/eval/nlu/` | 13 |
+| Text already in `syntax/train/` or `legacy/` | 675 |
 | Duplicates inside the partition | 37 |
 | Fewer than 3 words | 516 |
 | A text the symbolic-spell checker (strategy `trained-model`) would change, as in the other imports (many are names or the wake word "olly") | 1,453 |
@@ -33,11 +33,11 @@ The en-US train partition has 11,514 utterances. The choice (seed `coverage-2026
 | No verdict of the self-check | 7 |
 
 8,768 utterances were chosen, the 18 scenarios taking turns; 8,758 are here. The texts were checked again against
-`nlu/`, `syntactic/` and `legacy/` just before the files were written.
+`syntax/eval/nlu/`, `syntax/train/` and `legacy/` just before the files were written.
 
 ## How it was labelled
 
-As `nvbench-train/`, `banking77-train/` and `nlu/`, with the same prompt and rules files:
+As `nvbench-train/`, `banking77-train/` and `syntax/eval/nlu/`, with the same prompt and rules files:
 
 | Step | Command | Result |
 | --- | --- | --- |

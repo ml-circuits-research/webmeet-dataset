@@ -2,7 +2,7 @@
 // NVIDIA HelpSteer2 (CC-BY-4.0) and FineWeb-Edu (sample-10BT, ODC-BY). Reads the pinned downloads (JSON only, no
 // dataset code), cuts each turn or document into pieces with the library cutter (readerInput(text, {segments: true})
 // of soplang-nlu/lib/syntax.mjs, as tools/real-turns/segments.mjs), screens them, drops every piece that matches an
-// evaluation or benchmark text or a text already labelled in syntactic/, and draws a sample stratified by length.
+// evaluation or benchmark text or a text already labelled in syntax/train/, and draws a sample stratified by length.
 //   node tools/real-turns/new-sources.mjs --data <download folder> --out <rows.jsonl> [--total 500] [--seed qa-pipeline-1]
 //        [--weights 15,25,35,25 (shares of 1-10 / 11-20 / 21-40 / 41+ words)] [--exclude <rows.jsonl,...> (texts already drawn)]
 // Downloads (outside the repos, /home/salboaie/work/sopworlds/local-llm/data/qa-pipeline/):
@@ -10,7 +10,7 @@
 //   helpsteer2/train.jsonl.gz            https://huggingface.co/datasets/nvidia/HelpSteer2  rev 990b2711a36180dd19d9c94b8627844866f8982a
 //   fineweb-edu/rows-<offset>.json       https://datasets-server.huggingface.co/rows?dataset=HuggingFaceFW/fineweb-edu&config=sample-10BT&split=train&offset=<offset>&length=100
 // Output rows: {id, text, source, source_id, turn, segment, words, bucket, licence, licence_url, url}.
-// Held out, by text: webmeet-dataset nlu/ and syntactic/ (all labelled texts), soplang-nlu tests/benchmark/,
+// Held out, by text: webmeet-dataset syntax/eval/nlu/ and syntax/train/ (all labelled texts), soplang-nlu tests/benchmark/,
 // eval-results/2026-11-30-official-1, 2026-12-04-official-2, 2026-12-04-official-3, 2026-12-03-public-prompts,
 // 2026-12-04-real-segments-dev, the v11 brainVSS dev and fresh-f lists. A piece is dropped when its letters-and-digits
 // form equals a held-out text, sentence or line, or when it shares any run of 8 words with a held-out file.
@@ -107,7 +107,7 @@ function scanFile(file) {
   if (/\.(txt|md|tsv)$/u.test(file)) scanText(content)
 }
 const walk = dir => existsSync(dir) ? readdirSync(dir, {recursive: true}).map(String).map(f => join(dir, f)).filter(f => statSync(f).isFile()) : []
-const heldDirs = [join(root, 'nlu'), join(root, 'syntactic'), join(nlu, 'tests/benchmark'),
+const heldDirs = [join(root, 'syntax/eval/nlu'), join(root, 'syntax/train'), join(nlu, 'tests/benchmark'),
   ...['2026-11-30-official-1', '2026-12-04-official-2', '2026-12-04-official-3', '2026-12-03-public-prompts', '2026-12-04-real-segments-dev'].map(d => join(nlu, 'eval-results', d))]
 const heldFiles = [join(nlu, '.local-data/brainvss/e1/v11/dev.inputs.jsonl'), join(nlu, '.local-data/brainvss/e1/v11/fresh-f.inputs.jsonl')]
 let scanned = 0

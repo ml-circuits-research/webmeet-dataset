@@ -11,7 +11,7 @@ Each message holds a real-word typo: the wrong word exists in English, but in co
 
 On 2026-11-28 the owner decided:
 
-- in `semantic/` and in the mirrored files of `syntactic/`, the message is replaced by its corrected text (or deleted, when the corrected text is already another message);
+- in `semantic/` and in the mirrored files of `syntax/train/`, the message is replaced by its corrected text (or deleted, when the corrected text is already another message);
 - the odd sentence is kept here, in the syntactic layer only, on purpose. The syntactic formalizers should learn to give plausible wires to odd sentences.
 
 Judging stays tolerant: the only criterion is that the wires are plausible for the sentence as written.

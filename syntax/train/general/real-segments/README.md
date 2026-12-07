@@ -83,8 +83,8 @@ A judge's acceptance is a verdict of one model, not a human annotation. Rows acc
 | Reason | Segments |
 | --- | ---: |
 | In the real-segment dev set (soplang-nlu `eval-results/2026-12-04-real-segments-dev/`) | 679 |
-| Matches an evaluation text (webmeet-dataset `nlu/`, the inputs of soplang-nlu `eval-results/2026-12-04-official-2/`, `2026-12-04-official-3/` (`read.csv`, `pieces.csv`, `nlu.csv`, `labels.csv`) and `2026-12-03-public-prompts/`, the locked dev and fresh-f lists of the v11 brainVSS export), whole or as a sentence or line of it, after lower-casing and collapsing spaces, or as letters and digits only | 557 |
-| Text already labelled elsewhere in `syntactic/` | 65 |
+| Matches an evaluation text (webmeet-dataset `syntax/eval/nlu/`, the inputs of soplang-nlu `eval-results/2026-12-04-official-2/`, `2026-12-04-official-3/` (`read.csv`, `pieces.csv`, `nlu.csv`, `labels.csv`) and `2026-12-03-public-prompts/`, the locked dev and fresh-f lists of the v11 brainVSS export), whole or as a sentence or line of it, after lower-casing and collapsing spaces, or as letters and digits only | 557 |
+| Text already labelled elsewhere in `syntax/train/` | 65 |
 | Repeats a text already taken (exact text) | 0 |
 | Neither reader wrote a valid circuit (`validateSyntax`) | 1 |
 | Agreement that the judge rejected (calibration only) | 0 |

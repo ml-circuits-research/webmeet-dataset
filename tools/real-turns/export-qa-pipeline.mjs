@@ -1,5 +1,5 @@
 // Appends the circuits kept by the soplang-nlu qa-formaliser label pipeline to
-// syntactic/general/real-segments/qa-pipeline/ (rows text, sop, source, accepted_by; 100 rows a file) with a
+// syntax/train/general/real-segments/qa-pipeline/ (rows text, sop, source, accepted_by; 100 rows a file) with a
 // provenance line per row in qa-pipeline/sources.jsonl. Rows already there are kept in their order; a text already
 // in the folder is not added again.
 //   node tools/real-turns/export-qa-pipeline.mjs <pipeline-*.jsonl> --written-by qa-formaliser-<commit> --engines <n>
@@ -16,7 +16,7 @@ const {readCsv, writeCsv} = await import(pathToFileURL(join(nlu, 'tests/benchmar
 const args = process.argv.slice(2), named = {}, files = []
 for (let i = 0; i < args.length; i++) if (args[i].startsWith('--')) named[args[i].slice(2)] = args[++i]; else files.push(args[i])
 if (!files.length || !named['written-by'] || !named.engines) { console.error('usage: export-qa-pipeline.mjs <pipeline.jsonl> --written-by qa-formaliser-<commit> --engines <n>'); process.exit(2) }
-const out = join(root, 'syntactic/general/real-segments/qa-pipeline')
+const out = join(root, 'syntax/train/general/real-segments/qa-pipeline')
 mkdirSync(out, {recursive: true})
 const existing = []
 for (const f of readdirSync(out).filter(f => /^\d{4}\.csv$/u.test(f)).sort()) existing.push(...readCsv(readFileSync(join(out, f), 'utf8')).slice(1).filter(r => r.length >= 4))

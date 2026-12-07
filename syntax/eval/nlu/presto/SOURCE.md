@@ -18,5 +18,5 @@ the targets:
 | 2,400 | the others, mostly with no phenomenon |
 
 Code-mixed examples were left out. So were messages that do not stand alone, duplicates, messages already in the
-dataset, and messages the spell checker would change (see `../README.md`). Training (`syntactic/general/presto/`)
+dataset, and messages the spell checker would change (see `../README.md`). Training (`syntax/train/general/presto/`)
 takes only the train and dev splits, so no PRESTO example sits on both sides.
