@@ -27,6 +27,7 @@ Each `*.jsonl` file holds the lines of one run (its name, which starts with the 
 | `rules` | The text of the judge's rules: `judge-rules <hash>` (the first 12 hex digits of the SHA-256 of the rules text, `soplang-nlu/tests/benchmark/semantic-goal/judge-rules.mjs`), or `convert-types prompt v1`. `judge-rules 4391197806dc` knows six wire types (step 1); `judge-rules c0e2561f51ee` knows all twenty (from 2026-12-07). |
 | `date`, `run` | When, and the run that produced the line (also the name of the file). |
 | `source` | Who wrote the circuit: `goal-rules <tag> (<commit>)` for the rules baseline, `convert-types (rule: …)` for a type conversion. |
+| `appeal` | Only on the verdict of a second judge: `true` when the goal was not accepted by the local judge and went once to DeepSeek (`deepseek-v4-1-flash-1017` through Vibe; the owner's judging scheme, `soplang-nlu/tests/benchmark/semantic-goal/run-official.mjs`). It is kept beside the first verdict and is the final one. |
 | `conversion` | Only for a type conversion: the label column (`goal1` …), the old circuit, the old and the proposed type, the rule. The record's `sop` is the proposed circuit; `accepted` means the new type was taken into the column `typed`. |
 
 **Reference records** (`kind` = `reference`):

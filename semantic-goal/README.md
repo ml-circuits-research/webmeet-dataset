@@ -24,7 +24,7 @@ A session of several turns is several rows: the `context` of a row is the text o
 | `train/` | Training rows written by Codex and accepted by a judge; see "Training rows". |
 | `seed/0001.csv` | 26 rows (41 circuits) written by hand on 2026-12-04 to fix the form by example: a reference decided across turns, a word problem, a task with constraints, a standing constraint, an attachment before and after its instruction, an undecided reference, a reminder with an inner task, a fragment completed from the earlier question, new and known things, a dependence between requests, a passive, a possessive, a system and a response message, a condition, an expressive, joined names, a yes-or-no question, a necessity. The texts are invented placeholders; labelled real sessions will replace them. |
 
-## The four parts
+## The parts
 
 | Folder | What it is |
 | --- | --- |
@@ -32,6 +32,7 @@ A session of several turns is several rows: the `context` of a row is the text o
 | `train/` | Training rows: circuits written by Codex (`gpt-6.2-sol`) and accepted by a judge (Codex, `judge.mjs`). |
 | `benchmark-1/` | Held-out rows for evaluation only; never used for training. |
 | `real-pending/`, `real-pending-eval/` | Real user texts not labelled yet; the second is held out. |
+| `official-eval/` | Held-out real turns with goal circuits accepted by the official benchmark; evaluation only (see "Accepted goals of the official benchmark"). |
 
 ## Training rows
 
@@ -103,6 +104,24 @@ also in `real-pending/`, are left out. The rows were drawn by `soplang-nlu/tests
 `write-rows.mjs` beside it, and judged by `judge.mjs` there. Verdicts, disputes and the measurement of the rules
 baseline: `soplang-nlu/eval-results/2026-12-04-semantic-goal-1/`. The licences are those of the sources: see
 `real-pending-eval/*/ATTRIBUTION.md` and `soplang-nlu/eval-results/2026-12-04-official-2/real/sources/`.
+
+## Accepted goals of the official benchmark (evaluation only)
+
+The official semantic-goal benchmark (`soplang-nlu/tests/benchmark/semantic-goal/run-official.mjs`) draws a fresh 10%
+of the held-out real rows at every run, has the goal circuits of the rules judged, and saves every accepted circuit that
+is no label of its row yet in the column **`accepted_goals`** of the row: a JSON list of goal circuits, each accepted by
+a judge one by one (every wire and the goal as a whole). It is not a complete label of the row: a goal the rules did
+not write is not there. The next run takes a circuit found there as accepted with no judge. The verdicts themselves
+(accepted and rejected, with the judge and the run) are in `../annotations/semantic-goal/judged/`.
+
+| Where | Rows |
+| --- | --- |
+| `benchmark-1/0001.csv`, `real-pending-eval/<source>/*.csv` | Their own rows; the column is added at the end when a row first gets an accepted circuit. |
+| `official-eval/<source>/NNNN.csv` | Columns `context,input,source,source_id,accepted_goals`: real turns of the 1,600 eval-only turns of the syntax official benchmark (`soplang-nlu/eval-results/2026-12-04-official-2/real/`; WildChat-1M, MT-Bench, IFEval, OpenAssistant oasst2, GSM8K; licences in `soplang-nlu/eval-results/2026-12-04-official-2/real/sources/`) that had no row here; a row is written when it first gets an accepted circuit. An MT-Bench second turn has its first turn as `context`. |
+
+**Evaluation only:** nothing may be trained or tuned on these rows (the training scripts of soplang-nlu skip every input
+of `benchmark-*/`, `real-pending-eval/` and `official-eval/`). `tools/semantic-goal/sessions.mjs` writes
+`real-pending-eval/` anew without this column: keep it when that tool is run again.
 
 ## Real sessions, unlabelled
 
