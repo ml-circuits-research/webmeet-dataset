@@ -1,6 +1,9 @@
 # Legacy
 
 Data kept for history and for the tools that still read it. Nothing here is worked on; nothing here is a benchmark.
+**Nothing here is training data**: a path with a folder named `legacy` is refused for training by `tools/eval-rule.mjs`
+and soplang-nlu `lib/dataset-paths.mjs`; the scripts that read it as a reference are listed in the
+[map](../README.md#train-and-eval-one-rule).
 
 | Folder or file | What it is | Where it came from |
 | --- | --- | --- |

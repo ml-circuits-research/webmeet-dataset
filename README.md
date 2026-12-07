@@ -30,11 +30,31 @@ its circuits; a file holds at most 100 rows.
 **A path with a folder named `eval` never reaches training.** Every folder of held-out data is called `eval`
 (`syntax/eval/`, `semantic-goal/eval/`), and nothing held out lives anywhere else in the dataset.
 
+**`legacy/` never reaches training either, as a whole.** A path with a folder named `legacy` is refused by the same
+check (`notForTraining`, `trainingOnly`); `legacy/` is the only folder of that name. Its texts are not held out (the
+WebMeet messages of `legacy/semantic/` are the same as those of `syntax/train/<tab>/`): only the folder is kept out.
+
 | Where the rule is applied | How |
 | --- | --- |
-| soplang-nlu `lib/dataset-paths.mjs` | `isEvalPath`, `trainingOnly` (refuses an eval path), `heldOutTexts` (the eval folders plus the few evaluation sets kept in soplang-nlu `eval-results/`); every training and data-building script uses it |
-| `tools/eval-rule.mjs` | The same rule for the dataset's own tools |
-| `node tools/layers.mjs check` | Fails when a held-out text is also a training text: `syntax/eval/nlu` against `syntax/train/` and `legacy/semantic/` (also up to case, spaces and punctuation), the real turns against `syntax/train/`, `semantic-goal/eval` inputs against `semantic-goal/train` inputs; it also fails on a new `eval` folder it does not check yet |
+| soplang-nlu `lib/dataset-paths.mjs` | `isEvalPath`, `isLegacyPath`, `notForTraining`, `trainingOnly` (refuses an eval or legacy path), `heldOutTexts` (the eval folders plus the few evaluation sets kept in soplang-nlu `eval-results/`); every training and data-building script uses it. soplang-nlu `strategies/cutter/model.py` refuses the same paths in Python |
+| `tools/eval-rule.mjs` | The same rule for the dataset's own tools (`isLegacyPath`, `notForTraining`, `legacyDirs`) |
+| `node tools/layers.mjs check` | Fails when a held-out text is also a training text: `syntax/eval/nlu` against `syntax/train/` and `legacy/semantic/` (also up to case, spaces and punctuation), the real turns against `syntax/train/`, `semantic-goal/eval` inputs against `semantic-goal/train` inputs; it also fails on a new `eval` folder it does not check yet, and on a folder named `legacy` other than the top-level `legacy/` |
+
+The scripts that name `legacy/` explicitly, as a reference source and never as training input:
+
+| Script | Why it reads `legacy/` |
+| --- | --- |
+| `tools/layers.mjs` | The mirror check: `syntax/train/<tab>/` holds the messages of `legacy/semantic/` in the same order |
+| `tools/spelling/apply.mjs` | A spelling fix is applied to a message in both layers, so the mirror holds |
+| `tools/long-texts/select.mjs`, `tools/nlu-import/select.mjs`, `tools/real-turns/inventory.py` | Deduplication: a new held-out text must not be a text of `legacy/` either |
+| `tools/native-coverage.mjs` | Coverage report of the old `nlu` readings (`legacy/annotations-nlu-v1/`) |
+| soplang-nlu `tests/benchmark/syntax/round.mjs`, `batch-run.sh` | The conversion rounds of 2026-11: the next file of `legacy/semantic/` got its file in `syntax/train/` (the messages, not the semantic circuits) |
+| soplang-nlu `tests/benchmark/syntax/bulk/route.mjs`, `tighten.mjs`, `fresh-check.mjs` | The rule-b labelling of `syntax/train/general/` (2026-11-29): its record is `legacy/annotations-syntax-v1/verified/` |
+| soplang-nlu `tests/benchmark/syntax/sample.mjs` | Finds the message files of old commits, when they stood beside `semantic/` |
+| soplang-nlu `tests/benchmark/native-references.mjs` | The frozen native references of the `nlu` period (`legacy/annotations-nlu-v1/readings.jsonl`), for the meaning-review tools |
+| soplang-nlu `strategies/cutter/compare-rephrasing.mjs`, `build-dataset.mjs` | Agreement of the model-written cuts of `legacy/rephrasing/` with the circuit-derived cut; the builder that wrote that folder (cutter iterations 1-2). The cutter now trains on circuit-derived cuts |
+| soplang-nlu `strategies/rvss/data/check-csv.mjs`, `build-sets.mjs` | A format check of the CSV files of both layers; a check that the folders are committed before a build (no data read) |
+| Archived: soplang-nlu `strategies/z3/tools/compare-references.mjs`, `tests/archived/nlu-analysis/convert-nlu-run.mjs` | The `nlu` reference circuits (`legacy/annotations-syntax-v1/reference/`) |
 
 The official benchmarks draw a fresh 10% of the held-out pools at every run (soplang-nlu
 [`docs/validation/official-benchmark.md`](https://github.com/ml-circuits-research/soplang-nlu/blob/main/docs/validation/official-benchmark.md)).

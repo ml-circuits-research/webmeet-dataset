@@ -16,12 +16,14 @@
 //          - syntax/eval/nlu: files of at most 100 messages, every text unique, and no text of it in syntax/train/ or
 //            legacy/semantic/, also up to case, spaces and punctuation;
 //          - syntax/eval/real-turns: no real turn is a text of syntax/train/;
-//          - semantic-goal/eval: no input of it is an input of semantic-goal/train/.
+//          - semantic-goal/eval: no input of it is an input of semantic-goal/train/;
+//          - every folder named eval is one of those above, and the only folder named legacy is the top-level legacy/
+//            (legacy data never reaches training).
 //       Prints every problem and exits with 1 when there is one.
 import {existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync} from 'node:fs'
 import {dirname, join, relative} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {evalDirs} from './eval-rule.mjs'
+import {evalDirs, legacyDirs} from './eval-rule.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const LAYERS = {semantic: join(root, 'legacy/semantic'), syntactic: join(root, 'syntax/train')}
@@ -156,6 +158,9 @@ function check() {
   // every folder named eval is one of those checked here: a new one must get its check
   const known = ['syntax/eval', 'semantic-goal/eval'].map(dir => join(root, dir))
   for (const dir of evalDirs(root)) if (!known.includes(dir)) problems.push(`${relative(root, dir)}: a folder named eval that tools/layers.mjs does not check yet`)
+  // legacy/ never reaches training (tools/eval-rule.mjs): it is the one folder of that name, at the top, outside every
+  // training folder
+  for (const dir of legacyDirs(root)) if (dir !== join(root, 'legacy')) problems.push(`${relative(root, dir)}: a folder named legacy other than the top-level legacy/ (legacy data is never training data)`)
   const done = csvFiles(LAYERS.syntactic).length - general.length, all = csvFiles(LAYERS.semantic).length
   for (const problem of problems) console.log(problem)
   console.log(`${done} of ${all} files of legacy/semantic/ have their file in syntax/train/. ${problems.length ? problems.length + ' problems.' : 'Every one mirrors its source: same path, same messages, same order.'}` +
