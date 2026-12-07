@@ -41,7 +41,8 @@ A session of several turns is several rows: the `context` of a row is the text o
 | `accepted_by` | Who accepted every goal of the row: `codex-gpt-6.2-sol`, `qwen4-35b-a3b (local, wire by wire)`, `deepseek-v4-1-flash-1017 (appeal, wire by wire)`. **Empty: the row is not judged yet** and holds no goal |
 | `rules` | The judge's rules: a soplang-nlu commit (Codex route; rows under `2bd2b84` follow rules older than settled cases 18-21 and are to be judged again) or `judge-rules <hash>` |
 | `complete` | Rows made by judging: `1` when every goal the rules wrote was accepted (the goals are the whole reading), `0` when some were left out |
-| `refs` | Rows made by judging: JSON list of accepted reference decisions `{piece, kind, word, n, refers, where, antecedent}` (`refers`: `same`, `outside`, `none`) |
+| `refs` | Rows made by judging: JSON list of accepted reference decisions `{piece, kind, word, n, refers, where, antecedent}` (`refers`: `same`, `outside`, `none`); an entry with `by: "fix"` is a correction of a rejected decision (the local Qwen chose it twice among numbered candidates, in two orders) |
+| `fixed` | Rows made by judging: the goal columns (`goal2 goal3`) that hold a rewrite of a rejected or incomplete goal (rewritten by the LLM named in `written_by`, checked by the schema, form and completeness checks, accepted wire by wire by the local Qwen; roles inferred from the session are marked `inferred=<key>` on their wire) |
 
 ### Columns of the eval pool
 
@@ -57,7 +58,7 @@ A session of several turns is several rows: the `context` of a row is the text o
 | Codex route (2026-12-04) | Codex writes, Codex judges (`soplang-nlu tests/benchmark/semantic-goal/write-goals.mjs`, `judge.mjs`); `append-train.mjs` stores | `train/<source>/`, `train/sentences/<source>/` |
 | Rules route with DeepSeek checklist (2026-12-04 evening) | 317 sentence rows written by the rules, checked by DeepSeek, accepted by Codex | `train/sentences/<source>/` |
 | Mining (2026-12-07) | Real turns for the types with no label yet (`mine-types.mjs`), judged wire by wire | `train/oasst2/0009.csv` |
-| Judging our own outputs (2026-12-07 on) | brainVSS + the rules read real training turns; the local Qwen judge checks each goal wire by wire, a rejected goal goes once to DeepSeek; only accepted goals are kept (`train-by-judging.mjs`) | `train/<source>/` (`written_by` = `goal-rules-<commit>`) |
+| Judging our own outputs (2026-12-07 on) | brainVSS + the rules read real training turns; the local Qwen judge checks each goal wire by wire (b0001–b0004: a rejected goal went once to DeepSeek). From batch b0005 on, rejections are corrected with the local Qwen: a rejected reference gets a choice confirmed in two orders, a rejected or incomplete goal a checked rewrite (`train-by-judging.mjs`, `fix-rejected.mjs`); b0001–b0004 kept only accepted goals | `train/<source>/` (`written_by` = `goal-rules-<commit>`, `+deepseek-fix` or `+qwen-fix` with rewritten goals, `+qwen-ref-fix` with corrected references) |
 | Official benchmark (every run) | A fresh 10% of the eval pool is read and judged; accepted goals are added to `accepted_goals` | `eval/<source>/` |
 
 Storing a judged row whose text waits in `train/` (empty `accepted_by`) fills that row in place; other rows are added at
