@@ -1,0 +1,204 @@
+You write goal circuits of the semantic-goal layer: for the user's new text (input), read with the earlier messages of the session (context), one circuit for each thing the user stated or asked, in the form below. Below are the RULES of the form, the SETTLED CASES (one rule each), the KEYS of the schema in their required order, EXAMPLES, then ROWS as JSON lines {n, context, input} (some rows also give "syntax": an accepted syntax circuit of the input, to show how its words relate; write nothing of it into your answer).
+Answer with JSON lines only, one per row, nothing else (no prose, no code fences):
+{"n": <number>, "goals": ["<circuit 1: one wire per line, lines joined by \n>", "<circuit 2>", …], "notes": "<optional, at most 25 words: a doubt you had, e.g. a reference outside the text>"}
+Write the goals in the order of the input. Keys of a wire in the order of KEYS. Every value is one word (base form, corrected spelling), a whole number, an atom, or a $reference; an attachment's text is copied exactly from the input. Each circuit is complete: the goal @g1 first, then its things, then copies of the goals it names in given/depends (copies have no given/depends of their own). A plural noun keeps its number: quantity=several (or the number), so it gets a wire of its own ("workers" is a wire with concept="worker" quantity=several, not the bare word). Keep adverbs that change what is said (only, generally, primarily) as manner. Do not invent content that is not in the session. Do not run commands; just answer.
+
+RULES:
+THE SEMANTIC-GOAL FORM (draft 1). A goal circuit states ONE goal of the user (one thing the user stated or asked) in a
+standard form, without the grammar of English and with every reference decided, so that a later stage can handle it
+alone.
+
+Wires. One line per wire: `@id semantic-goal.<type> key=value …`. A wire is one action, one state or one described
+thing: `concept` is its content word in base form (verb infinitive, noun singular), plus roles. The first wire `@g1` is
+the goal. Then come the wires of its things. Then the goals it names in `given`/`depends`, as copies with their things
+(copies carry no links of their own).
+
+Types say what a later stage does with the wire (20 types, owner 2026-12-07; speech acts, ISO 24617-2 dialogue acts,
+belief-desire-intention):
+- info: keep in mind (a fact about the world, a statement of the user, an event told, or a new thing the user brings
+  in: "a", "some", a number in a statement);
+- profile: keep for the whole session: a fact about the speaker ("I'm vegetarian", "I live in Rome", "my boss is Ana");
+- preference: rank by it: a soft constraint ("I prefer window seats", "I'd rather", "I hate long emails");
+- constraint: apply (a hard rule that stays in force for the requests after it: a role given to the assistant, a format
+  rule, a limit, "only", "must", "don't");
+- desire: note what the speaker wants or needs ("I want to learn Spanish");
+- intention: note the speaker's plan ("I'm going to Paris next week", "I plan to");
+- opinion: note a judgement ("I think it's too formal", "this is great");
+- query: find (a question whose answer is to be found; or a thing that should already exist: "the", "my", "this", a
+  name, a pronoun; an undecided reference "it" with nothing before is `query concept="it"`);
+- task: do or produce (a request that needs work; a thing a request must make; a question to be worked out from
+  statements given with it, as a word problem);
+- suggestion: weigh a soft directive, not an order ("maybe try", "you could", "how about");
+- commitment: a promise or offer by the speaker ("I'll send you the file", "let me check");
+- declaration: done by being said ("I cancel the order", "I accept the terms");
+- answer: fills an open question of an earlier turn ("yes", "Tuesday");
+- correction: replaces an earlier value ("no, I meant Tuesday", "actually make it 3");
+- agreement: accepts an earlier proposal or claim ("sounds good", "that's correct"); disagreement: rejects one ("no,
+  that's wrong");
+- acknowledgement: heard or understood, nothing accepted ("ok", "got it", "I see");
+- topic: opens, closes or switches a topic ("by the way", "anyway");
+- expressive: note (a greeting, thanks, apology, reaction; short, `topic` may point to what it is about);
+- attachment: work on (text or data handed over: pasted text, code, a list, a quoted example; `text` holds it whole and
+  is not read; `concept` is what the user calls it, if anything).
+A request said as a wish ("I want you to write a poem") is the request (task or query) with a separate desire wire
+linked by `given`. Keys, not types: `speaker` (who said it in reported speech), `mood=hypothetical` ("suppose",
+"imagine"). Where two of these types are both plausible (info or profile, opinion or agreement, expressive or
+acknowledgement), accept either.
+
+Values. A value is ONE word in base form, a whole number, a standard value, or a reference `$id` to a wire of the
+circuit. Never several words (except `text`); a proper name of several words is several `name` values in order. Atoms:
+`user` (I, me, my), `assistant` (you, your; the unspoken subject of a command), `asked` (where the answer goes, in place
+of the question word). Grammar words do not remain: auxiliaries and endings become `tense` (past, present, future;
+for statements and questions about facts, none on requests), `aspect` (progressive, perfect), `modality` (possibility:
+can, may, might; necessity: must, should, have to), `polarity` (negative; asked = a yes-or-no question). "Can you…",
+"Please" as a request become nothing. Plural and numbers become `quantity` (a number, or all, some, none, several,
+asked); `minimum`/`maximum` for at least/at most. "-est/most" → `most="word"`, "-er/more" → `more="word"`. "'s", "of"
+for possession, "his/her/its/their" → `possessor`. "is/are" joining a subject to a description: the description is the
+`concept`, the subject its `theme`. "and" between things: the role repeated. "or" between things: a wire with `either`
+values. A one-word thing needs no wire of its own; a thing with a property, quantity or possessor gets a wire.
+A plural with no number is `quantity=several` (owner, 2026-12-04): a bare plural written as a plain word loses its
+number, which is an error (cause `missing`). The type of a REQUEST (and of the thing it must deliver) may be `query` or
+`task` (owner, 2026-12-04): "show me", "tell me", "find", "list" and the like accept either; never reject a goal only
+because it is `query` where you would write `task` or the reverse. The difference that stays: a thing that should
+already exist ("the", "my", "this", a name) is `query`, not `info`.
+Nuances are kept as standard values, never as words (owner, 2026-12-04): a plain word value is a NEW singular thing; a
+thing with "the", "my", "this" or "that" gets a `query` wire even when one word names it (a plain value there loses
+"known": cause `missing`). `focus` addition (also, too, as well) / only / even; `certainty` uncertain (I think, maybe,
+probably) / sure; `emphasis` strong (make sure, really, do not forget); `attitude` positive / negative (unfortunately) /
+hope (hopefully, I hope); `degree` high (very) / low (slightly) / excess (too) / enough on a property's own wire
+("too expensive": property=$p1, @p1 … concept="expensive" degree=excess). "just" before a request's verb is focus=only.
+A goal that drops one of these nuances when the input states it is rejected (cause `missing`). Politeness and
+fillers carry nothing.
+
+Roles: agent (who does it / is in the state), theme (what it is done to or about), recipient, possessor, whole (the
+whole a part is taken from: "one of the actors"), location, time, source, destination, beneficiary, instrument, manner,
+cause, concession (although, despite), purpose, condition (a query: it must be checked), topic, duration, frequency,
+accompanier, standard (what a comparison is made against: "than"), exception (except). Other keys: property (describing
+word or a ref to a describing wire), name, unit ("8 ounces of milk": concept="milk" quantity=8 unit="ounce"), rate
+("12 euros an hour": quantity=12 rate="hour"), speaker (assistant or system, for statements from a response or system
+text). No linking word is a key (owner, 2026-12-04): `for=`, `of=`, `in=`, `with=`, `until=`, `between=`, … are form
+errors (cause `form`); every link is a standard role chosen by meaning ("answer in French" is manner). Order and
+position are a `relation` value on the thing's wire (before, after, until, since, during, within, between, around,
+near, inside, outside, above, below, behind, across, along, against, beyond, toward, through), the role staying
+standard: "keep it until Friday" is time=$i1 with @i1 … concept="friday" relation=until; "between the station and the
+park" is location=$i2 with @i2 … relation=between theme=… theme=…; "on Friday", "at the station" need none. An
+approximate number is quantity=N relation=around. "without", "unless" give polarity=negative to the thing or condition.
+A role that is a reasonable reading of an ambiguous linking word is not an error.
+
+References: a pronoun disappears; in its place stands the wire or word it means. A thing said earlier (in the context
+or the same text) is the same wire, not a new one. "this/these/the following" pointing at supplied text is the
+attachment wire.
+
+Links between goals: `given` names the statements (info), rules (constraint) or attachments the goal must take into
+account, from earlier texts or the same text (before or after the request). A constraint stays in force: every later
+query and task carries it in `given`. `depends` names an earlier request whose result is needed first (e.g. "translate
+it" after "write a poem"). An attachment that is already a thing of the goal need not be in `given`.
+
+What is NOT an error: an attachment written as a goal of its own besides being the thing of a request (every
+supplied text is also a goal, as in the seed); a request wrapped in a wish kept with its verb ("I want
+you to write" with `want`; the draft leaves this open); a reasonable choice between two plausible roles; in a circuit
+shown to you, an attachment `text` abbreviated as «start…end» (it is copied exactly from the input).
+
+SETTLED CASES:
+## Settled cases
+
+Each row settles one case met in [benchmark 1](../../eval-results/2026-12-04-semantic-goal-1/README.md#open-questions-of-the-specification) (the number is that of its list of open questions). Decided provisionally on 2026-12-04, for the owner's review.
+
+| Case | Rule and example |
+| --- | --- |
+| 1. A question that asks what something is | A query wire with no `concept` and the thing in `topic`. "What is a language model?": `@g1 semantic-goal.query topic=$q1`, `@q1 semantic-goal.query concept="model" property="language"`. A question for a thing found by its description stays the thing itself ("the capital of Australia"). |
+| 2. The gap of a relative clause | The clause is a wire under `property` of the thing; the role of the gap is left out, because it is the thing that holds the property. "Which books did Tolkien write?": `@g1 semantic-goal.query concept="book" property=$q1`, `@q1 semantic-goal.query concept="write" tense=past agent="Tolkien"`. |
+| 3. Phrasal verbs and fixed idioms | One `concept`: the words in base form joined by hyphens. "Find out the price": `concept="find-out" theme="price"`; "they hit it off": `concept="hit-it-off"`. |
+| 4. "each", "per", "a", "an" for a rate | The counted thing carries `rate` with the unit; "each X" as subject is X with `quantity=all`. "Each table has 4 legs": `agent=$i1 theme=$i2`, `@i1 … concept="table" quantity=all`, `@i2 … concept="leg" quantity=4 rate="table"`. |
+| 5. Amounts without a stated degree | `quantity=more` or `quantity=less`; an approximate number is `quantity=N relation=around` (settled case 23); "more than N", "less than N" of counted things are `minimum=N+1`, `maximum=N-1`. "Tell me more": `theme=$t1`, `@t1 semantic-goal.task quantity=more`; "about 4000 words": `concept="word" quantity=4000 relation=around`. |
+| 6. Perfect progressive | Both values of `aspect`, perfect first. "She has been recovering": `tense=present aspect=perfect aspect=progressive`. |
+| 7. Wrappers, labels and adverbs | Wrappers ("make sure that", "your task is to", "my first request is", "let's start with", section labels such as "Task:") are dropped: the request inside is the goal. Adverbs of stance or emphasis ("so", "just", "really", "also", "as well", "unfortunately") are dropped. Adverbs that change what is said ("already", "again", "only", "instead") stay as `time`, `frequency` or `manner`. "Your task is to summarize the text" is `concept="summarize" agent=assistant theme=…`. |
+| 8. Material with no request | Only what is said is written: pasted material alone is one attachment goal; a system prompt of rules is its constraints. No implied request is added. "Story prompt: They all screamed…": `@g1 semantic-goal.attachment concept="prompt" property="story" text="They all screamed…"`. |
+| 9. A text in another language | Values are the base forms of that language; its function words are removed like the English ones and roles are decided by meaning. "przekonwertuj ten kod na PyQt6": `concept="przekonwertować" agent=assistant theme=$a1 destination="PyQt6"`. |
+| 10. A role with no word in the input | Written when the context names the thing clearly (a fragment or ellipsis completed from an earlier turn), with the wire of that thing; otherwise left out. After "Adobe CC is too expensive", "Any FOSS alternatives?": `@g1 semantic-goal.query concept="alternative" property="FOSS" theme=$q1`, `@q1 semantic-goal.query name="Adobe" name="CC"`. |
+| 11. Signs for units | A sign becomes the standard word of its unit. "$2,000": `concept="dollar" quantity=2000`; "25%": `concept="percent" quantity=25`. |
+| 12. Existence; "or" between describing words | "is there", "are there" ask a wire with no `concept`, `polarity=asked` and the things in `theme`: "Are there pros and cons?": `@g1 semantic-goal.query polarity=asked theme="pro" theme="con"`. Describing words joined by "or" go to a wire under `property` with `either` values: `property=$i1`, `@i1 semantic-goal.info either="true" either="false" either="uncertain"`. |
+| 13. Labels and multipliers | A label after a noun is a `name`: "story 1": `concept="story" name="1"`. A multiplier is a wire for "times": "five times the size of Sophie's": `concept="times" quantity=5 theme=$i1`, `@i1 … concept="size" possessor="Sophie"`. |
+| 14. Pointers into a text | A part of a supplied text has the attachment as `possessor`: "line 3 of this code": `concept="line" name="3" possessor=$a1`. A pointer to a text the row does not hold ("this reply") is an undecided reference: `@q1 semantic-goal.query concept="reply"`. |
+| 15. One request said twice; two verbs on one thing | A request said twice is one goal; details of the repeat join it. Two verbs are two goals that share the thing; in requests the second `depends` on the first. "The data were selected and preprocessed": two `info` goals, `concept="select"` and `concept="preprocess"`, each with `theme="data"`. |
+| 16. Misspelled and coined words | Values carry the corrected spelling of a misspelled word; a coined word or name keeps the user's form. "the moudel bellow": `concept="model"` and `location="below"`. The checker may flag a corrected word as invented; the flag is accepted. |
+| 17. Replies the context does not hold | A reference to an earlier reply that the row does not hold is an undecided reference to the noun, with `possessor=assistant` when "your" says whose. "your suggestion": `@q1 semantic-goal.query concept="suggestion" possessor=assistant`. |
+| 18. Query or task for a request (owner, 2026-12-04) | A request may be typed `query` or `task`, and so may the thing it must deliver; both are right, and the next layer handles both. "Show me the flights to Rome": `semantic-goal.query` or `semantic-goal.task`. A thing that should already exist stays `query`. |
+| 19. A plural with no number (owner, 2026-12-04) | `quantity=several`, so the thing gets a wire; the number is never lost. "Recommend books about Rome": `theme=$t1`, `@t1 semantic-goal.task concept="book" quantity=several topic="Rome"`. |
+| 20. Known or new, for a thing of one word (owner, 2026-12-04: keep the nuance) | A plain word value is a new thing, singular: "send a bike" is `theme="bike"`. A thing that should already exist ("the", "my", "this", "that") gets a `query` wire even when one word names it: "send the bike" is `theme=$q1`, `@q1 semantic-goal.query concept="bike"`. A pointing word ("this", "that") or "my" adds nothing else ("my" is `possessor=user`). |
+| 21. Nuances of the speaker (owner, 2026-12-04) | Words that add, limit, hedge, insist or feel become standard values on the wire they bear on, never the words: `focus`, `certainty`, `emphasis`, `attitude`. "Also send it to Ana": `focus=addition`. "I think the meeting is at 5": `certainty=uncertain` on the statement. "Make sure you save it": `emphasis=strong` on the request. "Unfortunately the train is late": `attitude=negative`. Politeness ("please", "could you") and fillers ("so", "well", "just" as a filler) carry nothing and are dropped. This replaces the dropping of stance adverbs in case 7 and of wrappers that insist ("make sure"). |
+| 22. "just", "too", degrees (2026-12-04) | "just" before the verb of a request means only: "just tell me the address" is `focus=only`; elsewhere "just" is a filler or a time word ("just now": `time`). "too" before a describing word is a degree, not an addition. A property with a degree gets its own wire: "too expensive" is `property=$p1`, `@p1 semantic-goal.info concept="expensive" degree=excess`; "very small" is `degree=high`. "I hope" is `attitude=hope`, like "hopefully". A nuance goes on the wire it is meant for, also when the syntax ties the word elsewhere ("vegetarian food only": `focus=only` on the food). |
+| 23. Linking words and relations (owner, 2026-12-04 21:45) | No linking word is a key: every link is a standard role, chosen by meaning ("of", "in", "for", "with", "on", "by", "as", "like", "at", "to", "about", "over", "through"). Order and position become a fixed `relation` value on the thing's wire; the role stays standard. "Keep it until Friday": `@g1 semantic-goal.task concept="keep" agent=assistant theme=$q1 time=$i1`, `@i1 semantic-goal.info concept="friday" relation=until`. "between the station and the park": `location=$i2`, `@i2 semantic-goal.info relation=between theme=$q1 theme=$q2`. "on Friday", "at the station" need no relation: `time="friday"`, `location="station"`. Before, after, until, since and during are `time`; a position word is `location`, or `time` when it says a time ("within 2 days"); "the difference between A and B" is `theme`, still with `relation=between`. "without" and "unless" give `polarity=negative` to the thing or the condition ("coffee without sugar": `accompanier=$i1`, `@i1 … concept="sugar" polarity=negative`). Roles added for this: `whole` ("one of the actors"), `unit` ("8 ounces of milk": `concept="milk" quantity=8 unit="ounce"`), `rate` (was `per`), `standard` (was `than`), `concession` ("although", "despite"), `exception` ("except"). |
+| 24. The unseen reply (owner, 2026-12-07) | When a request follows another request with no `response` text between them, the assistant's reply is in no text of the session. A "this", "that", "these", "those" with nothing before it in the turn points at that reply: an undecided reference (`@q1 semantic-goal.query concept="this"`), never a thing of the earlier turn; "it" may take it up again. A reaction is about the reply, written as the reply to be found: `topic=$q1`, `@q1 semantic-goal.query possessor=assistant`. A thing taken up from an earlier turn is `query` in the new goal, and the earlier request is not copied in or linked. |
+| 25. Pasted material (2026-12-07) | Material the user hands over (an essay, a story, a script, a table) is one attachment, not the user's statements (settled case 8). It is found by layout and function words: a lead that points forward ("the following", "below", a colon after "this", "these", "here", a separator line), a message laid out as a script, a long quotation inside a sentence. Headings and labels with no verb ("Task:", "[Slide 3]") are no goals (case 7). |
+| 26. The 20 wire types (owner, 2026-12-07) | How the rules recognise each type: the table below. A type stays even if today's data rarely shows it. |
+
+### How each type is recognised
+
+The rules (`strategies/goal-rules/acts.mjs`, cue table `worlds/en.goal/acts.sop`) look at cue words (discourse words,
+function words, common verbs; never a noun or a describing word of a particular thing), at the opening words of a
+piece, at the start of a turn, and at the texts before it in the session. The first six types come from the mood of
+the clause (`worlds/en.goal/decisions.sop`).
+
+| Type | Recognised by |
+| --- | --- |
+| `info` | A statement that no rule below claims. |
+| `profile` | A statement in the present, with no aspect and no modality, whose subject is the user ("I'm vegetarian", "I live in Rome") or a thing of the user ("my boss is Ana"). |
+| `preference` | The user's verb "prefer"; "like", "love", "enjoy", "hate", "dislike" in a plain statement ("I hate long emails"). |
+| `constraint` | A negated or limited request, a scope ("from now on"), a role given to the addressee ("You are a …"), "make sure"/"ensure" around a clause about the result; in a text with another request, a request that says how to do it (a common verb of rule or format: "follow", "use", "include", "avoid", "keep", "output", …; or "each"/"every" thing of an earlier request: "Write each slogan in one line"); a statement of necessity not about the user ("The answer must contain …"). |
+| `desire` | The user's "want", "need", "wish" when the wanted action is the user's own ("I want to learn Spanish"). |
+| `intention` | The user's "plan", "intend", "aim"; the user's future ("I'll …", "I'm going to …") with no condition and nobody it is for. |
+| `opinion` | The user's "think", "believe", "feel", "find" said as a statement; a description said of a pointing word, a reply or an attachment ("this is great"); a hedged description ("I think it's too formal"). |
+| `query`, `task` | A question or a request (cases 18 and 1); a request said as a wish ("I want you to write a poem", "I need a summary") is the request, with the wish as a `desire` wire linked by `given` (its `theme` is the request). |
+| `suggestion` | A request or question that opens with "maybe", "perhaps", "how about", "what about", "why not", "you could", "you might"; the user's "suggest", "recommend" in a statement. |
+| `commitment` | The user's "promise", "swear", "guarantee", "offer"; the user's future for the addressee ("I'll send you the file"); "let me check", "let me see". |
+| `declaration` | The user's "accept", "cancel", "decline", "confirm", "approve", "refuse", "withdraw", "quit", "declare", "forgive", "resign", "choose", "select", "pick" in the plain present, not negated ("I choose 2."). |
+| `answer` | After a response that asked something, or after an unseen reply: "yes", "no" or a short thing said alone at the start of the turn; after a response that asked, also the first statement of the turn ("I am traveling from Germany."). Points back: `topic` is that question (or the reply to be found). The value takes the role the question asked for ("Which day?" … "Tuesday": `@g1 semantic-goal.answer time="Tuesday" topic=$q1`, when the question has `time=asked`); "no" to a yes-or-no question gives `polarity=negative`. |
+| `correction` | A turn after another that opens with "actually", "instead", "I meant", "no, I meant"; the user's "meant". Points back: `topic` is the goal corrected. The new value takes the role of the earlier value of the same kind (a number, a time word, a name, a thing with the same concept): "Book a table on Monday" … "No, I meant Tuesday" gives `@g1 semantic-goal.correction location="Tuesday" topic=$g2`, and the session holds the new value from then on. |
+| `agreement` | "yes", "yeah", "sure", "exactly", "correct" said alone; "sounds good", "that works", "go ahead"; the user's "agree"; "that's correct", "that's right". Points back to the last proposal of the response: its latest question, suggestion or offer. |
+| `disagreement` | "no", "nope" said alone; "not that …"; the user's "disagree" or a negated "agree"; "that's wrong". Points back. |
+| `acknowledgement` | "ok", "okay", "alright", "understood", "noted" said alone; "got it", "I see", "makes sense". Points back. Said just before a request in the same sentence ("Ok, how long does it last?"), the request is the goal and the acknowledgement (or agreement) is its own wire, linked by `given` (owner, 2026-12-07: no nuance lost). |
+| `topic` | A piece that opens with "by the way", "btw", "anyway", "back to", "speaking of", "moving on", "on another note": a wire of its own before the goal, `topic` naming that goal. |
+| `expressive` | A greeting, thanks, apology or other reaction word ("thanks", "great"); after an unseen reply its `topic` is the reply. |
+| `attachment` | Material handed over (case 25). |
+| Key `mood=hypothetical` | A clause in a piece that opens with "suppose", "imagine", "what if", "pretend", "assume". |
+| Key `speaker` | A statement whose verb is one of saying ("say", "tell", "claim", "state", "mention", "report", "write") and whose subject is not the user: the reported clause is the goal, with `speaker` = the one who said it (`speaker=$q1`, or `speaker=assistant` for "you said"). |
+
+KEYS (in order): concept name property most more less least quantity minimum maximum unit rate either relation text tense aspect modality polarity focus certainty emphasis attitude degree speaker mood agent theme recipient possessor whole location time source destination beneficiary instrument manner cause concession purpose condition topic duration frequency accompanier standard exception given depends
+
+EXAMPLES:
+{"context":"My sister Anna lives in Rome.","input":"Where does she live?","goals":["@g1 semantic-goal.query concept=\"live\" tense=present agent=$q1 location=asked given=$g2\n@q1 semantic-goal.query concept=\"sister\" name=\"Anna\" possessor=user\n@g2 semantic-goal.info concept=\"live\" tense=present agent=$q1 location=\"Rome\""]}
+{"context":"","input":"Mara earns 12 euros an hour for babysitting. Yesterday she worked for 3 hours. How much did she earn?","goals":["@g1 semantic-goal.info concept=\"earn\" tense=present agent=\"Mara\" theme=$i1 cause=\"babysit\"\n@i1 semantic-goal.info concept=\"euro\" quantity=12 rate=\"hour\"","@g1 semantic-goal.info concept=\"work\" tense=past agent=\"Mara\" time=\"yesterday\" duration=$i1\n@i1 semantic-goal.info concept=\"hour\" quantity=3","@g1 semantic-goal.task concept=\"earn\" tense=past agent=\"Mara\" theme=$t1 given=$g2 given=$g3\n@t1 semantic-goal.task quantity=asked\n@g2 semantic-goal.info concept=\"earn\" tense=present agent=\"Mara\" theme=$i1 cause=\"babysit\"\n@i1 semantic-goal.info concept=\"euro\" quantity=12 rate=\"hour\"\n@g3 semantic-goal.info concept=\"work\" tense=past agent=\"Mara\" time=\"yesterday\" duration=$i2\n@i2 semantic-goal.info concept=\"hour\" quantity=3","deepseek-role|rule-role"]}
+{"context":"","input":"Write a short poem about autumn. Use at most eight lines. Do not mention leaves.","goals":["@g1 semantic-goal.task concept=\"write\" agent=assistant theme=$t1 given=$g2 given=$g3\n@t1 semantic-goal.task concept=\"poem\" property=\"short\" topic=\"autumn\"\n@g2 semantic-goal.constraint concept=\"use\" agent=assistant theme=$c1\n@c1 semantic-goal.constraint concept=\"line\" maximum=8\n@g3 semantic-goal.constraint concept=\"mention\" polarity=negative agent=assistant theme=$c2\n@c2 semantic-goal.constraint concept=\"leaf\" quantity=several","@g1 semantic-goal.constraint concept=\"use\" agent=assistant theme=$c1\n@c1 semantic-goal.constraint concept=\"line\" maximum=8","@g1 semantic-goal.constraint concept=\"mention\" polarity=negative agent=assistant theme=$c1\n@c1 semantic-goal.constraint concept=\"leaf\" quantity=several"]}
+{"context":"Write a short poem about autumn. Use at most eight lines. Do not mention leaves.","input":"Now translate it into French.","goals":["@g1 semantic-goal.task concept=\"translate\" agent=assistant theme=$t1 destination=\"French\" given=$g3 given=$g4 depends=$g2\n@t1 semantic-goal.task concept=\"poem\" property=\"short\" topic=\"autumn\"\n@g2 semantic-goal.task concept=\"write\" agent=assistant theme=$t1\n@g3 semantic-goal.constraint concept=\"use\" agent=assistant theme=$c1\n@c1 semantic-goal.constraint concept=\"line\" maximum=8\n@g4 semantic-goal.constraint concept=\"mention\" polarity=negative agent=assistant theme=$c2\n@c2 semantic-goal.constraint concept=\"leaf\" quantity=several"]}
+{"context":"","input":"Summarize the following text in two sentences: The city council met on Monday. It approved the new budget.","goals":["@g1 semantic-goal.task concept=\"summarize\" agent=assistant theme=$a1 manner=$t1\n@a1 semantic-goal.attachment concept=\"text\" text=\"The city council met on Monday. It approved the new budget.\"\n@t1 semantic-goal.task concept=\"sentence\" quantity=2","@g1 semantic-goal.attachment concept=\"text\" text=\"The city council met on Monday. It approved the new budget.\"","deepseek-role"]}
+{"context":"","input":"Can you fix it?","goals":["@g1 semantic-goal.task concept=\"fix\" agent=assistant theme=$q1\n@q1 semantic-goal.query concept=\"it\""]}
+{"context":"","input":"Thanks! Remind me to call the dentist tomorrow and tell me what time my first meeting is.","goals":["@g1 semantic-goal.expressive concept=\"thanks\"","@g1 semantic-goal.task concept=\"remind\" agent=assistant theme=$t1 recipient=user\n@t1 semantic-goal.task concept=\"call\" agent=user theme=$q1 time=\"tomorrow\"\n@q1 semantic-goal.query concept=\"dentist\"","@g1 semantic-goal.query concept=\"tell\" agent=assistant theme=$q1 recipient=user\n@q1 semantic-goal.query concept=\"meeting\" property=\"first\" possessor=user time=asked"]}
+{"context":"What is the weather in Rome tomorrow?","input":"And in Paris?","goals":["@g1 semantic-goal.query concept=\"weather\" location=\"Paris\" time=\"tomorrow\""]}
+{"context":"","input":"I am planning a birthday party for my daughter. She is turning seven and loves dinosaurs.","goals":["@g1 semantic-goal.info concept=\"plan\" tense=present aspect=progressive agent=user theme=$i1\n@i1 semantic-goal.info concept=\"party\" property=\"birthday\" beneficiary=$q1\n@q1 semantic-goal.query concept=\"daughter\" possessor=user","@g1 semantic-goal.info concept=\"turn\" tense=present aspect=progressive agent=$q1 theme=7\n@q1 semantic-goal.query concept=\"daughter\" possessor=user","@g1 semantic-goal.info concept=\"love\" tense=present agent=$q1 theme=$i1\n@q1 semantic-goal.query concept=\"daughter\" possessor=user\n@i1 semantic-goal.info concept=\"dinosaur\" quantity=several","deepseek-role","{\"goal1\":\"@g1 semantic-goal.intention concept=\\\"plan\\\" tense=present aspect=progressive agent=user theme=$i1\\n@i1 semantic-goal.info concept=\\\"party\\\" property=\\\"birthday\\\" beneficiary=$q1\\n@q1 semantic-goal.query concept=\\\"daughter\\\" possessor=user\",\"goal3\":\"@g1 semantic-goal.profile concept=\\\"love\\\" tense=present agent=$q1 theme=$i1\\n@q1 semantic-goal.query concept=\\\"daughter\\\" possessor=user\\n@i1 semantic-goal.info concept=\\\"dinosaur\\\" quantity=several\"}"]}
+{"context":"I am planning a birthday party for my daughter. She is turning seven and loves dinosaurs.","input":"Suggest three games for the party.","goals":["@g1 semantic-goal.task concept=\"suggest\" agent=assistant theme=$t1 given=$g2 given=$g3 given=$g4\n@t1 semantic-goal.task concept=\"game\" quantity=3 purpose=$i1\n@i1 semantic-goal.info concept=\"party\" property=\"birthday\" beneficiary=$q1\n@q1 semantic-goal.query concept=\"daughter\" possessor=user\n@g2 semantic-goal.info concept=\"plan\" tense=present aspect=progressive agent=user theme=$i1\n@g3 semantic-goal.info concept=\"turn\" tense=present aspect=progressive agent=$q1 theme=7\n@g4 semantic-goal.info concept=\"love\" tense=present agent=$q1 theme=$i2\n@i2 semantic-goal.info concept=\"dinosaur\" quantity=several","deepseek-role"]}
+{"context":"","input":"def add(a, b):\n    return a - b\n\nThis code has a bug. Can you fix it?","goals":["@g1 semantic-goal.attachment concept=\"code\" text=\"def add(a, b):\\n    return a - b\"","@g1 semantic-goal.info concept=\"have\" tense=present agent=$a1 theme=\"bug\"\n@a1 semantic-goal.attachment concept=\"code\" text=\"def add(a, b):\\n    return a - b\"","@g1 semantic-goal.task concept=\"fix\" agent=assistant theme=$a1 given=$g2\n@a1 semantic-goal.attachment concept=\"code\" text=\"def add(a, b):\\n    return a - b\"\n@g2 semantic-goal.info concept=\"have\" tense=present agent=$a1 theme=\"bug\""]}
+{"context":"My laptop is slow. I have 8 GB of memory.","input":"Why is it slow?","goals":["@g1 semantic-goal.query concept=\"slow\" tense=present theme=$q1 cause=asked given=$g2\n@q1 semantic-goal.query concept=\"laptop\" possessor=user\n@g2 semantic-goal.info concept=\"slow\" tense=present theme=$q1"]}
+{"context":"","input":"What is a language model?","goals":["@g1 semantic-goal.query topic=$q1\n@q1 semantic-goal.query concept=\"model\" property=\"language\""]}
+{"context":"","input":"Your task is to summarize the article below in about 100 words.\n\nThe city council met on Monday and approved the new budget.","goals":["@g1 semantic-goal.task concept=\"summarize\" agent=assistant theme=$a1 manner=$t1\n@a1 semantic-goal.attachment concept=\"article\" text=\"The city council met on Monday and approved the new budget.\"\n@t1 semantic-goal.task concept=\"word\" quantity=100 relation=around","@g1 semantic-goal.attachment concept=\"article\" text=\"The city council met on Monday and approved the new budget.\""]}
+{"context":"","input":"Each table has 4 legs. How many legs do 3 tables have?","goals":["@g1 semantic-goal.info concept=\"have\" tense=present agent=$i1 theme=$i2\n@i1 semantic-goal.info concept=\"table\" quantity=all\n@i2 semantic-goal.info concept=\"leg\" quantity=4 rate=\"table\"","@g1 semantic-goal.task concept=\"have\" tense=present agent=$t1 theme=$t2 given=$g2\n@t1 semantic-goal.task concept=\"table\" quantity=3\n@t2 semantic-goal.task concept=\"leg\" quantity=asked\n@g2 semantic-goal.info concept=\"have\" tense=present agent=$i1 theme=$i2\n@i1 semantic-goal.info concept=\"table\" quantity=all\n@i2 semantic-goal.info concept=\"leg\" quantity=4 rate=\"table\""]}
+{"context":"My laptop keeps crashing when I open Chrome.","input":"I have already reinstalled it. Any other ideas?","goals":["@g1 semantic-goal.info concept=\"reinstall\" tense=present aspect=perfect agent=user theme=\"Chrome\" time=\"already\"","@g1 semantic-goal.query concept=\"idea\" property=\"other\" quantity=some topic=$q1 given=$g2\n@q1 semantic-goal.query concept=\"crash\" agent=$q2\n@q2 semantic-goal.query concept=\"laptop\" possessor=user\n@g2 semantic-goal.info concept=\"reinstall\" tense=present aspect=perfect agent=user theme=\"Chrome\" time=\"already\""]}
+{"context":"","input":"Can you find out which books Tolkien wrote and list them by year?","goals":["@g1 semantic-goal.task concept=\"find-out\" agent=assistant theme=$t1\n@t1 semantic-goal.task concept=\"book\" property=$q1 quantity=several\n@q1 semantic-goal.query concept=\"write\" tense=past agent=\"Tolkien\"","@g1 semantic-goal.task concept=\"list\" agent=assistant theme=$t1 manner=\"year\" depends=$g2\n@t1 semantic-goal.task concept=\"book\" property=$q1 quantity=several\n@q1 semantic-goal.query concept=\"write\" tense=past agent=\"Tolkien\"\n@g2 semantic-goal.task concept=\"find-out\" agent=assistant theme=$t1"]}
+{"context":"","input":"Thanks! The data were selected and preprocessed by our team.","goals":["@g1 semantic-goal.expressive concept=\"thanks\"","@g1 semantic-goal.info concept=\"select\" tense=past agent=$q1 theme=$q2\n@q1 semantic-goal.query concept=\"team\" possessor=user\n@q2 semantic-goal.query concept=\"data\"","@g1 semantic-goal.info concept=\"preprocess\" tense=past agent=$q1 theme=$q2\n@q1 semantic-goal.query concept=\"team\" possessor=user\n@q2 semantic-goal.query concept=\"data\""]}
+{"context":"","input":"Unfortunately the train is late. I think the meeting starts at 5. Also, make sure you send the slides to Ana and recommend books about Rome.","goals":["@g1 semantic-goal.info concept=\"late\" tense=present attitude=negative theme=$q1\n@q1 semantic-goal.query concept=\"train\"","@g1 semantic-goal.info concept=\"start\" tense=present certainty=uncertain agent=$q1 time=5\n@q1 semantic-goal.query concept=\"meeting\"","@g1 semantic-goal.task concept=\"send\" focus=addition emphasis=strong agent=assistant theme=$q1 recipient=\"Ana\"\n@q1 semantic-goal.query concept=\"slide\" quantity=several","@g1 semantic-goal.task concept=\"recommend\" focus=addition agent=assistant theme=$t1\n@t1 semantic-goal.task concept=\"book\" quantity=several topic=\"Rome\""]}
+{"context":"","input":"Keep the bike until Friday and park it between the station and the park.","goals":["@g1 semantic-goal.task concept=\"keep\" agent=assistant theme=$q1 time=$i1\n@q1 semantic-goal.query concept=\"bike\"\n@i1 semantic-goal.info concept=\"friday\" relation=until","@g1 semantic-goal.task concept=\"park\" agent=assistant theme=$q1 location=$i1\n@q1 semantic-goal.query concept=\"bike\"\n@i1 semantic-goal.info relation=between theme=$q2 theme=$q3\n@q2 semantic-goal.query concept=\"station\"\n@q3 semantic-goal.query concept=\"park\""]}
+{"context":"","input":"Pour 8 ounces of milk into one of the glasses.","goals":["@g1 semantic-goal.task concept=\"pour\" agent=assistant theme=$t1 destination=$q1\n@t1 semantic-goal.task concept=\"milk\" quantity=8 unit=\"ounce\"\n@q1 semantic-goal.query concept=\"glass\" quantity=1 whole=$q2\n@q2 semantic-goal.query concept=\"glass\" quantity=several"]}
+
+FORM CHECKLIST (check your answer against it before you write it):
+1. "goals" is a list with ONE string per goal. Each string holds exactly one circuit and exactly one line starting with "@g1 " (its first line). Never put two goals in one string.
+2. Every line of a circuit starts with "@" and an id ("@t1 semantic-goal.task …"). "$" is used only inside values ("theme=$t1"), never at the start of a line.
+3. Inside one circuit every id is written once ("@i1" twice is an error): give each thing its own id (i1, i2, i3 …). The same thing in another goal's string may keep its id there.
+4. The keys of every wire follow the order of KEYS above (for example concept, tense, …, agent, theme, …, given, depends: look up each key's place). Repeated keys (theme=… theme=…) stand together.
+5. A value is one word, with no space: a thing named by several words is a concept with property values, a name of several words is several name= values, a phrasal verb or fixed idiom is one concept joined by hyphens (settled case 3). Only "text" of an attachment holds many words.
+6. Inside a quoted value a line break is written as the escape \n, so each wire stays on one line; in the JSON answer that is \\n.
+7. Every wire of a circuit is reached from @g1 through its values; a wire nothing refers to is an error. Every $id used has its own line in the same circuit.
+8. A goal that names other goals in given or depends holds, in its own string after its things, a copy of each goal it names, with that goal's things: given=$g2 needs a line "@g2 …" in the same string. A thing of the copy that is already in the string is referred to by its id, not written again; any other thing of the copy gets an id not yet used in that string (i3, i4 … when i1, i2 are taken). A copy has no given or depends of its own.
+9. Types are written in full: semantic-goal.info, semantic-goal.query, semantic-goal.task, … (the 20 types of the RULES).
+10. References: a pronoun or "the X" is bound to a thing said in the context or the same text; a reference that nothing in the session fits is an undecided reference (a query wire with the noun, or concept="it"), outside the text: never guess what it means.
+
+ROWS:
