@@ -67,6 +67,20 @@ DeepSeek and accepted by Codex (`soplang-nlu/eval-results/2026-12-04-semantic-go
 numbering, so the conversion above stays. They were written in the form without linking-word keys (every goal passes
 the current form check), so their `converted` is empty. `train/` now holds 4,459 rows (4,142 + 317).
 
+**Types converted, 2026-12-07.** Two columns after `converted`: `typed` (JSON, `{"goalN": circuit}`: the goals whose
+goal wire got one of the 20 wire types of `soplang-nlu/docs/semantic-goal/README.md` by rule and was accepted by the
+local Qwen judge) and `typed_note` (JSON, the proposals the judge rejected, with its reason). Read a goal from `typed`
+when it is there. Every verdict is in `../annotations/semantic-goal/judged/2026-12-07-convert-types.jsonl`.
+
+**Rows mined for the types with no label yet (2026-12-07, step 3).** 5 rows at the end of `train/oasst2/0009.csv`:
+real oasst2 turns (training split only) found by cue words and position (`soplang-nlu/tests/benchmark/semantic-goal/mine-types.mjs`):
+1 `topic` ("By the way, …"), 1 `declaration` ("I choose 2."), 3 `answer` (a turn right after an assistant reply that
+asked something). Their context ends with that reply as a `response:` message (its blank lines made single line breaks,
+so it stays one message). `written_by` = `goal-rules-df2ed01`, `accepted_by` = `qwen4-35b-a3b (local, wire by wire)`,
+`rules` = `judge-rules c0e2561f51ee` (the judge's rules, `soplang-nlu/tests/benchmark/semantic-goal/judge-rules.mjs`).
+Every goal of these rows was accepted wire by wire; the verdicts of all 92 mined rows, accepted or not, are in
+`../annotations/semantic-goal/judged/2026-12-07-semantic-goal-mining.jsonl`.
+
 A row is kept only when every goal passes the form check of `soplang-nlu/lib/semantic-goal.mjs` and the judge accepts
 every goal. The rows left out are listed with the reason in `train/left-out.jsonl` (found by their text). The files
 are written anew from the run folder by `soplang-nlu/tests/benchmark/semantic-goal/store-train.mjs`; the writing,
