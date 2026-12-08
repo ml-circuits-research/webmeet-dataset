@@ -30,7 +30,9 @@ row when the verdict store (`../../../verdicts/`) holds an accepted reading of i
 Left out: 419 repeated pieces, 102 pieces that were already training texts, 145 pieces never judged, 19 with no
 accepted reading. 1,363 rows have a second accepted reading.
 
-**Not trained yet.** Copies of these texts remain in soplang-nlu's official run folders (`official-3`, `official-4-*`,
-the semantic-goal official runs), which the training builders hold out (`HELD_OUT_OUTSIDE`, `heldOutPlaces`); until that
-rule makes an exception for them, the builders still leave them out. The frozen official v3 benchmark holds 2,518 of its
-5,250 real pieces with these texts: once they are trained on, v3 real-piece scores are no longer held-out scores.
+**Released for training (owner, 2026-12-08).** Copies of these texts remain in soplang-nlu's official run folders
+(`official-3`, `official-4-*`, the semantic-goal official runs), which the training builders hold out; the text living
+here wins: soplang-nlu `lib/dataset-paths.mjs` `releasedTexts` is skipped by those exclusions. 1,987 of the 2,103 rows
+are usable; the other 116 equal a text or piece still held out (a short piece also said in a remaining eval turn). The
+frozen official v3 benchmark holds 2,518 of its 5,250 real pieces with these texts: its real-piece scores are no longer
+held-out scores for models trained after 2026-12-08.
