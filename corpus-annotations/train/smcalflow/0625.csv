@@ -1,0 +1,597 @@
+input,source_id,context,split,domain,goal_types,roles,refs,original
+Delete the first one,51998a9b-1cd0-45f3-ba02-7289a422939c#2,"cancel the tomorrow events on calender
+
+response: I can only do one action at a time. If you separate your requests, I can help you.
+
+Delete the first one then. Please reserve a projector for me.
+
+response: I can only do one action at a time. If you separate your requests, I can help you.",train,other,,,,"{""lispress"":""(FenceSpecify)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+what is my next week events on my calender,51998a9b-1cd0-45f3-ba02-7289a422939c#3,"cancel the tomorrow events on calender
+
+response: I can only do one action at a time. If you separate your requests, I can help you.
+
+Delete the first one then. Please reserve a projector for me.
+
+response: I can only do one action at a time. If you separate your requests, I can help you.
+
+Delete the first one
+
+response: Could you be more specific with your request?",train,FindEventWrapperWithDefaults,"[""query""]","[{""role"":""time"",""text"":""next week"",""start"":11,""end"":20,""slot"":""NextWeekList"",""value_kind"":""call""}]",,"{""lispress"":""(Yield :output (FindEventWrapperWithDefaults :constraint (EventDuringRange :event (Constraint[Event]) :range (NextWeekList))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Is there anything on my calendar for Wednesday morning?,7dc705ee-04c3-4632-848a-c1a9c631c671#0,,train,FindEventWrapperWithDefaults,"[""query""]","[{""role"":""time"",""text"":""morning"",""start"":47,""end"":54,""slot"":""Morning"",""value_kind"":""call""}]",,"{""lispress"":""(Yield :output (> (size (:results (FindEventWrapperWithDefaults :constraint (EventOnDateWithTimeRange :event (EventOnDate :date (NextDOW :dow # (DayOfWeek \""WEDNESDAY\"")) :event (Constraint[Event])) :timeRange (Morning))))) #(Number 0)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+What about the day after?,7dc705ee-04c3-4632-848a-c1a9c631c671#1,"Is there anything on my calendar for Wednesday morning?
+
+response: Yes, I found 1 on Wednesday the 11th in the morning. It's ""Morning meeting"" from 8:00 to 8:30 AM.",train,ReviseConstraint,"[""correction""]",,"[{""kind"":""reference"",""type"":""date"",""piece"":""What about the day after?"",""refer"":""extensionConstraint/Constraint[Date]"",""refers"":""outside"",""where"":""session"",""word"":null,""antecedent"":null,""antecedent_turn"":null,""antecedent_by"":""salience: the last agent message that described an entity"",""distance"":""unknown""}]","{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (EventOnDate :date (adjustByPeriod (Execute :intension (refer (extensionConstraint (Constraint[Date])))) (toDays #(Number 1))) :event (Constraint[Event])))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Do I have any scheduled this month?,7dc705ee-04c3-4632-848a-c1a9c631c671#2,"Is there anything on my calendar for Wednesday morning?
+
+response: Yes, I found 1 on Wednesday the 11th in the morning. It's ""Morning meeting"" from 8:00 to 8:30 AM.
+
+What about the day after?
+
+response: No, I didn't find any events on Thursday the 12th.",train,FindEventWrapperWithDefaults,"[""query""]",,,"{""lispress"":""(Yield :output (> (size (:results (FindEventWrapperWithDefaults :constraint (EventDuringRange :event (Constraint[Event]) :range (FullMonthofMonth :month (:month (Today))))))) #(Number 0)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Do I have any scheduled for next month?,7dc705ee-04c3-4632-848a-c1a9c631c671#3,"Is there anything on my calendar for Wednesday morning?
+
+response: Yes, I found 1 on Wednesday the 11th in the morning. It's ""Morning meeting"" from 8:00 to 8:30 AM.
+
+What about the day after?
+
+response: No, I didn't find any events on Thursday the 12th.
+
+Do I have any scheduled this month?
+
+response: Yes, I found 1 event this month. It's ""Morning meeting"" Wednesday the 11th from 8:00 to 8:30 AM.",train,ReviseConstraint,"[""correction""]","[{""role"":""time"",""text"":""next month"",""start"":28,""end"":38,""slot"":""NextMonth"",""value_kind"":""call""}]",,"{""lispress"":""(Yield :output (> (size (:results (Execute :intension (ReviseConstraint :rootLocation (roleConstraint # (Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (EventDuringRange :event (Constraint[Event]) :range (FullMonthofMonth :month (NextMonth))))))) #(Number 0)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":false}}"
+"Can you rename the ""morning meeting"" to morning breakfast too?",7dc705ee-04c3-4632-848a-c1a9c631c671#4,"What about the day after?
+
+response: No, I didn't find any events on Thursday the 12th.
+
+Do I have any scheduled this month?
+
+response: Yes, I found 1 event this month. It's ""Morning meeting"" Wednesday the 11th from 8:00 to 8:30 AM.
+
+Do I have any scheduled for next month?
+
+response: Yes, I found 1 event next month. It's ""Morning Breakfast"" October 17th from 9:00 to 9:30 AM.",train,UpdateCommitEventWrapper,"[""task""]","[{""role"":""theme"",""text"":""morning meeting"",""start"":20,""end"":35,""slot"":"":subject"",""value_kind"":""String""},{""role"":""theme"",""text"":""morning breakfast"",""start"":40,""end"":57,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (UpdateCommitEventWrapper :event (UpdatePreflightEventWrapper :id (:id (singleton (:results (FindEventWrapperWithDefaults :constraint (Constraint[Event] :subject (?~= #(String \""morning meeting\""))))))) :update (Constraint[Event] :subject (?= #(String \""morning breakfast\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+I need to remove all my appointments for November.,31339dff-450e-48cd-94a4-e344208fbee0#1,"Delete lunch with mom
+
+response: I can only look up names in your address book.",train,other,,,,"{""lispress"":""(FenceMultiAction)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+schedule manager meeting 2 hours after planning meeting Monday,fa3785f5-f507-4b00-bbb8-c6e96abd3292#0,,train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""Monday"",""start"":56,""end"":62,""slot"":"":start"",""value_kind"":""DayOfWeek""},{""role"":""time"",""text"":""planning meeting"",""start"":39,""end"":55,""slot"":"":start"",""value_kind"":""String""},{""role"":""time"",""text"":""2"",""start"":25,""end"":26,""slot"":"":start"",""value_kind"":""Number""},{""role"":""theme"",""text"":""manager meeting"",""start"":9,""end"":24,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (?= (adjustByPeriodDuration (:end (singleton (:results (FindEventWrapperWithDefaults :constraint (EventOnDate :date (NextDOW :dow #(DayOfWeek \""MONDAY\"")) :event (Constraint[Event] :subject (?~= #(String \""planning meeting\"")))))))) (PeriodDuration :duration (toHours #(Number 2))))) :subject (?= #(String \""manager meeting\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+yep looks right to me,fa3785f5-f507-4b00-bbb8-c6e96abd3292#1,"schedule manager meeting 2 hours after planning meeting Monday
+
+response: Is this good?",train,ConfirmAndReturnAction,"[""agreement""]",,,"{""lispress"":""(Yield :output (Execute :intension (ConfirmAndReturnAction)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Yeah it's good . Thanks,fa3785f5-f507-4b00-bbb8-c6e96abd3292#2,"schedule manager meeting 2 hours after planning meeting Monday
+
+response: Is this good?
+
+yep looks right to me
+
+response: I've put that on your calendar.",train,PleasantryAnythingElseCombined,"[""expressive""]",,,"{""lispress"":""(PleasantryAnythingElseCombined)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+"An hour before that manager meeting, I need planning time where I'm showing as busy on the calendar.",fa3785f5-f507-4b00-bbb8-c6e96abd3292#3,"schedule manager meeting 2 hours after planning meeting Monday
+
+response: Is this good?
+
+yep looks right to me
+
+response: I've put that on your calendar.
+
+Yeah it's good . Thanks
+
+response: Let me know if there's anything else I can help you with.",train,CreateCommitEventWrapper,"[""task""]","[{""role"":""theme"",""text"":""planning time"",""start"":44,""end"":57,""slot"":"":subject"",""value_kind"":""String""}]","[{""kind"":""reference"",""type"":""event"",""piece"":""An hour before that manager meeting, I need planning time where I'm showing as busy on the calendar."",""refer"":""extensionConstraint/Constraint[Event]"",""refers"":""outside"",""where"":""context"",""word"":""that"",""n"":1,""start"":15,""end"":19,""word_by"":""the one anaphoric word of the turn"",""antecedent"":""Let me know if there's anything else I can help you with."",""antecedent_turn"":1,""antecedent_by"":""salience: the last agent message that described an entity"",""distance"":""previous-turn""}]","{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :showAs (?= #(ShowAsStatus \""Busy\"")) :start (?= (PeriodDurationBeforeDateTime :dateTime (:start (Execute :intension (refer (extensionConstraint (Constraint[Event]))))) :periodDuration (PeriodDuration :duration (toHours #(Number 1))))) :subject (?= #(String \""planning time\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+I'm happy with it,fa3785f5-f507-4b00-bbb8-c6e96abd3292#4,"yep looks right to me
+
+response: I've put that on your calendar.
+
+Yeah it's good . Thanks
+
+response: Let me know if there's anything else I can help you with.
+
+An hour before that manager meeting, I need planning time where I'm showing as busy on the calendar.
+
+response: How's this?",train,ConfirmAndReturnAction,"[""agreement""]",,,"{""lispress"":""(Yield :output (Execute :intension (ConfirmAndReturnAction)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Cancel my trip to the moon,22459f6a-7cd3-417e-a8c7-6e246879bfe2#0,,train,DeleteCommitEventWrapper,"[""task""]","[{""role"":""theme"",""text"":""trip to the moon"",""start"":10,""end"":26,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (DeleteCommitEventWrapper :event (DeletePreflightEventWrapper :id (:id (singleton (:results (FindEventWrapperWithDefaults :constraint (Constraint[Event] :subject (?~= #(String \""trip to the moon\""))))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+"Nah, I still want to go actually",22459f6a-7cd3-417e-a8c7-6e246879bfe2#1,"Cancel my trip to the moon
+
+response: Is this what you want me to cancel?",train,DoNotConfirm,"[""disagreement""]",,,"{""lispress"":""(DoNotConfirm)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Show as busy after lunch tomorrow for two hours,8f985a85-1bf2-4bdb-b5ed-373c57c0a21d#1,"set lunch meeting tomorrow at 11
+
+response: Is this good?",train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""tomorrow"",""start"":25,""end"":33,""slot"":""Tomorrow"",""value_kind"":""call""},{""role"":""time"",""text"":""lunch"",""start"":19,""end"":24,""slot"":"":start"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :duration (?= (toHours #(Number 2))) :showAs (?= #(ShowAsStatus \""Busy\"")) :start (?= (:end (singleton (:results (FindEventWrapperWithDefaults :constraint (EventOnDate :date (Tomorrow) :event (Constraint[Event] :subject (?~= #(String \""lunch\"")))))))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+I have to attend Andrew's engagement party August 4th.,760eb01e-7296-4b44-8ba0-ff1714198d05#0,,train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""4"",""start"":50,""end"":51,""slot"":"":start"",""value_kind"":""Number""},{""role"":""time"",""text"":""August"",""start"":43,""end"":49,""slot"":"":start"",""value_kind"":""Month""},{""role"":""theme"",""text"":""Andrew's engagement party"",""start"":17,""end"":42,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (Constraint[DateTime] :date (?= (MD :day #(Number 4) :month #(Month \""AUGUST\"")))) :subject (?= #(String \""Andrew's engagement party\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+add this until 2,760eb01e-7296-4b44-8ba0-ff1714198d05#1,"I have to attend Andrew's engagement party August 4th.
+
+response: Does one of these work?",train,ReviseConstraint,"[""correction""]","[{""role"":""time"",""text"":""2"",""start"":15,""end"":16,""slot"":"":end"",""value_kind"":""Number""}]",,"{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (Constraint[Event] :end (Constraint[DateTime] :time (?= (NumberPM :number #(Number 2))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+yes and then I have a meeting after,760eb01e-7296-4b44-8ba0-ff1714198d05#2,"I have to attend Andrew's engagement party August 4th.
+
+response: Does one of these work?
+
+add this until 2
+
+response: I only found one option. Is this good?",train,ConfirmAndReturnAction,"[""agreement"",""task""]",,,"{""lispress"":""(let (x0 (Execute :intension (ConfirmAndReturnAction))) (do (Yield :output x0) (Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (?= (:end (:item x0)))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Can you move it back to 4pm?,760eb01e-7296-4b44-8ba0-ff1714198d05#4,"add this until 2
+
+response: I only found one option. Is this good?
+
+yes and then I have a meeting after
+
+response: I've put that on your calendar. __BREAK How's this?
+
+This is perfect. Set up some dinner plans after my appointment with Emily.
+
+response: I've put that on your calendar. __BREAK Is this what you're looking for?",train,ReviseConstraint,"[""correction""]","[{""role"":""time"",""text"":""4"",""start"":24,""end"":25,""slot"":"":start"",""value_kind"":""Number""}]",,"{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (Constraint[Event] :start (Constraint[DateTime] :time (?= (NumberPM :number #(Number 4))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Create a hair appointment for Thursday.,cb0a792a-d99b-4310-a233-73d9b4b9d9ee#0,,train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""Thursday"",""start"":30,""end"":38,""slot"":"":start"",""value_kind"":""DayOfWeek""},{""role"":""theme"",""text"":""hair appointment"",""start"":9,""end"":25,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (Constraint[DateTime] :date (?= (NextDOW :dow #(DayOfWeek \""THURSDAY\"")))) :subject (?= #(String \""hair appointment\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+The top option please,cb0a792a-d99b-4310-a233-73d9b4b9d9ee#1,"Create a hair appointment for Thursday.
+
+response: Does one of these work?",train,ChooseCreateEvent,"[""agreement""]",,"[{""kind"":""action"",""type"":""proposal"",""piece"":""The top option please"",""refer"":""ActionIntensionConstraint"",""refers"":""outside"",""where"":""context"",""word"":null,""antecedent"":""Does one of these work?"",""antecedent_turn"":1,""antecedent_by"":""salience: the last agent message"",""distance"":""previous-turn""}]","{""lispress"":""(Yield :output (Execute :intension (ChooseCreateEvent :index (TopResult) :intension (refer (ActionIntensionConstraint)))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+tomorrow evening appointment,cb0a792a-d99b-4310-a233-73d9b4b9d9ee#2,"Create a hair appointment for Thursday.
+
+response: Does one of these work?
+
+The top option please
+
+response: I've put that on your calendar.",train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""evening"",""start"":9,""end"":16,""slot"":""Evening"",""value_kind"":""call""},{""role"":""time"",""text"":""tomorrow"",""start"":0,""end"":8,""slot"":""Tomorrow"",""value_kind"":""call""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (DateTimeConstraint :constraint (Evening) :date (Tomorrow))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+The 5pm option works best for me right now,cb0a792a-d99b-4310-a233-73d9b4b9d9ee#3,"Create a hair appointment for Thursday.
+
+response: Does one of these work?
+
+The top option please
+
+response: I've put that on your calendar.
+
+tomorrow evening appointment
+
+response: Does one of these work?",train,ChooseCreateEventFromConstraint,"[""agreement""]","[{""role"":""time"",""text"":""5"",""start"":4,""end"":5,""slot"":"":start"",""value_kind"":""Number""}]","[{""kind"":""action"",""type"":""proposal"",""piece"":""The 5pm option works best for me right now"",""refer"":""ActionIntensionConstraint"",""refers"":""outside"",""where"":""context"",""word"":null,""antecedent"":""Does one of these work?"",""antecedent_turn"":1,""antecedent_by"":""salience: the last agent message"",""distance"":""previous-turn""}]","{""lispress"":""(Yield :output (Execute :intension (ChooseCreateEventFromConstraint :constraint (Constraint[Event] :start (Constraint[DateTime] :time (?= (NumberPM :number #(Number 5))))) :intension (refer (ActionIntensionConstraint)))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+"Also, Do I have any doctor appointments next week?",cb0a792a-d99b-4310-a233-73d9b4b9d9ee#4,"The top option please
+
+response: I've put that on your calendar.
+
+tomorrow evening appointment
+
+response: Does one of these work?
+
+The 5pm option works best for me right now
+
+response: I've put that on your calendar.",train,FindEventWrapperWithDefaults,"[""query""]","[{""role"":""time"",""text"":""next week"",""start"":40,""end"":49,""slot"":""NextWeekList"",""value_kind"":""call""}]",,"{""lispress"":""(Yield :output (FindEventWrapperWithDefaults :constraint (EventDuringRange :event (Constraint[Event]) :range (NextWeekList))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Do I have a flight scheduled next week?,4a9065df-27c7-427a-b3bb-3e46dc973d44#0,,train,FindEventWrapperWithDefaults,"[""query""]","[{""role"":""time"",""text"":""next week"",""start"":29,""end"":38,""slot"":""NextWeekList"",""value_kind"":""call""}]",,"{""lispress"":""(Yield :output (> (size (:results (FindEventWrapperWithDefaults :constraint (EventDuringRange :event (Constraint[Event] :subject (?~= # (String \""flight\""))) :range (NextWeekList))))) #(Number 0)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Do I have to meet with Dan before Halloween?,4a9065df-27c7-427a-b3bb-3e46dc973d44#1,"Do I have a flight scheduled next week?
+
+response: No, I didn't find any events matching ""flight"" next week.",train,FindEventWrapperWithDefaults,"[""query""]",,,"{""lispress"":""(Yield :output (> (size (:results (FindEventWrapperWithDefaults :constraint (EventBeforeDateTime :dateTime (DateAtTimeWithDefaults :date (NextHolidayFromToday :holiday # (Holiday \""Halloween\"")) :time (Midnight)) :event (Constraint[Event] :attendees (AttendeeListHasRecipientConstraint :recipientConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name # (PersonName \""Dan\"")))))))) #(Number 0)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Am I meeting with Michelle next Tuesday?,4a9065df-27c7-427a-b3bb-3e46dc973d44#2,"Do I have a flight scheduled next week?
+
+response: No, I didn't find any events matching ""flight"" next week.
+
+Do I have to meet with Dan before Halloween?
+
+response: Yes, I found one event. It's a ""Clean the grimeoire"".",train,FindEventWrapperWithDefaults,"[""query""]",,,"{""lispress"":""(Yield :output (> (size (:results (FindEventWrapperWithDefaults :constraint (EventOnDate :date (NextDOW :dow # (DayOfWeek \""TUESDAY\"")) :event (Constraint[Event] :attendees (AttendeeListHasRecipientConstraint :recipientConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name # (PersonName \""Michelle\"")))))))) #(Number 0)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Are Jack and I going on that mini golf date next weekend?,4a9065df-27c7-427a-b3bb-3e46dc973d44#3,"Do I have a flight scheduled next week?
+
+response: No, I didn't find any events matching ""flight"" next week.
+
+Do I have to meet with Dan before Halloween?
+
+response: Yes, I found one event. It's a ""Clean the grimeoire"".
+
+Am I meeting with Michelle next Tuesday?
+
+response: No, I didn't find any events with Michelle.",train,FindEventWrapperWithDefaults,"[""query""]",,,"{""lispress"":""(Yield :output (> (size (:results (FindEventWrapperWithDefaults :constraint (EventDuringRange :event (Constraint[Event] :attendees (AttendeeListHasRecipientConstraint :recipientConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name # (PersonName \""Jack\""))) :subject (?~= # (String \""mini golf date\""))) :range (NextWeekend))))) #(Number 0)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Is Damon accompany with us.,4a9065df-27c7-427a-b3bb-3e46dc973d44#4,"Do I have to meet with Dan before Halloween?
+
+response: Yes, I found one event. It's a ""Clean the grimeoire"".
+
+Am I meeting with Michelle next Tuesday?
+
+response: No, I didn't find any events with Michelle.
+
+Are Jack and I going on that mini golf date next weekend?
+
+response: Yes, I found one event matching ""mini golf date"" with Jack next weekend. It's on November 2nd from 3:00 to 3:30 PM.",train,other,,,"[{""kind"":""reference"",""type"":""event"",""piece"":""Is Damon accompany with us."",""refer"":""extensionConstraint/Constraint[Event]"",""refers"":""outside"",""where"":""session"",""word"":null,""antecedent"":null,""antecedent_turn"":null,""antecedent_by"":""salience: the last agent message that described an entity"",""distance"":""unknown""},{""kind"":""name"",""type"":""person"",""piece"":""Is Damon accompany with us."",""refer"":""extensionConstraint/RecipientWithNameLike"",""refers"":""outside"",""where"":""contacts"",""word"":null,""antecedent"":null}]","{""lispress"":""(Yield :output (== (:response (AttendeeResponseStatus :attendee (AttendeeFromEvent :event (Execute :intension (refer (extensionConstraint (Constraint[Event])))) :recipient (Execute :intension (refer (extensionConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name # (PersonName \""Damon\"")))))))) #(ResponseStatusType \""Accepted\"")))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":false}}"
+Can you add my doctor appointment on April 8 to my calendar?,0c78c84a-c41d-47b5-a709-6fcd3702df65#0,,train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""8"",""start"":43,""end"":44,""slot"":"":start"",""value_kind"":""Number""},{""role"":""time"",""text"":""April"",""start"":37,""end"":42,""slot"":"":start"",""value_kind"":""Month""},{""role"":""theme"",""text"":""doctor appointment"",""start"":15,""end"":33,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (Constraint[DateTime] :date (?= (MD :day #(Number 8) :month #(Month \""APRIL\"")))) :subject (?= #(String \""doctor appointment\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Change the time is 9:30,0c78c84a-c41d-47b5-a709-6fcd3702df65#1,"Can you add my doctor appointment on April 8 to my calendar?
+
+response: Does one of these work?",train,ReviseConstraint,"[""correction""]","[{""role"":""time"",""text"":""9"",""start"":19,""end"":20,""slot"":"":start"",""value_kind"":""Number""},{""role"":""time"",""text"":""30"",""start"":21,""end"":23,""slot"":"":start"",""value_kind"":""Number""}]",,"{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (Constraint[Event] :start (Constraint[DateTime] :time (?= (HourMinuteAm :hours #(Number 9) :minutes #(Number 30.0))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Ok. Can you tell me if I have anything going on on April 12?,0c78c84a-c41d-47b5-a709-6fcd3702df65#2,"Can you add my doctor appointment on April 8 to my calendar?
+
+response: Does one of these work?
+
+Change the time is 9:30
+
+response: Is this good?",train,ConfirmAndReturnAction,"[""agreement""]","[{""role"":""time"",""text"":""12"",""start"":57,""end"":59,""slot"":"":date"",""value_kind"":""Number""},{""role"":""time"",""text"":""April"",""start"":51,""end"":56,""slot"":"":date"",""value_kind"":""Month""}]",,"{""lispress"":""(do (Yield :output (Execute :intension (ConfirmAndReturnAction))) (Yield :output (FindEventWrapperWithDefaults :constraint (EventOnDate :date (MD :day #(Number 12) :month #(Month \""APRIL\"")) :event (Constraint[Event])))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Ok thank you,0c78c84a-c41d-47b5-a709-6fcd3702df65#3,"Can you add my doctor appointment on April 8 to my calendar?
+
+response: Does one of these work?
+
+Change the time is 9:30
+
+response: Is this good?
+
+Ok. Can you tell me if I have anything going on on April 12?
+
+response: I've put that on your calendar. I didn't find any events on April 12th.",train,PleasantryAnythingElseCombined,"[""expressive""]",,,"{""lispress"":""(PleasantryAnythingElseCombined)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Can you add one more thing for me?,0c78c84a-c41d-47b5-a709-6fcd3702df65#4,"Change the time is 9:30
+
+response: Is this good?
+
+Ok. Can you tell me if I have anything going on on April 12?
+
+response: I've put that on your calendar. I didn't find any events on April 12th.
+
+Ok thank you
+
+response: Let me know if there's anything else I can help you with.",train,other,,,,"{""lispress"":""(PleasantryCalendar)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+"I live in Yelm, Washington.",0c78c84a-c41d-47b5-a709-6fcd3702df65#6,"Ok thank you
+
+response: Let me know if there's anything else I can help you with.
+
+Can you add one more thing for me?
+
+response: I can help you create, update, and delete events on your calendar. You can also ask me about your schedule.
+
+What will the weather be tomorrow?
+
+response: It will be clear with a high of 0.00 °F and a low of 0.00 °F tomorrow.",train,FindPlace,"[""query""]","[{""role"":""location"",""text"":""Yelm, Washington"",""start"":10,""end"":26,""slot"":"":place"",""value_kind"":""LocationKeyphrase""}]","[{""kind"":""action"",""type"":""proposal"",""piece"":""I live in Yelm, Washington."",""refer"":""ActionIntensionConstraint"",""refers"":""outside"",""where"":""context"",""word"":null,""antecedent"":""It will be clear with a high of 0.00 °F and a low of 0.00 °F tomorrow."",""antecedent_turn"":1,""antecedent_by"":""salience: the last agent message"",""distance"":""previous-turn""}]","{""lispress"":""(Yield :output (Execute :intension (NewClobber :intension (refer (ActionIntensionConstraint)) :slotConstraint (roleConstraint (append #(List[Path] []) #(Path \""place\""))) :value (intension (AtPlace :place (FindPlace :keyphrase #(LocationKeyphrase \""Yelm, Washington\"")))))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Please add Party on April 5,0c78c84a-c41d-47b5-a709-6fcd3702df65#7,"Can you add one more thing for me?
+
+response: I can help you create, update, and delete events on your calendar. You can also ask me about your schedule.
+
+What will the weather be tomorrow?
+
+response: It will be clear with a high of 0.00 °F and a low of 0.00 °F tomorrow.
+
+I live in Yelm, Washington.
+
+response: It will be clear with a high of 0.00 °F and a low of 0.00 °F tomorrow.",train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""5"",""start"":26,""end"":27,""slot"":"":start"",""value_kind"":""Number""},{""role"":""time"",""text"":""April"",""start"":20,""end"":25,""slot"":"":start"",""value_kind"":""Month""},{""role"":""theme"",""text"":""Party"",""start"":11,""end"":16,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (Constraint[DateTime] :date (?= (MD :day #(Number 5) :month #(Month \""APRIL\"")))) :subject (?= #(String \""Party\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+The second one please,0c78c84a-c41d-47b5-a709-6fcd3702df65#8,"What will the weather be tomorrow?
+
+response: It will be clear with a high of 0.00 °F and a low of 0.00 °F tomorrow.
+
+I live in Yelm, Washington.
+
+response: It will be clear with a high of 0.00 °F and a low of 0.00 °F tomorrow.
+
+Please add Party on April 5
+
+response: Does one of these work?",train,ChooseCreateEvent,"[""agreement""]",,"[{""kind"":""action"",""type"":""proposal"",""piece"":""The second one please"",""refer"":""ActionIntensionConstraint"",""refers"":""outside"",""where"":""context"",""word"":null,""candidates"":[""one""],""antecedent"":""Does one of these work?"",""antecedent_turn"":1,""antecedent_by"":""salience: the last agent message"",""distance"":""previous-turn""}]","{""lispress"":""(Yield :output (Execute :intension (ChooseCreateEvent :index #(Number 2) :intension (refer (ActionIntensionConstraint)))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+"Add process improvement meeting to my calendar for Friday of next week at 9am. Oh and put me down as tentative, not sure I'll make it.",05377e90-16c9-4cc0-9ccb-fa3d41cfd418#0,,train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""Friday"",""start"":51,""end"":57,""slot"":"":start"",""value_kind"":""DayOfWeek""},{""role"":""time"",""text"":""next week"",""start"":61,""end"":70,""slot"":""NextWeekList"",""value_kind"":""call""},{""role"":""time"",""text"":""9"",""start"":74,""end"":75,""slot"":"":start"",""value_kind"":""Number""},{""role"":""theme"",""text"":""process improvement meeting"",""start"":4,""end"":31,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :showAs (?= #(ShowAsStatus \""Tentative\"")) :start (?= (DateAtTimeWithDefaults :date (DowOfWeekNew :dow #(DayOfWeek \""FRIDAY\"") :week (NextWeekList)) :time (NumberAM :number #(Number 9)))) :subject (?= #(String \""process improvement meeting\""))))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Put a client meeting/dinner on my calendar. Let's make it for 7pm on Thursday of next week for 2 hours. And should probably mark my status as working elsewhere,05377e90-16c9-4cc0-9ccb-fa3d41cfd418#1,"Add process improvement meeting to my calendar for Friday of next week at 9am. Oh and put me down as tentative, not sure I'll make it.
+
+response: I've put that on your calendar. Your status is set to Tentative.",train,CreateCommitEventWrapper,"[""task""]","[{""role"":""duration"",""text"":""2"",""start"":95,""end"":96,""slot"":"":duration"",""value_kind"":""Number""},{""role"":""time"",""text"":""Thursday"",""start"":69,""end"":77,""slot"":"":start"",""value_kind"":""DayOfWeek""},{""role"":""time"",""text"":""next week"",""start"":81,""end"":90,""slot"":""NextWeekList"",""value_kind"":""call""},{""role"":""time"",""text"":""7"",""start"":62,""end"":63,""slot"":"":start"",""value_kind"":""Number""},{""role"":""theme"",""text"":""client meeting/dinner"",""start"":6,""end"":27,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :duration (?= (toHours #(Number 2))) :showAs (?= #(ShowAsStatus \""WorkingElsewhere\"")) :start (?= (DateAtTimeWithDefaults :date (DowOfWeekNew :dow #(DayOfWeek \""THURSDAY\"") :week (NextWeekList)) :time (NumberPM :number #(Number 7)))) :subject (?= #(String \""client meeting/dinner\""))))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Can you set me up for lunch with Bob that isn't the weekend please?,dc8dded4-47a3-4dd6-b5f1-9910a05a3ed3#0,,train,CreateCommitEventWrapper,"[""task""]","[{""role"":""accompanier"",""text"":""Bob"",""start"":33,""end"":36,""slot"":"":attendees"",""value_kind"":""PersonName""},{""role"":""theme"",""text"":""lunch"",""start"":22,""end"":27,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :attendees (AttendeeListHasRecipient :recipient (RecipientFromRecipientConstraint :constraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""Bob\"")))) :start (Constraint[DateTime] :date (Constraint[Date] :dayOfWeek (negate (Weekend)))) :subject (?= #(String \""Lunch\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Either works. Now I need to make an office party that isnt on the weekend.,dc8dded4-47a3-4dd6-b5f1-9910a05a3ed3#1,"Can you set me up for lunch with Bob that isn't the weekend please?
+
+response: Here are some times when you and Bob are free.",train,ChooseCreateEventFromConstraint,"[""agreement"",""task""]","[{""role"":""theme"",""text"":""office party"",""start"":36,""end"":48,""slot"":"":subject"",""value_kind"":""String""}]","[{""kind"":""action"",""type"":""proposal"",""piece"":""Either works. Now I need to make an office party that isnt on the weekend."",""refer"":""ActionIntensionConstraint"",""refers"":""outside"",""where"":""context"",""word"":null,""candidates"":[""that""],""antecedent"":""Here are some times when you and Bob are free."",""antecedent_turn"":1,""antecedent_by"":""salience: the last agent message"",""distance"":""previous-turn""}]","{""lispress"":""(do (Yield :output (Execute :intension (ChooseCreateEventFromConstraint :constraint (Constraint[Event]) :intension (refer (ActionIntensionConstraint))))) (Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (Constraint[DateTime] :date (Constraint[Date] :dayOfWeek (negate (Weekend)))) :subject (?= #(String \""office party\"")))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Could you make me an event sometime that's not on the weekend?,dc8dded4-47a3-4dd6-b5f1-9910a05a3ed3#3,"Can you set me up for lunch with Bob that isn't the weekend please?
+
+response: Here are some times when you and Bob are free.
+
+Either works. Now I need to make an office party that isnt on the weekend.
+
+response: I've put that on your calendar tomorrow from 10:00 to 10:30 AM. __BREAK Does one of these work?
+
+yes
+
+response: I've put that on your calendar on Monday the 27th from 10:00 to 10:30 AM.",train,CreateCommitEventWrapper,"[""task""]",,,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (Constraint[DateTime] :date (Constraint[Date] :dayOfWeek (negate (Weekend))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+add a dinner with doctor james tomorrow,0ec7b335-5ced-4f4a-a033-2ae0180f6531#0,,train,CreateCommitEventWrapper,"[""task""]","[{""role"":""accompanier"",""text"":""doctor james"",""start"":18,""end"":30,""slot"":"":attendees"",""value_kind"":""PersonName""},{""role"":""time"",""text"":""tomorrow"",""start"":31,""end"":39,""slot"":""Tomorrow"",""value_kind"":""call""},{""role"":""theme"",""text"":""dinner"",""start"":6,""end"":12,""slot"":"":subject"",""value_kind"":""String""}]","[{""kind"":""name"",""type"":""person"",""piece"":""add a dinner with doctor james tomorrow"",""refer"":""extensionConstraint/RecipientWithNameLike"",""refers"":""outside"",""where"":""contacts"",""word"":""doctor james"",""start"":18,""end"":30,""antecedent"":null}]","{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :attendees (AttendeeListHasRecipient :recipient (Execute :intension (refer (extensionConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""doctor james\"")))))) :start (Constraint[DateTime] :date (?= (Tomorrow))) :subject (?= #(String \""dinner\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+what are names available in my address book?,0ec7b335-5ced-4f4a-a033-2ae0180f6531#1,"add a dinner with doctor james tomorrow
+
+response: Does one of these work?",train,other,,,,"{""lispress"":""(FencePeopleQa)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+show me my address book,0ec7b335-5ced-4f4a-a033-2ae0180f6531#2,"add a dinner with doctor james tomorrow
+
+response: Does one of these work?
+
+what are names available in my address book?
+
+response: Unfortunately, I can't handle questions about people.",train,other,,,,"{""lispress"":""(FenceOther)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+what are the events i have this week?,0ec7b335-5ced-4f4a-a033-2ae0180f6531#3,"add a dinner with doctor james tomorrow
+
+response: Does one of these work?
+
+what are names available in my address book?
+
+response: Unfortunately, I can't handle questions about people.
+
+show me my address book
+
+response: Sorry, I can't handle that yet.",train,FindEventWrapperWithDefaults,"[""query""]","[{""role"":""time"",""text"":""this week"",""start"":27,""end"":36,""slot"":""ThisWeek"",""value_kind"":""call""}]",,"{""lispress"":""(Yield :output (FindEventWrapperWithDefaults :constraint (EventDuringRange :event (Constraint[Event]) :range (ThisWeek))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+make an appointment with barack obama tomorrow,0ec7b335-5ced-4f4a-a033-2ae0180f6531#4,"what are names available in my address book?
+
+response: Unfortunately, I can't handle questions about people.
+
+show me my address book
+
+response: Sorry, I can't handle that yet.
+
+what are the events i have this week?
+
+response: I didn't find any matching events on your calendar.",train,CreateCommitEventWrapper,"[""task""]","[{""role"":""accompanier"",""text"":""barack obama"",""start"":25,""end"":37,""slot"":"":attendees"",""value_kind"":""PersonName""},{""role"":""time"",""text"":""tomorrow"",""start"":38,""end"":46,""slot"":""Tomorrow"",""value_kind"":""call""}]","[{""kind"":""name"",""type"":""person"",""piece"":""make an appointment with barack obama tomorrow"",""refer"":""extensionConstraint/RecipientWithNameLike"",""refers"":""outside"",""where"":""contacts"",""word"":""barack obama"",""start"":25,""end"":37,""antecedent"":null}]","{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :attendees (AttendeeListHasRecipient :recipient (Execute :intension (refer (extensionConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""barack obama\"")))))) :start (Constraint[DateTime] :date (?= (Tomorrow)))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+what about the weather in ohio right now?,0ec7b335-5ced-4f4a-a033-2ae0180f6531#5,"show me my address book
+
+response: Sorry, I can't handle that yet.
+
+what are the events i have this week?
+
+response: I didn't find any matching events on your calendar.
+
+make an appointment with barack obama tomorrow
+
+response: I didn't find anyone named barack obama in your address book.",train,WeatherQueryApi,"[""query""]","[{""role"":""location"",""text"":""ohio"",""start"":26,""end"":30,""slot"":"":place"",""value_kind"":""LocationKeyphrase""},{""role"":""time"",""text"":""now"",""start"":37,""end"":40,""slot"":""Now"",""value_kind"":""call""}]",,"{""lispress"":""(Yield :output (WeatherQueryApi :place (AtPlace :place (FindPlace :keyphrase #(LocationKeyphrase \""ohio\""))) :time (?= (Now))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+that's good thank you,0ec7b335-5ced-4f4a-a033-2ae0180f6531#6,"what are the events i have this week?
+
+response: I didn't find any matching events on your calendar.
+
+make an appointment with barack obama tomorrow
+
+response: I didn't find anyone named barack obama in your address book.
+
+what about the weather in ohio right now?
+
+response: It is clear with a temperature of 0.00 °F right now.",train,PleasantryAnythingElseCombined,"[""expressive""]",,,"{""lispress"":""(PleasantryAnythingElseCombined)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Schedule some time on monday to get my son a present.,505a4884-3874-4416-b5bd-4cd1cf98dfe1#0,,train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""monday"",""start"":22,""end"":28,""slot"":"":start"",""value_kind"":""DayOfWeek""},{""role"":""theme"",""text"":""get my son a present"",""start"":32,""end"":52,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (Constraint[DateTime] :date (?= (NextDOW :dow #(DayOfWeek \""MONDAY\"")))) :subject (?= #(String \""get my son a present\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Can you make it a bit later in the day?,505a4884-3874-4416-b5bd-4cd1cf98dfe1#1,"Schedule some time on monday to get my son a present.
+
+response: Does one of these work?",train,ReviseConstraint,"[""correction""]",,"[{""kind"":""refer"",""type"":""andConstraint"",""piece"":""Can you make it a bit later in the day?"",""refer"":""andConstraint"",""refers"":""outside"",""where"":""context"",""word"":null,""candidates"":[""it""],""antecedent"":""Does one of these work?"",""antecedent_turn"":1,""antecedent_by"":""salience: the last agent message that described an entity"",""distance"":""previous-turn""}]","{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (Constraint[Event] :start (Constraint[DateTime] :time (?> (Execute :intension (refer (andConstraint (roleConstraint (append #(List[Path] []) #(Path \""start\""))) (extensionConstraint (Constraint[Time])))))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+The second one will work.,505a4884-3874-4416-b5bd-4cd1cf98dfe1#2,"Schedule some time on monday to get my son a present.
+
+response: Does one of these work?
+
+Can you make it a bit later in the day?
+
+response: Does one of these work?",train,ChooseCreateEvent,"[""agreement""]",,"[{""kind"":""action"",""type"":""proposal"",""piece"":""The second one will work."",""refer"":""ActionIntensionConstraint"",""refers"":""outside"",""where"":""context"",""word"":null,""candidates"":[""one""],""antecedent"":""Does one of these work?"",""antecedent_turn"":1,""antecedent_by"":""salience: the last agent message"",""distance"":""previous-turn""}]","{""lispress"":""(Yield :output (Execute :intension (ChooseCreateEvent :index #(Number 2) :intension (refer (ActionIntensionConstraint)))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+good,a702da0a-d44c-4f82-882f-86fd852153ed#4,"Okay, that's a good thing because I'd like to add ""Pick Up Zip Car for So Cal Trip"" to Wednesday at 3pm.
+
+response: Is this good?
+
+yes
+
+response: I've put that on your calendar.
+
+Add event Drop off zip car to my schedule for Sunday at 3 pm.
+
+response: How's this?",train,ConfirmAndReturnAction,"[""agreement""]",,,"{""lispress"":""(Yield :output (Execute :intension (ConfirmAndReturnAction)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Leave that schedule open until 4PM,a702da0a-d44c-4f82-882f-86fd852153ed#5,"yes
+
+response: I've put that on your calendar.
+
+Add event Drop off zip car to my schedule for Sunday at 3 pm.
+
+response: How's this?
+
+good
+
+response: I've put that on your calendar.",train,other,,,,"{""lispress"":""(FenceOther)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Create meeting with John on Monday at 8am.,b047eca9-de58-4bb9-8d9a-9a50d5a4c0e9#0,,train,CreateCommitEventWrapper,"[""task""]","[{""role"":""accompanier"",""text"":""John"",""start"":20,""end"":24,""slot"":"":attendees"",""value_kind"":""PersonName""},{""role"":""time"",""text"":""Monday"",""start"":28,""end"":34,""slot"":"":start"",""value_kind"":""DayOfWeek""},{""role"":""time"",""text"":""8"",""start"":38,""end"":39,""slot"":"":start"",""value_kind"":""Number""}]","[{""kind"":""name"",""type"":""person"",""piece"":""Create meeting with John on Monday at 8am."",""refer"":""extensionConstraint/RecipientWithNameLike"",""refers"":""outside"",""where"":""contacts"",""word"":""John"",""start"":20,""end"":24,""antecedent"":null}]","{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :attendees (AttendeeListHasRecipient :recipient (Execute :intension (refer (extensionConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""John\"")))))) :start (?= (DateAtTimeWithDefaults :date (NextDOW :dow #(DayOfWeek \""MONDAY\"")) :time (NumberAM :number #(Number 8))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+It will be until (;30.,b047eca9-de58-4bb9-8d9a-9a50d5a4c0e9#1,"Create meeting with John on Monday at 8am.
+
+response: Is this good?",train,other,,,,"{""lispress"":""(FenceSpecify)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+"Sorry, make it go to 9:30",b047eca9-de58-4bb9-8d9a-9a50d5a4c0e9#2,"Create meeting with John on Monday at 8am.
+
+response: Is this good?
+
+It will be until (;30.
+
+response: Could you be more specific with your request?",train,ReviseConstraint,"[""correction""]","[{""role"":""time"",""text"":""9"",""start"":21,""end"":22,""slot"":"":end"",""value_kind"":""Number""},{""role"":""time"",""text"":""30"",""start"":23,""end"":25,""slot"":"":end"",""value_kind"":""Number""}]",,"{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (Constraint[Event] :end (Constraint[DateTime] :time (?= (HourMinuteAm :hours #(Number 9) :minutes #(Number 30.0))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":false}}"
+Change the time on my meeting with John to end at 9 am.,b047eca9-de58-4bb9-8d9a-9a50d5a4c0e9#3,"Create meeting with John on Monday at 8am.
+
+response: Is this good?
+
+It will be until (;30.
+
+response: Could you be more specific with your request?
+
+Sorry, make it go to 9:30
+
+response: How's this?",train,ReviseConstraint,"[""correction""]","[{""role"":""time"",""text"":""9"",""start"":50,""end"":51,""slot"":"":end"",""value_kind"":""Number""}]",,"{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (Constraint[Event] :end (Constraint[DateTime] :time (?= (NumberAM :number #(Number 9))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Then please change my meeting so it ends at 9am.,b047eca9-de58-4bb9-8d9a-9a50d5a4c0e9#4,"It will be until (;30.
+
+response: Could you be more specific with your request?
+
+Sorry, make it go to 9:30
+
+response: How's this?
+
+Change the time on my meeting with John to end at 9 am.
+
+response: Is this what you're looking for?",train,ReviseConstraint,"[""correction""]","[{""role"":""time"",""text"":""9"",""start"":44,""end"":45,""slot"":"":end"",""value_kind"":""Number""}]",,"{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (Constraint[Event] :end (Constraint[DateTime] :time (?= (NumberAM :number #(Number 9))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":false}}"
+Please update my meeting with Han to 5 pm.,eef0fb4d-c97d-4167-832a-5591d9d3b050#0,,train,UpdateCommitEventWrapper,"[""task""]","[{""role"":""accompanier"",""text"":""Han"",""start"":30,""end"":33,""slot"":"":attendees"",""value_kind"":""PersonName""},{""role"":""time"",""text"":""5"",""start"":37,""end"":38,""slot"":"":start"",""value_kind"":""Number""}]",,"{""lispress"":""(Yield :output (UpdateCommitEventWrapper :event (UpdatePreflightEventWrapper :id (:id (singleton (:results (FindEventWrapperWithDefaults :constraint (Constraint[Event] :attendees (AttendeeListHasRecipientConstraint :recipientConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""Han\"")))))))) :update (Constraint[Event] :start (Constraint[DateTime] :time (?= (NumberPM :number #(Number 5))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+I need to create an event for tomorrow at 1 pm that says lunch with mom,c0694477-545b-4f2c-941b-e044a075606b#0,,train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""tomorrow"",""start"":30,""end"":38,""slot"":""Tomorrow"",""value_kind"":""call""},{""role"":""time"",""text"":""1"",""start"":42,""end"":43,""slot"":"":start"",""value_kind"":""Number""},{""role"":""theme"",""text"":""lunch with mom"",""start"":57,""end"":71,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (?= (DateAtTimeWithDefaults :date (Tomorrow) :time (NumberPM :number #(Number 1)))) :subject (?= #(String \""lunch with mom\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+"Yes, that looks idea",c0694477-545b-4f2c-941b-e044a075606b#1,"I need to create an event for tomorrow at 1 pm that says lunch with mom
+
+response: Is this good?",train,ConfirmAndReturnAction,"[""agreement""]",,,"{""lispress"":""(Yield :output (Execute :intension (ConfirmAndReturnAction)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Make it earlier in the day please,c0694477-545b-4f2c-941b-e044a075606b#2,"I need to create an event for tomorrow at 1 pm that says lunch with mom
+
+response: Is this good?
+
+Yes, that looks idea
+
+response: I've put that on your calendar.",train,UpdateCommitEventWrapper,"[""task""]",,"[{""kind"":""reference"",""type"":""event"",""piece"":""Make it earlier in the day please"",""refer"":""extensionConstraint/Constraint[Event]"",""refers"":""outside"",""where"":""context"",""word"":""it"",""n"":1,""start"":5,""end"":7,""word_by"":""the one anaphoric word of the turn"",""antecedent"":""Is this good?"",""antecedent_turn"":3,""antecedent_by"":""salience: the last agent message that described an entity"",""distance"":""earlier-turn""},{""kind"":""refer"",""type"":""andConstraint"",""piece"":""Make it earlier in the day please"",""refer"":""andConstraint"",""refers"":""outside"",""where"":""context"",""word"":null,""candidates"":[""it""],""antecedent"":""Is this good?"",""antecedent_turn"":3,""antecedent_by"":""salience: the last agent message that described an entity"",""distance"":""earlier-turn""}]","{""lispress"":""(Yield :output (UpdateCommitEventWrapper :event (UpdatePreflightEventWrapper :id (:id (Execute :intension (refer (extensionConstraint (Constraint[Event]))))) :update (Constraint[Event] :start (Constraint[DateTime] :time (?< (Execute :intension (refer (andConstraint (roleConstraint (append #(List[Path] []) #(Path \""start\""))) (extensionConstraint (Constraint[Time])))))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":false}}"
+I like the earlier one first.,c0694477-545b-4f2c-941b-e044a075606b#3,"I need to create an event for tomorrow at 1 pm that says lunch with mom
+
+response: Is this good?
+
+Yes, that looks idea
+
+response: I've put that on your calendar.
+
+Make it earlier in the day please
+
+response: Does one of these work?",train,other,,,"[{""kind"":""action"",""type"":""proposal"",""piece"":""I like the earlier one first."",""refer"":""ActionIntensionConstraint"",""refers"":""outside"",""where"":""context"",""word"":null,""candidates"":[""one""],""antecedent"":""Does one of these work?"",""antecedent_turn"":1,""antecedent_by"":""salience: the last agent message"",""distance"":""previous-turn""}]","{""lispress"":""(Yield :output (Execute :intension (ChooseUpdateEvent :index (Earliest) :intension (refer (ActionIntensionConstraint)))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+You can't create the earlier one at 10am?,c0694477-545b-4f2c-941b-e044a075606b#4,"Yes, that looks idea
+
+response: I've put that on your calendar.
+
+Make it earlier in the day please
+
+response: Does one of these work?
+
+I like the earlier one first.
+
+response: I've changed ""lunch with mom"" to be tomorrow at 10:00.",train,ReviseConstraint,"[""correction""]","[{""role"":""time"",""text"":""10"",""start"":36,""end"":38,""slot"":"":start"",""value_kind"":""Number""}]",,"{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (UpdateEventIntensionConstraint) :new (Constraint[Event] :start (Constraint[DateTime] :time (?= (NumberAM :number #(Number 10.0))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":false}}"
+Is there anything friday?,b400fcd6-c33d-4b41-aa35-8f6840a4ad1b#0,,train,FindEventWrapperWithDefaults,"[""query""]",,,"{""lispress"":""(Yield :output (> (size (:results (FindEventWrapperWithDefaults :constraint (EventOnDate :date (NextDOW :dow # (DayOfWeek \""FRIDAY\"")) :event (Constraint[Event]))))) #(Number 0)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+what about on Monday?,b400fcd6-c33d-4b41-aa35-8f6840a4ad1b#1,"Is there anything friday?
+
+response: No, I didn't find any events on Friday.",train,ReviseConstraint,"[""correction""]","[{""role"":""time"",""text"":""Monday"",""start"":14,""end"":20,""slot"":"":date"",""value_kind"":""DayOfWeek""}]",,"{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (EventOnDate :date (NextDOW :dow #(DayOfWeek \""MONDAY\"")) :event (Constraint[Event])))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Which building will that be located at?,b400fcd6-c33d-4b41-aa35-8f6840a4ad1b#2,"Is there anything friday?
+
+response: No, I didn't find any events on Friday.
+
+what about on Monday?
+
+response: Yes, I found one event on Monday the 22nd. It's ""Appointment"" from 2:00 to 2:30 AM.",train,other,,,"[{""kind"":""reference"",""type"":""event"",""piece"":""Which building will that be located at?"",""refer"":""extensionConstraint/Constraint[Event]"",""refers"":""outside"",""where"":""session"",""word"":""that"",""n"":1,""start"":20,""end"":24,""word_by"":""the one anaphoric word of the turn"",""antecedent"":null,""antecedent_turn"":null,""antecedent_by"":""salience: the last agent message that described an entity"",""distance"":""unknown""}]","{""lispress"":""(Yield :output (:location (Execute :intension (refer (extensionConstraint (Constraint[Event]))))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+reject the general meeting today noon,4aa17a8a-fe92-462b-9171-d0e00c783ff4#0,,train,FindEventWrapperWithDefaults,"[""query""]","[{""role"":""time"",""text"":""today"",""start"":27,""end"":32,""slot"":""Today"",""value_kind"":""call""},{""role"":""time"",""text"":""noon"",""start"":33,""end"":37,""slot"":""Noon"",""value_kind"":""call""}]",,"{""lispress"":""(Yield :output (EventAttendance :event (singleton (:results (FindEventWrapperWithDefaults :constraint (EventOnDate :date (Today) :event (EventAtTime :event (Constraint[Event] :subject (?~= # (String \""general meeting\""))) :time (Noon)))))) :response #(ResponseStatusType \""Declined\"")))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Please cancel any meetings I have today.,4aa17a8a-fe92-462b-9171-d0e00c783ff4#1,"reject the general meeting today noon
+
+response: I didn't find any events matching ""general meeting"".",train,other,,,,"{""lispress"":""(FenceMultiAction)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Please cancel my next meeting today.,4aa17a8a-fe92-462b-9171-d0e00c783ff4#2,"reject the general meeting today noon
+
+response: I didn't find any events matching ""general meeting"".
+
+Please cancel any meetings I have today.
+
+response: I can only do one action at a time. If you separate your requests, I can help you.",train,DeleteCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""today"",""start"":30,""end"":35,""slot"":""Today"",""value_kind"":""call""}]",,"{""lispress"":""(Yield :output (DeleteCommitEventWrapper :event (DeletePreflightEventWrapper :id (:id (FindNumNextEvent :constraint (EventOnDate :date (Today) :event (Constraint[Event])) :number #(Number 1))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+can you make a new event for tomorrow.,4aa17a8a-fe92-462b-9171-d0e00c783ff4#3,"reject the general meeting today noon
+
+response: I didn't find any events matching ""general meeting"".
+
+Please cancel any meetings I have today.
+
+response: I can only do one action at a time. If you separate your requests, I can help you.
+
+Please cancel my next meeting today.
+
+response: I didn't find any events.",train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""tomorrow"",""start"":29,""end"":37,""slot"":""Tomorrow"",""value_kind"":""call""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (Constraint[DateTime] :date (?= (Tomorrow)))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+when is my next appointment,4aa17a8a-fe92-462b-9171-d0e00c783ff4#4,"Please cancel any meetings I have today.
+
+response: I can only do one action at a time. If you separate your requests, I can help you.
+
+Please cancel my next meeting today.
+
+response: I didn't find any events.
+
+can you make a new event for tomorrow.
+
+response: Does one of these work?",train,FindNumNextEvent,"[""query""]",,,"{""lispress"":""(Yield :output (:start (FindNumNextEvent :constraint (Constraint[Event]) :number #(Number 1))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+I forgot what day of the week it is.,1dc206b5-477a-4a84-9b63-b33e7d83400f#0,,train,other,,,,"{""lispress"":""(Yield :output (:dayOfWeek (Today)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+ohh,bc4f1c25-24ca-4e62-8108-d0a0153b8205#4,"Create an event for shopping on Saturday at 3:00 PM.
+
+response: I've put that on your calendar. Your status is set to Busy.
+
+Make it an hour.
+
+response: Your shopping has been updated to an hour.
+
+No, two hours.
+
+response: Your shopping has been updated to 2 hours.",train,PleasantryAnythingElseCombined,"[""expressive""]",,,"{""lispress"":""(PleasantryAnythingElseCombined)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+What events do I have with Simon?,209a62d4-6553-4e8e-bf51-6b8d353eef7b#1,"OK
+
+response: I can help you with your calendar.",train,FindEventWrapperWithDefaults,"[""query""]","[{""role"":""accompanier"",""text"":""Simon"",""start"":27,""end"":32,""slot"":"":attendees"",""value_kind"":""PersonName""}]",,"{""lispress"":""(Yield :output (FindEventWrapperWithDefaults :constraint (Constraint[Event] :attendees (AttendeeListHasRecipientConstraint :recipientConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""Simon\""))))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+What about in october?,209a62d4-6553-4e8e-bf51-6b8d353eef7b#2,"OK
+
+response: I can help you with your calendar.
+
+What events do I have with Simon?
+
+response: I found 3 events with Simon on your calendar.",train,ReviseConstraint,"[""correction""]","[{""role"":""time"",""text"":""october"",""start"":14,""end"":21,""slot"":"":range"",""value_kind"":""Month""}]",,"{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (EventDuringRange :event (Constraint[Event]) :range (FullMonthofMonth :month #(Month \""OCTOBER\""))))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+What meetings do I have with James as well?,209a62d4-6553-4e8e-bf51-6b8d353eef7b#3,"OK
+
+response: I can help you with your calendar.
+
+What events do I have with Simon?
+
+response: I found 3 events with Simon on your calendar.
+
+What about in october?
+
+response: I found 1 event with Simon in October. It's a ""Meeting with Simon and Damon Straeter"" on October 14th from 12:00 to 12:30 PM.",train,FindEventWrapperWithDefaults,"[""query""]","[{""role"":""accompanier"",""text"":""James"",""start"":29,""end"":34,""slot"":"":attendees"",""value_kind"":""PersonName""}]",,"{""lispress"":""(Yield :output (FindEventWrapperWithDefaults :constraint (Constraint[Event] :attendees (AttendeeListHasRecipientConstraint :recipientConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""James\""))))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+ok I finished then,209a62d4-6553-4e8e-bf51-6b8d353eef7b#4,"What events do I have with Simon?
+
+response: I found 3 events with Simon on your calendar.
+
+What about in october?
+
+response: I found 1 event with Simon in October. It's a ""Meeting with Simon and Damon Straeter"" on October 14th from 12:00 to 12:30 PM.
+
+What meetings do I have with James as well?
+
+response: I didn't find any events with James on your calendar.",train,PleasantryAnythingElseCombined,"[""expressive""]",,,"{""lispress"":""(PleasantryAnythingElseCombined)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Change my meeting on Friday to next Monday.,8a0cd7f4-0b15-413e-b3d0-ed157ee98898#1,"Delete my 11 am meeting on Wednesday.
+
+response: I can only do one action at a time. If you separate your requests, I can help you.",train,UpdateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""Friday"",""start"":21,""end"":27,""slot"":"":date"",""value_kind"":""DayOfWeek""},{""role"":""time"",""text"":""Monday"",""start"":36,""end"":42,""slot"":"":start"",""value_kind"":""DayOfWeek""}]",,"{""lispress"":""(let (x0 (singleton (:results (FindEventWrapperWithDefaults :constraint (EventOnDate :date (NextDOW :dow #(DayOfWeek \""FRIDAY\"")) :event (Constraint[Event])))))) (Yield :output (UpdateCommitEventWrapper :event (UpdatePreflightEventWrapper :id (:id x0) :update (Constraint[Event] :start (Constraint[DateTime] :date (?= (ClosestDayOfWeek :date (:date (:start x0)) :dow #(DayOfWeek \""MONDAY\"")))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+"Hi, can you move the meeting I have set up with Nathaniel on Tuesday at 4:30 pm to Friday at 3 pm?",397cd562-e85e-45cd-97d0-ad239b056936#0,,train,UpdateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""Tuesday"",""start"":61,""end"":68,""slot"":"":dateTime"",""value_kind"":""DayOfWeek""},{""role"":""time"",""text"":""4"",""start"":72,""end"":73,""slot"":"":dateTime"",""value_kind"":""Number""},{""role"":""time"",""text"":""30"",""start"":74,""end"":76,""slot"":"":dateTime"",""value_kind"":""Number""},{""role"":""accompanier"",""text"":""Nathaniel"",""start"":48,""end"":57,""slot"":"":attendees"",""value_kind"":""PersonName""},{""role"":""time"",""text"":""Friday"",""start"":83,""end"":89,""slot"":"":start"",""value_kind"":""DayOfWeek""},{""role"":""time"",""text"":""3"",""start"":93,""end"":94,""slot"":"":start"",""value_kind"":""Number""}]",,"{""lispress"":""(let (x0 (singleton (:results (FindEventWrapperWithDefaults :constraint (EventOnDateTime :dateTime (DateAtTimeWithDefaults :date (NextDOW :dow #(DayOfWeek \""TUESDAY\"")) :time (HourMinutePm :hours #(Number 4) :minutes #(Number 30.0))) :event (Constraint[Event] :attendees (AttendeeListHasRecipientConstraint :recipientConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""Nathaniel\""))))))))) (Yield :output (UpdateCommitEventWrapper :event (UpdatePreflightEventWrapper :id (:id x0) :update (Constraint[Event] :start (?= (DateAtTimeWithDefaults :date (ClosestDayOfWeek :date (:date (:start x0)) :dow #(DayOfWeek \""FRIDAY\"")) :time (NumberPM :number #(Number 3)))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+yes. Please add the location of Nathaniel's office,397cd562-e85e-45cd-97d0-ad239b056936#1,"Hi, can you move the meeting I have set up with Nathaniel on Tuesday at 4:30 pm to Friday at 3 pm?
+
+response: How is this?",train,ReviseConstraint,"[""correction""]","[{""role"":""location"",""text"":""Nathaniel's office"",""start"":32,""end"":50,""slot"":"":location"",""value_kind"":""LocationKeyphrase""}]",,"{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (UpdateEventIntensionConstraint) :new (Constraint[Event] :location (?= #(LocationKeyphrase \""Nathaniel's office\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+What events did I have last weekend?,424c84ec-1720-47d4-9816-a11559ef86f0#0,,train,other,,,,"{""lispress"":""(FenceDateTime)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Check all the events i had last weekend,424c84ec-1720-47d4-9816-a11559ef86f0#1,"What events did I have last weekend?
+
+response: Sorry I can't help you with that yet.",train,FindEventWrapperWithDefaults,"[""query""]",,,"{""lispress"":""(Yield :output (FindEventWrapperWithDefaults :constraint (EventDuringRange :event (Constraint[Event]) :range (LastWeekNew))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Add jennifer to this event,424c84ec-1720-47d4-9816-a11559ef86f0#2,"What events did I have last weekend?
+
+response: Sorry I can't help you with that yet.
+
+Check all the events i had last weekend
+
+response: I found 2 events between Sunday the 7th and Saturday the 13th.",train,UpdateCommitEventWrapper,"[""task""]","[{""role"":""accompanier"",""text"":""jennifer"",""start"":4,""end"":12,""slot"":"":attendees"",""value_kind"":""PersonName""}]","[{""kind"":""reference"",""type"":""event"",""piece"":""Add jennifer to this event"",""refer"":""extensionConstraint/Constraint[Event]"",""refers"":""outside"",""where"":""context"",""word"":""this"",""n"":1,""start"":16,""end"":20,""word_by"":""the one anaphoric word of the turn"",""antecedent"":""Sorry I can't help you with that yet."",""antecedent_turn"":3,""antecedent_by"":""salience: the last agent message that described an entity"",""distance"":""earlier-turn""},{""kind"":""name"",""type"":""person"",""piece"":""Add jennifer to this event"",""refer"":""extensionConstraint/RecipientWithNameLike"",""refers"":""outside"",""where"":""contacts"",""word"":""jennifer"",""start"":4,""end"":12,""antecedent"":null}]","{""lispress"":""(Yield :output (UpdateCommitEventWrapper :event (UpdatePreflightEventWrapper :id (:id (Execute :intension (refer (extensionConstraint (Constraint[Event]))))) :update (Constraint[Event] :attendees (AttendeeListHasRecipient :recipient (Execute :intension (refer (extensionConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""jennifer\""))))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+"Yes, please remind me of the event.",424c84ec-1720-47d4-9816-a11559ef86f0#3,"What events did I have last weekend?
+
+response: Sorry I can't help you with that yet.
+
+Check all the events i had last weekend
+
+response: I found 2 events between Sunday the 7th and Saturday the 13th.
+
+Add jennifer to this event
+
+response: Does this look right?",train,ConfirmAndReturnAction,"[""agreement""]",,,"{""lispress"":""(do (Yield :output (Execute :intension (ConfirmAndReturnAction))) (FenceReminder))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Is the party at 8:00 PM?,65be8e43-c750-41de-adbe-75a6aaf8909e#0,,train,FindEventWrapperWithDefaults,"[""query""]",,,"{""lispress"":""(Yield :output (> (size (:results (FindEventWrapperWithDefaults :constraint (EventOnDateTime :dateTime (NextTime :time (NumberPM :number # (Number 8))) :event (Constraint[Event] :subject (?~= # (String \""party\""))))))) #(Number 0)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+"OK, thank you.",65be8e43-c750-41de-adbe-75a6aaf8909e#1,"Is the party at 8:00 PM?
+
+response: Yes, I found 1 event named ""party"" today at 8:00 PM. It's from 7:00 to 10:00 PM.",train,PleasantryAnythingElseCombined,"[""expressive""]",,,"{""lispress"":""(PleasantryAnythingElseCombined)"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Schedule drinks tonight at 6,22cf590b-d149-4525-92ac-47bcce1a0a0f#0,,train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""6"",""start"":27,""end"":28,""slot"":"":start"",""value_kind"":""Number""},{""role"":""theme"",""text"":""drinks"",""start"":9,""end"":15,""slot"":"":subject"",""value_kind"":""String""}]",,"{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :start (?= (DateAtTimeWithDefaults :date (Today) :time (NumberPM :number #(Number 6)))) :subject (?= #(String \""drinks\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+"Add Leonoire, and make it at Currant Bistro.",22cf590b-d149-4525-92ac-47bcce1a0a0f#1,"Schedule drinks tonight at 6
+
+response: Is this good?",train,ReviseConstraint,"[""correction""]","[{""role"":""accompanier"",""text"":""Leonoire"",""start"":4,""end"":12,""slot"":"":attendees"",""value_kind"":""PersonName""},{""role"":""location"",""text"":""Currant Bistro"",""start"":29,""end"":43,""slot"":"":location"",""value_kind"":""LocationKeyphrase""}]","[{""kind"":""name"",""type"":""person"",""piece"":""Add Leonoire, and make it at Currant Bistro."",""refer"":""extensionConstraint/RecipientWithNameLike"",""refers"":""outside"",""where"":""contacts"",""word"":""Leonoire"",""start"":4,""end"":12,""antecedent"":null}]","{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (Constraint[Event] :attendees (AttendeeListHasRecipient :recipient (Execute :intension (refer (extensionConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""Leonoire\"")))))) :location (?= #(LocationKeyphrase \""Currant Bistro\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+"Can you add Erin as well, but change the location to Applebee's.",22cf590b-d149-4525-92ac-47bcce1a0a0f#2,"Schedule drinks tonight at 6
+
+response: Is this good?
+
+Add Leonoire, and make it at Currant Bistro.
+
+response: How's this?",train,ReviseConstraint,"[""correction""]","[{""role"":""accompanier"",""text"":""Erin"",""start"":12,""end"":16,""slot"":"":attendees"",""value_kind"":""PersonName""},{""role"":""location"",""text"":""Applebee's"",""start"":53,""end"":63,""slot"":"":location"",""value_kind"":""LocationKeyphrase""}]","[{""kind"":""name"",""type"":""person"",""piece"":""Can you add Erin as well, but change the location to Applebee's."",""refer"":""extensionConstraint/RecipientWithNameLike"",""refers"":""outside"",""where"":""contacts"",""word"":""Erin"",""start"":12,""end"":16,""antecedent"":null}]","{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (Constraint[Event] :attendees (AttendeeListHasRecipient :recipient (Execute :intension (refer (extensionConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""Erin\"")))))) :location (?= #(LocationKeyphrase \""Applebee's\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Yes it is.,22cf590b-d149-4525-92ac-47bcce1a0a0f#3,"Schedule drinks tonight at 6
+
+response: Is this good?
+
+Add Leonoire, and make it at Currant Bistro.
+
+response: How's this?
+
+Can you add Erin as well, but change the location to Applebee's.
+
+response: Is this what you're looking for?",train,ConfirmAndReturnAction,"[""agreement""]",,,"{""lispress"":""(Yield :output (Execute :intension (ConfirmAndReturnAction)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+What's on my agenda?,48c571d2-95ea-4cb5-8fc8-c11c1237f9dc#0,,train,FindEventWrapperWithDefaults,"[""query""]",,,"{""lispress"":""(Yield :output (FindEventWrapperWithDefaults :constraint (Constraint[Event])))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Great thanks a lot!,32e53c78-4c7e-4403-9c18-4b946dce2c01#4,"ok
+
+response: Let me know if there's anything else I can help you with.
+
+Can you tell me what the weather will be like for my visit to Oatland Island Wildlife Center on Wednesday at 10 AM?
+
+response: Sorry, I can't handle that yet.
+
+I'm going to visit the Louvre on Friday at 9 am.
+
+response: Is this good?",train,ConfirmAndReturnAction,"[""agreement""]",,,"{""lispress"":""(Yield :output (Execute :intension (ConfirmAndReturnAction)))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Create an event with going to park with Sam on Sunday from 1 to 4 pm.,a4b96f85-8d6e-4674-98d9-fe2ced32aa54#0,,train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""Sunday"",""start"":47,""end"":53,""slot"":"":date"",""value_kind"":""DayOfWeek""},{""role"":""time"",""text"":""1"",""start"":59,""end"":60,""slot"":"":time"",""value_kind"":""Number""},{""role"":""accompanier"",""text"":""Sam"",""start"":40,""end"":43,""slot"":"":attendees"",""value_kind"":""PersonName""},{""role"":""time"",""text"":""4"",""start"":64,""end"":65,""slot"":"":end"",""value_kind"":""Number""},{""role"":""theme"",""text"":""going to park"",""start"":21,""end"":34,""slot"":"":subject"",""value_kind"":""String""}]","[{""kind"":""name"",""type"":""person"",""piece"":""Create an event with going to park with Sam on Sunday from 1 to 4 pm."",""refer"":""extensionConstraint/RecipientWithNameLike"",""refers"":""outside"",""where"":""contacts"",""word"":""Sam"",""start"":40,""end"":43,""antecedent"":null}]","{""lispress"":""(let (x0 (DateAtTimeWithDefaults :date (NextDOW :dow #(DayOfWeek \""SUNDAY\"")) :time (NumberPM :number #(Number 1)))) (Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :attendees (AttendeeListHasRecipient :recipient (Execute :intension (refer (extensionConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""Sam\"")))))) :end (?= (TimeAfterDateTime :dateTime x0 :time (NumberPM :number #(Number 4)))) :start (?= x0) :subject (?= #(String \""going to park\"")))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Mark me as away from the office March 3rd 1-4pm.,a4b96f85-8d6e-4674-98d9-fe2ced32aa54#2,"Create an event with going to park with Sam on Sunday from 1 to 4 pm.
+
+response: Is this good?
+
+Yes that looks right.
+
+response: I've put that on your calendar.",train,CreateCommitEventWrapper,"[""task""]","[{""role"":""time"",""text"":""3"",""start"":38,""end"":39,""slot"":"":date"",""value_kind"":""Number""},{""role"":""time"",""text"":""March"",""start"":32,""end"":37,""slot"":"":date"",""value_kind"":""Month""},{""role"":""time"",""text"":""1"",""start"":42,""end"":43,""slot"":"":time"",""value_kind"":""Number""},{""role"":""time"",""text"":""4"",""start"":44,""end"":45,""slot"":"":end"",""value_kind"":""Number""}]",,"{""lispress"":""(let (x0 (DateAtTimeWithDefaults :date (MD :day #(Number 3) :month #(Month \""MARCH\"")) :time (NumberPM :number #(Number 1)))) (Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :end (?= (TimeAfterDateTime :dateTime x0 :time (NumberPM :number #(Number 4)))) :showAs (?= #(ShowAsStatus \""OutOfOffice\"")) :start (?= x0))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Who is John's Boss,5465e833-cc9a-4b7c-ade1-183b2c9736b2#0,,train,FindManager,"[""query""]","[{""role"":""possessor"",""text"":""John"",""start"":7,""end"":11,""slot"":""FindManager"",""value_kind"":""PersonName""}]","[{""kind"":""name"",""type"":""person"",""piece"":""Who is John's Boss"",""refer"":""extensionConstraint/RecipientWithNameLike"",""refers"":""outside"",""where"":""contacts"",""word"":""John"",""start"":7,""end"":11,""antecedent"":null}]","{""lispress"":""(Yield :output (FindManager :recipient (Execute :intension (refer (extensionConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""John\"")))))))"",""program_execution_oracle"":{""has_exception"":false,""refer_are_correct"":true}}"
+Schedule Team Exercise with Billie for July 24th at 1 PM.,5465e833-cc9a-4b7c-ade1-183b2c9736b2#1,"Who is John's Boss
+
+response: John's manager is Dan Schoffel.",train,CreateCommitEventWrapper,"[""task""]","[{""role"":""accompanier"",""text"":""Billie"",""start"":28,""end"":34,""slot"":"":attendees"",""value_kind"":""PersonName""},{""role"":""time"",""text"":""24"",""start"":44,""end"":46,""slot"":"":start"",""value_kind"":""Number""},{""role"":""time"",""text"":""July"",""start"":39,""end"":43,""slot"":"":start"",""value_kind"":""Month""},{""role"":""time"",""text"":""1"",""start"":52,""end"":53,""slot"":"":start"",""value_kind"":""Number""},{""role"":""theme"",""text"":""Team Exercise"",""start"":9,""end"":22,""slot"":"":subject"",""value_kind"":""String""}]","[{""kind"":""name"",""type"":""person"",""piece"":""Schedule Team Exercise with Billie for July 24th at 1 PM."",""refer"":""extensionConstraint/RecipientWithNameLike"",""refers"":""outside"",""where"":""contacts"",""word"":""Billie"",""start"":28,""end"":34,""antecedent"":null}]","{""lispress"":""(Yield :output (CreateCommitEventWrapper :event (CreatePreflightEventWrapper :constraint (Constraint[Event] :attendees (AttendeeListHasRecipient :recipient (Execute :intension (refer (extensionConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""Billie\"")))))) :start (?= (DateAtTimeWithDefaults :date (MD :day #(Number 24) :month #(Month \""JULY\"")) :time (NumberPM :number #(Number 1)))) :subject (?= #(String \""Team Exercise\""))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"
+Yes. Please include Dan too.,5465e833-cc9a-4b7c-ade1-183b2c9736b2#2,"Who is John's Boss
+
+response: John's manager is Dan Schoffel.
+
+Schedule Team Exercise with Billie for July 24th at 1 PM.
+
+response: Is this good?",train,ReviseConstraint,"[""correction""]","[{""role"":""accompanier"",""text"":""Dan"",""start"":20,""end"":23,""slot"":"":attendees"",""value_kind"":""PersonName""}]","[{""kind"":""name"",""type"":""person"",""piece"":""Yes. Please include Dan too."",""refer"":""extensionConstraint/RecipientWithNameLike"",""refers"":""outside"",""where"":""contacts"",""word"":""Dan"",""start"":20,""end"":23,""antecedent"":null}]","{""lispress"":""(Yield :output (Execute :intension (ReviseConstraint :rootLocation (roleConstraint #(Path \""output\"")) :oldLocation (Constraint[Constraint[Event]]) :new (Constraint[Event] :attendees (AttendeeListHasRecipient :recipient (Execute :intension (refer (extensionConstraint (RecipientWithNameLike :constraint (Constraint[Recipient]) :name #(PersonName \""Dan\""))))))))))"",""program_execution_oracle"":{""has_exception"":true,""refer_are_correct"":true}}"

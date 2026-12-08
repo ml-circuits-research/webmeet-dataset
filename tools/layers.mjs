@@ -18,6 +18,8 @@
 //          - syntax/eval/real-turns: no real turn is a text of syntax/train/;
 //          - semantic-goal/eval: no input of it is an input of semantic-goal/train/; no input of semantic-goal/eval/fresh
 //            is a message of syntax/train/ either;
+//          - corpus-annotations/eval: no input of it is, up to case, spaces and punctuation, an input of
+//            corpus-annotations/train/, a message of syntax/train/ or legacy/semantic/, or an input of semantic-goal/train/;
 //          - every folder named eval is one of those above, and the only folder named legacy is the top-level legacy/
 //            (legacy data never reaches training).
 //       Prints every problem and exits with 1 when there is one.
@@ -158,8 +160,12 @@ function check() {
   for (const [text, file] of sgEval) if (sgTrain.has(text)) problems.push(`${relative(root, file)}: an input (held out) is also an input of ${relative(root, sgTrain.get(text))}`)
   // semantic-goal/eval/fresh: texts that never reached any of our data, so no input is a syntax training message either
   for (const [text, file] of inputs(join(SG.eval, 'fresh'))) if (seen.has(text)) problems.push(`${relative(root, file)}: an input of the fresh pool is also in ${seen.get(text)}`)
+  // corpus-annotations/eval: the official test splits of the annotated corpora, only texts that are no training text anywhere
+  const CA = {train: join(root, 'corpus-annotations/train'), eval: join(root, 'corpus-annotations/eval')}
+  const caTrained = new Set([...trained, ...inputs(CA.train).map(([t]) => loose(t)), ...[...sgTrain.keys()].map(loose)]), caEval = inputs(CA.eval)
+  for (const [text, file] of caEval) if (caTrained.has(loose(text))) problems.push(`${relative(root, file)}: an input (held out) is also a training text: ${text.slice(0, 60)}`)
   // every folder named eval is one of those checked here: a new one must get its check
-  const known = ['syntax/eval', 'semantic-goal/eval'].map(dir => join(root, dir))
+  const known = ['syntax/eval', 'semantic-goal/eval', 'corpus-annotations/eval'].map(dir => join(root, dir))
   for (const dir of evalDirs(root)) if (!known.includes(dir)) problems.push(`${relative(root, dir)}: a folder named eval that tools/layers.mjs does not check yet`)
   // legacy/ never reaches training (tools/eval-rule.mjs): it is the one folder of that name, at the top, outside every
   // training folder
@@ -168,7 +174,7 @@ function check() {
   for (const problem of problems) console.log(problem)
   console.log(`${done} of ${all} files of legacy/semantic/ have their file in syntax/train/. ${problems.length ? problems.length + ' problems.' : 'Every one mirrors its source: same path, same messages, same order.'}` +
     ` syntax/train/general/: ${general.length} files of the syntax layer only. ${seen.size} distinct messages in syntax/train/.` +
-    ` Held out: syntax/eval/nlu ${nluSeen.size} messages in ${nluFiles.length} files, syntax/eval/real-turns ${turns.length} turns, semantic-goal/eval ${sgEval.length} rows (against ${sgTrain.size} training inputs).`)
+    ` Held out: syntax/eval/nlu ${nluSeen.size} messages in ${nluFiles.length} files, syntax/eval/real-turns ${turns.length} turns, semantic-goal/eval ${sgEval.length} rows (against ${sgTrain.size} training inputs), corpus-annotations/eval ${caEval.length} rows.`)
   if (problems.length) process.exit(1)
 }
 
