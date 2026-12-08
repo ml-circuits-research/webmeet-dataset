@@ -60,7 +60,7 @@ def main():
                         refs.append(e); continue
                     if val[0] == 'call' and any(x[0] == 'call' and x[1] in M['refs'] for x in val[2]):
                         refs.append({'kind': 'given', 'slot': arg, 'piece': text, 'refers': 'outside', 'where': 'context', 'antecedent': None, 'word': None, 'distance': 'unknown'})
-                    role = M['roles'].get(arg)
+                    role = M.get('roles_by_function', {}).get(root[1], {}).get(arg) or M['roles'].get(arg)
                     v = val[1] if val[0] == 'val' else first_value(val[2]) if val[0] == 'call' else None
                     sp = find_span(text, v) if role and v else None
                     if sp: roles.append({'role': role, 'text': text[sp[0]:sp[1]], 'start': sp[0], 'end': sp[1], 'slot': arg})
