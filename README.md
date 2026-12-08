@@ -12,12 +12,13 @@ its circuits; a file holds at most 100 rows.
 | [`syntax/`](syntax/README.md) | The syntax layer: training messages, held-out messages, and the judges' verdicts |
 | `syntax/train/<source>/` | **Training**: 1,319,790 messages. The four WebMeet tabs (`drawing`, `diagram`, `document`, `calendar`: 179,584 messages) and `general/` (public corpora, generated messages, real segments) |
 | `syntax/eval/nlu/` | **Held out**: 16,263 messages of eight public corpora and 263 long texts; the official syntax benchmark draws from it |
-| `syntax/eval/real-turns/` | **Held out**: the 1,600 real user turns the official syntax benchmark reads whole |
+| `syntax/eval/real-turns/` | **Held out**: the 957 real user turns the official syntax benchmark reads (1,600 until 2026-12-08; 643 went to training with their semantic-goal rows) |
 | [`syntax/verdicts/`](syntax/verdicts/README.md) | The verdict cache: every syntax circuit a judge read, right or wrong (256 files, 581 MB) |
 | `syntax/verdicts-provisional/` | How the provisional labels (`pick`) were chosen; the provenance files are local only (1.1 GB, git-ignored) |
 | [`semantic-goal/`](semantic-goal/README.md) | The semantic-goal layer: training rows, the held-out pool, examples, verdicts |
-| `semantic-goal/train/<source>/` | **Training**: 5,638 rows; 1,174 of them are not judged yet (empty `accepted_by`) |
-| `semantic-goal/eval/<source>/` | **Held out**: one pool of 484 rows; the column `origin` says where each row came from |
+| `semantic-goal/train/<source>/` | **Training**: 5,638 rows on 2026-12-07 (1,174 not judged yet: empty `accepted_by`), plus the 760 validated rows of the old eval pool (2026-12-08, column `origin` kept) |
+| [`semantic-goal/eval/fresh/`](semantic-goal/eval/fresh/README.md) | **Held out**: 3,000 real user turns that never reached any of our data (2026-12-08): the pool of the official semantic-goal benchmark |
+| `semantic-goal/eval/<source>/` | **Held out**: 174 open rows of the old pool (nothing validated yet); its 760 validated rows went to `train/` on 2026-12-08 |
 | `semantic-goal/examples/` | 26 hand-written example rows, used in prompts and unit tests |
 | [`semantic-goal/verdicts/`](semantic-goal/verdicts/README.md) | The verdict cache of the goal judges (16 files, 5.9 MB) |
 | `semantic-goal/colab/` | A Colab notebook run by hand: 1,000 held-out turns annotated by the local model (goes to `legacy/` once imported) |
@@ -103,6 +104,7 @@ A **label** is a circuit in a CSV row: `sop` (and the variants `sop2`, `sop3`) i
 | --- | --- |
 | Layout | This map: one `train`/`eval` split per layer, verdict caches in git, no side folders |
 | Syntax labels in `general/` (2026-11-30) | pick 564,050; judge 153,753; written 93,027; agreement 87,422; codex 47,394; plausible 623; the picks are judged, lowest verifier score first |
+| Old eval pools to training (2026-12-08, owner) | The audit of 2026-12-08 found that most of the old semantic-goal eval pool had reached training indirectly; a fresh pool of never-seen texts replaced it (`semantic-goal/eval/fresh/`). The 760 old eval rows with a validated goal moved to `semantic-goal/train/<source>/`; their 643 real turns left `syntax/eval/real-turns/` and their 2,103 pieces with an accepted reading went to `syntax/train/general/real-turns-from-eval/` (soplang-nlu `tools/eval-to-train.mjs`). Copies of these texts in soplang-nlu's official run folders still keep them out of the training builders until that rule is changed |
 | Known leak | 1 message of `syntax/eval/nlu/massive` is also a training message (`layers.mjs check` reports it, with 178 repeated messages and 242 files of `general/` over 100 messages, all older than this layout) |
 
 ## Licence
