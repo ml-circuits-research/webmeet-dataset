@@ -11,7 +11,7 @@ The rows of `corpus-annotations/eval/multiwoz/` (and its other part, if any): ev
 | Citation | Budzianowski et al. 2018. MultiWOZ - A Large-Scale Multi-Domain Wizard-of-Oz Dataset for Task-Oriented Dialogue Modelling. EMNLP 2018. Eric et al. 2020. MultiWOZ 2.1: A Consolidated Multi-Domain Dialogue Dataset with State Corrections and State Tracking Baselines. LREC 2020. |
 | Converter | `tools/corpus-annotations/multiwoz.py`; mapping `corpus-annotations/mappings/multiwoz.json` |
 | Split | testListFile.txt -> eval/; train and valListFile -> train/. |
-| Rows (2026-12-08) | train 63,066, eval 267 |
+| Rows (2026-12-08) | train 63,055, eval 264 |
 
 ## What the source's labels mean (column `original`)
 
@@ -27,4 +27,4 @@ The rows of `corpus-annotations/eval/multiwoz/` (and its other part, if any): ev
 - An unprompted Inform (the criteria of a search) gets no goal type.
 - MultiWOZ 2.3 adds coreference, but its repository states no licence: not used.
 
-Left out by the exclusions (counts of this build): held-out texts said in many dialogues (rows only left out): 36, train: held-out text (left out): 760, test split: text also a training text (left out): 7,104, train: dialogue with a held-out turn (left out): 326, test split: repeated text (left out): 1.
+Left out by the exclusions (counts of this build): held-out texts said in many dialogues (rows only left out): 36, train: held-out text (left out): 762, test split: text also a training text (left out): 7,107, train: dialogue with a held-out turn (left out): 335, test split: repeated text (left out): 1.

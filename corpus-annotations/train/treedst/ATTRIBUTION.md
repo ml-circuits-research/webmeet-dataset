@@ -11,7 +11,7 @@ The rows of `corpus-annotations/train/treedst/` (and its other part, if any): ev
 | Citation | Cheng et al. 2020. Conversational Semantic Parsing for Dialog State Tracking. EMNLP 2020. |
 | Converter | `tools/corpus-annotations/treedst.py`; mapping `corpus-annotations/mappings/treedst.json` |
 | Split | train and dev -> train/; test -> eval/ (only test turns whose text is no training text: most test turns were already imported as syntax training messages, so eval/ is small). |
-| Rows (2026-12-08) | train 139,532, eval 388 |
+| Rows (2026-12-08) | train 139,473, eval 367 |
 
 ## What the source's labels mean (column `original`)
 
@@ -28,4 +28,4 @@ The rows of `corpus-annotations/train/treedst/` (and its other part, if any): ev
 - The input state is sometimes inconsistent (a synthetic corpus): a turn whose state change is only a removal is typed as a correction.
 - A reference has no word in the source; as for SMCalFlow the word is filled only when the turn has one anaphoric word.
 
-Left out by the exclusions (counts of this build): held-out texts said in many dialogues (rows only left out): 29, train: held-out text (left out): 4,880, train: dialogue with a held-out turn (left out): 198, test split: text also a training text (left out): 22,501, test split: repeated text (left out): 8.
+Left out by the exclusions (counts of this build): held-out texts said in many dialogues (rows only left out): 29, train: held-out text (left out): 4,939, train: dialogue with a held-out turn (left out): 198, test split: text also a training text (left out): 22,522, test split: repeated text (left out): 8.

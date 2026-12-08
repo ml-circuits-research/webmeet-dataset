@@ -83,14 +83,14 @@ a context cell there would hold out the earlier turns of the eval dialogues, whi
 
 | Source | Licence | What it annotates | Train rows | Eval rows |
 | --- | --- | --- | ---: | ---: |
-| [`smcalflow`](train/smcalflow/ATTRIBUTION.md) | CC BY-SA 4.0 | Programs (dataflow) per turn: goal types, roles from arguments, `refer` calls (references) | 109,965 | 9,518 |
-| [`treedst`](train/treedst/ATTRIBUTION.md) | CC BY-SA 3.0 | Tree dialogue states and system acts: goal types, answers, corrections, roles, `reference` nodes | 139,532 | 388 |
-| [`multiwoz`](train/multiwoz/ATTRIBUTION.md) | MIT | MultiWOZ 2.1 dialogue acts (user acts written by heuristics) and spans | 63,066 | 267 |
-| [`sgd`](train/sgd/ATTRIBUTION.md) | CC BY-SA 4.0 | Dialogue acts, intents and slot spans | 176,084 | 847 |
-| [`taskmaster`](train/taskmaster/ATTRIBUTION.md) | CC BY 4.0 | Argument spans (no acts) | 262,049 | 0 |
-| [`topv2`](train/topv2/ATTRIBUTION.md) | CC BY-SA 4.0 | Nested intents and slots | 138,853 | 1,990 |
-| [`fb-multilingual-2019`](train/fb-multilingual-2019/ATTRIBUTION.md) | CC BY-SA | Intents, slots, reminder references (English) | 33,347 | 377 |
-| [`presto`](train/presto/ATTRIBUTION.md) | CC BY 4.0 | Function calls, marked corrections, context-inferred arguments (en-US) | 57,160 | 27,481 |
+| [`smcalflow`](train/smcalflow/ATTRIBUTION.md) | CC BY-SA 4.0 | Programs (dataflow) per turn: goal types, roles from arguments, `refer` calls (references) | 109,842 | 9,487 |
+| [`treedst`](train/treedst/ATTRIBUTION.md) | CC BY-SA 3.0 | Tree dialogue states and system acts: goal types, answers, corrections, roles, `reference` nodes | 139,473 | 367 |
+| [`multiwoz`](train/multiwoz/ATTRIBUTION.md) | MIT | MultiWOZ 2.1 dialogue acts (user acts written by heuristics) and spans | 63,055 | 264 |
+| [`sgd`](train/sgd/ATTRIBUTION.md) | CC BY-SA 4.0 | Dialogue acts, intents and slot spans | 176,075 | 840 |
+| [`taskmaster`](train/taskmaster/ATTRIBUTION.md) | CC BY 4.0 | Argument spans (no acts) | 261,968 | 0 |
+| [`topv2`](train/topv2/ATTRIBUTION.md) | CC BY-SA 4.0 | Nested intents and slots | 138,792 | 1,934 |
+| [`fb-multilingual-2019`](train/fb-multilingual-2019/ATTRIBUTION.md) | CC BY-SA | Intents, slots, reminder references (English) | 33,343 | 377 |
+| [`presto`](train/presto/ATTRIBUTION.md) | CC BY 4.0 | Function calls, marked corrections, context-inferred arguments (en-US) | 57,160 | 27,480 |
 | [`clinc150`](train/clinc150/ATTRIBUTION.md) | CC BY 3.0 | One intent of 150 (or out of scope) | 18,309 | 392 |
 | [`nlupp`](train/nlupp/ATTRIBUTION.md) | CC BY 4.0 | Multi-label intent modules and slots | 3,052 | 0 |
 | [`snips-nlu-benchmark`](train/snips-nlu-benchmark/ATTRIBUTION.md) | CC0 1.0 | Intents and slot spans | 13,644 | 53 |
@@ -99,7 +99,7 @@ a context cell there would hold out the earlier turns of the eval dialogues, whi
 | [`litbank`](train/litbank/ATTRIBUTION.md) | CC BY 4.0 | Coreference in 100 public-domain novels (6 entity types) | 8,530 | 0 |
 | [`gap`](train/gap/ATTRIBUTION.md) | Apache-2.0 (snippets from Wikipedia, CC BY-SA) | One pronoun per snippet and two name candidates | 2,454 | 1,998 |
 | [`winogrande`](train/winogrande/ATTRIBUTION.md) | CC BY (dataset; code Apache-2.0) | A blank and two candidates (Winograd schema) | 41,665 | 0 |
-| **All** | | | **1,070,995** | **43,679** |
+| **All** | | | **1,070,647** | **43,527** |
 
 The share-alike sources (CC BY-SA) were already accepted for the syntax layer's texts; their folders here are under
 the same licence.
@@ -108,10 +108,23 @@ the same licence.
 
 | Mapped column | Labels |
 | --- | --- |
-| `goal_types` | query 238,573; task 219,587; answer 93,942; agreement 86,960; expressive 39,514; correction 37,605; disagreement 19,506; opinion 264; acknowledgement 50 (674,035 rows have one) |
-| `roles` | time 317,009; theme 235,577; property 174,070; location 98,940; quantity 50,939; destination 46,044; recipient 35,427; source 32,442; instrument 23,048; accompanier 21,117; duration 9,861; frequency 5,105; cause 3,202; agent 2,605; beneficiary 2,486; possessor 2,279; exception 1,060; most 540 (1,061,731 spans, 2.16 million words, in 683,521 rows) |
-| `refs` | blank 41,665 (same); reference 48,621 (outside 36,500, same 11,858, unknown 263); name 18,485; action 7,298; mention 8,193; definite 3,233; refer 1,308; context-value 963 (108,005 rows have one); 30,822 `reference` entries name their word |
-| `refs` distance | in-piece 55,926; previous sentence 6,172; farther 6,801; previous turn 21,006; earlier turn 6,584; unknown 14,530 |
+| `goal_types` | query 238,539; task 219,526; answer 93,897; agreement 86,904; expressive 39,470; correction 37,598; disagreement 19,504; opinion 264; acknowledgement 50 (673,788 rows have one) |
+| `roles` | time 316,860; theme 235,524; property 174,058; location 98,935; quantity 50,932; destination 46,039; recipient 35,388; source 32,438; instrument 23,048; accompanier 21,112; duration 9,860; frequency 5,103; cause 3,202; agent 2,605; beneficiary 2,475; possessor 2,279; exception 1,060; most 540 (1,061,458 spans, 2.16 million words, in 683,313 rows) |
+| `refs` | blank 41,665 (same); reference 48,614 (outside 36,493, same 11,858, unknown 263); name 18,478; action 7,287; mention 8,193; definite 3,233; refer 1,308; context-value 963 (107,981 rows have one); 29,770 `reference` entries name their word |
+| `refs` distance | in-piece 55,926; previous sentence 6,172; farther 6,801; previous turn 20,995; earlier turn 6,578; unknown 14,529 |
+
+## How good the mapping is (hand check, 2026-12-08)
+
+| Check | Result |
+| --- | --- |
+| 20 random rows of the dialogue and intent sources (40 mapped labels) | 37 of 40 labels right (92.5%); 17 of 20 rows with every mapped label right. Wrong: a TOPv2 alarm name "Thursday" as theme, a PRESTO list label as theme (fixed since: an item is added to a list, destination), an NLU++ "1 nights" as time. Missing, not wrong: 5 rows lack a type the turn has ("Thanks" before a request; an unprompted criterion; a request out of the source's scope) |
+| 12 random SMCalFlow and TreeDST references with a word | The word right in 8 of 12 before the fix of the pairs that do not refer ("is there", "this morning", "one day": `anaphor_skip` in the mappings); the SMCalFlow antecedent is only the agent's last message (salience), a weak label |
+| 10 random GUM and LitBank references | 10 of 10 match the source |
+
+Read the mapped columns as **hints with known noise**: goal types and roles from the source's labels are reliable where
+the source is human-annotated (SGD, TreeDST, SMCalFlow, TOPv2, SNIPS, NLU++, CLINC150, PRESTO, Taskmaster); MultiWOZ 2.1
+user acts were written by heuristics; a reference `word` chosen by `word_by` and an antecedent chosen by
+`antecedent_by` are our guesses, not the source's labels.
 
 ## Rebuilding
 
@@ -129,7 +142,7 @@ source's folders. The mapping tables are data: change a table, run the converter
 
 | Point | What it would change |
 | --- | --- |
-| Test turns already in syntax training (SGD 41,431, TreeDST 22,501, TOPv2 36,719, MultiWOZ 7,104, CLINC150 5,108, the 2019 set 8,238) | Moving them from `syntax/train/general/` to here as `eval/` would give real held-out test sets for the hint heads, at the cost of those syntax training messages |
+| Test turns already in syntax training (SGD 41,439, TreeDST 22,522, TOPv2 36,778, MultiWOZ 7,107, CLINC150 5,108, the 2019 set 8,238; also within the sources that share texts with other sources of this layer) | Moving them from `syntax/train/general/` to here as `eval/` would give real held-out test sets for the hint heads, at the cost of those syntax training messages |
 | GUM genres bio, voyage (CC BY-SA 3.0); conversation, speech, vlog, textbook (no licence stated in the repository) | More coreference, the conversation genre above all |
 | MultiWOZ 2.3 coreference (`lexmen318/MultiWOZ-coref`) | The repository states no licence: not downloaded |
 | WinoGrande `blank` rows | They test a choice between two names, not a pronoun: a reader of `reference` entries should skip them |

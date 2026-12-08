@@ -15,7 +15,7 @@ ROWS_PER_FILE = 100
 GENERIC_DIALOGUES = 3     # see Builder.mark_group_turn
 csv.field_size_limit(1 << 30)
 
-_nonword = re.compile(r'[^\w]+|_+')
+_nonword = re.compile(r'[\W_]+')
 def loose(text):
     """The normal form of the exclusions: NFKC, lower case, letters and digits only, single spaces (as tools/layers.mjs)."""
     return _nonword.sub(' ', unicodedata.normalize('NFKC', str(text)).lower()).strip()
@@ -67,6 +67,15 @@ class Builder:
     def __init__(self, source, turn_texts=None):
         self.source = source
         self.held, self.trained = load_set('held-out.txt'), load_set('trained.txt')
+        # the other sources of this layer, as they stand on disk: their eval inputs are held out, their train inputs are
+        # training texts (so the rule holds across sources whatever the order of the builds)
+        for part, target in (('eval', self.held), ('train', self.trained)):
+            for f in glob.glob(os.path.join(LAYER, part, '*', '*.csv')):
+                if os.path.basename(os.path.dirname(f)) == source: continue
+                with open(f, newline='', encoding='utf8') as fh:
+                    r = csv.reader(fh); next(r, None)
+                    for row in r:
+                        if row and row[0]: target.add(loose(row[0]))
         self.rows = []
         self.bad_groups = set()
         self.held_hits = collections.defaultdict(set)   # held-out text -> the dialogues that say it

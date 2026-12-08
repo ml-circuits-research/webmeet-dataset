@@ -9,6 +9,17 @@ from common import *
 
 M = mapping('treedst')
 ANAPHORS = set(M['anaphor_words'])
+SKIP = [tuple(p.split()) for p in M.get('anaphor_skip', [])]
+
+def anaphor_candidates(tokens):
+    """The anaphoric words of a turn, less those inside a pair of anaphor_skip ('is there', 'this morning')."""
+    out = []
+    for i, t in enumerate(tokens):
+        if t[0] not in ANAPHORS: continue
+        prev, nxt = tokens[i - 1][0] if i else None, tokens[i + 1][0] if i + 1 < len(tokens) else None
+        if (prev, t[0]) in SKIP or (t[0], nxt) in SKIP: continue
+        out.append(t)
+    return out
 
 def flat(n, path=()):
     p = path + (n['name'],)
@@ -77,7 +88,7 @@ def main():
                         i = p.index('reference')
                         rtype = p[i + 1] if i + 1 < len(p) else '?'
                         e = {'kind': 'reference', 'type': rtype, 'slot': slot, 'piece': text, 'refers': 'outside', 'path': '/'.join(p)}
-                        cands = [x for x in toks(text) if x[0] in ANAPHORS]
+                        cands = anaphor_candidates(toks(text))
                         if len(cands) == 1:
                             w, s0, e0 = cands[0]
                             e.update({'word': w, 'n': 1 + sum(1 for x in toks(text) if x[0] == w and x[1] < s0), 'start': s0, 'end': e0, 'word_by': 'the one anaphoric word of the turn'})

@@ -10,6 +10,17 @@ from lispress import parse, walk
 
 M = mapping('smcalflow')
 ANAPHORS = set(M['anaphor_words'])
+SKIP = [tuple(p.split()) for p in M.get('anaphor_skip', [])]
+
+def anaphor_candidates(tokens):
+    """The anaphoric words of a turn, less those inside a pair of anaphor_skip ('is there', 'this morning')."""
+    out = []
+    for i, t in enumerate(tokens):
+        if t[0] not in ANAPHORS: continue
+        prev, nxt = tokens[i - 1][0] if i else None, tokens[i + 1][0] if i + 1 < len(tokens) else None
+        if (prev, t[0]) in SKIP or (t[0], nxt) in SKIP: continue
+        out.append(t)
+    return out
 
 def number_span(text, v):
     v = re.sub(r'\.0$', '', v)
@@ -62,7 +73,7 @@ def refs_of(text, tree, history):
             if sp: e.update({'start': sp[0], 'end': sp[1]})
             e['antecedent'] = None
         else:
-            cands = [t for t in toks if t[0] in ANAPHORS]
+            cands = anaphor_candidates(toks)
             if e['kind'] == 'reference' and len(cands) == 1:
                 w, s, en = cands[0]
                 e.update({'word': w, 'n': 1 + sum(1 for t in toks if t[0] == w and t[1] < s), 'start': s, 'end': en, 'word_by': 'the one anaphoric word of the turn'})

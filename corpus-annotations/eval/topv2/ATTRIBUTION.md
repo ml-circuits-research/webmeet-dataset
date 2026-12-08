@@ -11,7 +11,7 @@ The rows of `corpus-annotations/eval/topv2/` (and its other part, if any): every
 | Citation | Chen et al. 2020. Low-Resource Domain Adaptation for Compositional Task-Oriented Semantic Parsing. EMNLP 2020. |
 | Converter | `tools/corpus-annotations/topv2.py`; mapping `corpus-annotations/mappings/topv2.json` |
 | Split | <domain>_train and _eval -> train/; _test -> eval/ (only test rows whose text is no training text). |
-| Rows (2026-12-08) | train 138,853, eval 1,990 |
+| Rows (2026-12-08) | train 138,792, eval 1,934 |
 
 ## What the source's labels mean (column `original`)
 
@@ -23,4 +23,4 @@ The rows of `corpus-annotations/eval/topv2/` (and its other part, if any): every
 
 - Only the root intent and its outermost slots are mapped; nested intents (a location described by [IN:GET_LOCATION ...]) stay in original.
 
-Left out by the exclusions (counts of this build): train: held-out text (left out): 2,904, test split: text also a training text (left out): 36,719, test split: repeated text (left out): 76.
+Left out by the exclusions (counts of this build): train: held-out text (left out): 2,965, test split: text also a training text (left out): 36,778, test split: repeated text (left out): 73.

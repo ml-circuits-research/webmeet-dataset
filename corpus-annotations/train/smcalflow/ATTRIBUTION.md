@@ -11,7 +11,7 @@ The rows of `corpus-annotations/train/smcalflow/` (and its other part, if any): 
 | Citation | Semantic Machines, Andreas et al. 2020. Task-Oriented Dialogue as Dataflow Synthesis. TACL 8:556-571. |
 | Converter | `tools/corpus-annotations/smcalflow.py`; mapping `corpus-annotations/mappings/smcalflow.json` |
 | Split | train dialogues -> train/; validation dialogues -> eval/ (the test split is not public; the validation split is the public evaluation split). 2,500 validation turns are also the held-out syntax/eval/nlu/smcalflow/. |
-| Rows (2026-12-08) | train 109,965, eval 9,518 |
+| Rows (2026-12-08) | train 109,842, eval 9,487 |
 
 ## What the source's labels mean (column `original`)
 
@@ -27,4 +27,4 @@ The rows of `corpus-annotations/train/smcalflow/` (and its other part, if any): 
 - `refer` has no word and no antecedent turn in the source: the word is filled only when the turn holds exactly one anaphoric word (`word_by`); the antecedent is the agent's last message that described an entity (`antecedent_by` says so): a guess by salience, not a label.
 - `name` entries (refer of RecipientWithNameLike, "Jeff") are name look-ups, not anaphors.
 
-Left out by the exclusions (counts of this build): held-out texts said in many dialogues (rows only left out): 284, train: held-out text (left out): 9,985, train: dialogue with a held-out turn (left out): 1,250, test split: text also a training text (left out): 3,947, test split: repeated text (left out): 34.
+Left out by the exclusions (counts of this build): held-out texts said in many dialogues (rows only left out): 284, train: held-out text (left out): 10,071, train: dialogue with a held-out turn (left out): 1,287, test split: text also a training text (left out): 3,979, test split: repeated text (left out): 33.

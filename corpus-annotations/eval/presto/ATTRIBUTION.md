@@ -11,7 +11,7 @@ The rows of `corpus-annotations/eval/presto/` (and its other part, if any): ever
 | Citation | Goel et al. 2023. PRESTO: A Multilingual Dataset for Parsing Realistic Task-Oriented Dialogs. EMNLP 2023. |
 | Converter | `tools/corpus-annotations/presto.py`; mapping `corpus-annotations/mappings/presto.json` |
 | Split | train and dev -> train/; test -> eval/ (3,000 test turns are also the held-out syntax/eval/nlu/presto/). Code-mixed examples left out. |
-| Rows (2026-12-08) | train 57,160, eval 27,481 |
+| Rows (2026-12-08) | train 57,160, eval 27,480 |
 
 ## What the source's labels mean (column `original`)
 
@@ -26,4 +26,4 @@ The rows of `corpus-annotations/eval/presto/` (and its other part, if any): ever
 - The previous turns of many rows are synthetic (`context: synthetic`).
 - correction is added for every marked correction, also a self-repair inside the turn.
 
-Left out by the exclusions (counts of this build): train: held-out text (left out): 1,107, test split: text also a training text (left out): 3,715, test split: repeated text (left out): 290.
+Left out by the exclusions (counts of this build): train: held-out text (left out): 1,107, test split: text also a training text (left out): 3,716, test split: repeated text (left out): 290.

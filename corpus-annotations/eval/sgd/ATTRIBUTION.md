@@ -11,7 +11,7 @@ The rows of `corpus-annotations/eval/sgd/` (and its other part, if any): every a
 | Citation | Rastogi et al. 2020. Towards Scalable Multi-Domain Conversational Agents: The Schema-Guided Dialogue Dataset. AAAI 2020. |
 | Converter | `tools/corpus-annotations/sgd.py`; mapping `corpus-annotations/mappings/sgd.json` |
 | Split | train and dev -> train/; test -> eval/ (only test turns whose text is no training text). |
-| Rows (2026-12-08) | train 176,084, eval 847 |
+| Rows (2026-12-08) | train 176,075, eval 840 |
 
 ## What the source's labels mean (column `original`)
 
@@ -25,4 +25,4 @@ The rows of `corpus-annotations/eval/sgd/` (and its other part, if any): every a
 - The dialogues are generated from a simulator and paraphrased by crowd workers: the acts are exact, the wording is sometimes stiff.
 - An unprompted INFORM gets no goal type.
 
-Left out by the exclusions (counts of this build): held-out texts said in many dialogues (rows only left out): 198, train: held-out text (left out): 9,768, train: dialogue with a held-out turn (left out): 3,493, test split: text also a training text (left out): 41,431, test split: repeated text (left out): 19.
+Left out by the exclusions (counts of this build): held-out texts said in many dialogues (rows only left out): 198, train: held-out text (left out): 9,777, train: dialogue with a held-out turn (left out): 3,493, test split: text also a training text (left out): 41,439, test split: repeated text (left out): 18.

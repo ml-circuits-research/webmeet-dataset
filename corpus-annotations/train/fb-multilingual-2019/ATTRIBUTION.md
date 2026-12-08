@@ -11,7 +11,7 @@ The rows of `corpus-annotations/train/fb-multilingual-2019/` (and its other part
 | Citation | Schuster et al. 2019. Cross-lingual Transfer Learning for Multilingual Task Oriented Dialog. NAACL 2019. |
 | Converter | `tools/corpus-annotations/topv2.py`; mapping `corpus-annotations/mappings/fb-multilingual-2019.json` |
 | Split | train and eval -> train/; test -> eval/. |
-| Rows (2026-12-08) | train 33,347, eval 377 |
+| Rows (2026-12-08) | train 33,343, eval 377 |
 
 ## What the source's labels mean (column `original`)
 
@@ -24,4 +24,4 @@ The rows of `corpus-annotations/train/fb-multilingual-2019/` (and its other part
 
 - Most rows repeat TOPv2 rows (the same family): their text is kept once per source folder, so a text may stand in both folders.
 
-Left out by the exclusions (counts of this build): train: held-out text (left out): 1,355, test split: text also a training text (left out): 8,238, test split: repeated text (left out): 6.
+Left out by the exclusions (counts of this build): train: held-out text (left out): 1,359, test split: text also a training text (left out): 8,238, test split: repeated text (left out): 6.
