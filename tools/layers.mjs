@@ -16,7 +16,8 @@
 //          - syntax/eval/nlu: files of at most 100 messages, every text unique, and no text of it in syntax/train/ or
 //            legacy/semantic/, also up to case, spaces and punctuation;
 //          - syntax/eval/real-turns: no real turn is a text of syntax/train/;
-//          - semantic-goal/eval: no input of it is an input of semantic-goal/train/;
+//          - semantic-goal/eval: no input of it is an input of semantic-goal/train/; no input of semantic-goal/eval/fresh
+//            is a message of syntax/train/ either;
 //          - every folder named eval is one of those above, and the only folder named legacy is the top-level legacy/
 //            (legacy data never reaches training).
 //       Prints every problem and exits with 1 when there is one.
@@ -155,6 +156,8 @@ function check() {
   const inputs = dir => csvFiles(dir).flatMap(file => { const [h, ...rows] = parseCsv(readFileSync(file, 'utf8')); const at = h.indexOf('input'); return at < 0 ? [] : rows.filter(r => r.length > 1).map(r => [r[at].trim(), file]) })
   const sgTrain = new Map(inputs(SG.train)), sgEval = inputs(SG.eval)
   for (const [text, file] of sgEval) if (sgTrain.has(text)) problems.push(`${relative(root, file)}: an input (held out) is also an input of ${relative(root, sgTrain.get(text))}`)
+  // semantic-goal/eval/fresh: texts that never reached any of our data, so no input is a syntax training message either
+  for (const [text, file] of inputs(join(SG.eval, 'fresh'))) if (seen.has(text)) problems.push(`${relative(root, file)}: an input of the fresh pool is also in ${seen.get(text)}`)
   // every folder named eval is one of those checked here: a new one must get its check
   const known = ['syntax/eval', 'semantic-goal/eval'].map(dir => join(root, dir))
   for (const dir of evalDirs(root)) if (!known.includes(dir)) problems.push(`${relative(root, dir)}: a folder named eval that tools/layers.mjs does not check yet`)
