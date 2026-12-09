@@ -51,3 +51,7 @@ in a seeded SHA-256 order of the source ids.
 
 The texts are the users' own, with their typos and their topics: WildChat users write casually and sometimes about
 fiction with mature themes; the sources' own filters (WildChat: not toxic, not redacted) are kept.
+
+**The gold set (2026-12-08).** 300 of these rows (150 short, 75 long, 75 with context; only rows no official run had
+drawn) left this folder for `../gold/rows.csv`, the fixed gold set of the semantic-goal layer: 2,700 rows remain here
+for the 10% draws. soplang-nlu `run-official.mjs` also skips any gold text explicitly.
