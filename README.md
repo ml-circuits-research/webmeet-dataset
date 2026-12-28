@@ -22,6 +22,7 @@ its circuits; a file holds at most 100 rows.
 | `semantic-goal/examples/` | 26 hand-written example rows, used in prompts and unit tests |
 | [`semantic-goal/verdicts/`](semantic-goal/verdicts/README.md) | The verdict cache of the goal judges (16 files, 5.9 MB) |
 | `semantic-goal/colab/` | A Colab notebook run by hand: 1,000 held-out turns annotated by the local model (goes to `legacy/` once imported) |
+| [`syntactic-chunk/`](syntactic-chunk/README.md) | What **syntacticChunker** learned from: 297,202 written requests with the reading of each syntax reader, 88,494 of them with their names, and the answers of language models where the readers differ; 11,333 held out below `eval/` |
 | [`corpus-annotations/`](corpus-annotations/README.md) | The human annotations of the public corpora (dialogue acts, intents, slots, references, coreference), mapped to our goal types, roles and references; for the semantic-goal hint heads (2026-12-08) |
 | `corpus-annotations/train/<source>/` | **Training**: 1,070,647 annotated turns or sentences of 16 corpora (SMCalFlow, TreeDST, MultiWOZ, SGD, Taskmaster, TOPv2, PRESTO, CLINC150, NLU++, SNIPS, GUM, LitBank, GAP, WinoGrande, ...) |
 | `corpus-annotations/eval/<source>/` | **Held out**: 43,527 rows of the sources' official test splits whose text is no training text anywhere |
