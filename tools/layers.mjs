@@ -24,6 +24,7 @@
 //            (legacy data never reaches training).
 //       Prints every problem and exits with 1 when there is one.
 import {existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
 import {dirname, join, relative} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {evalDirs, legacyDirs} from './eval-rule.mjs'
@@ -164,8 +165,15 @@ function check() {
   const CA = {train: join(root, 'corpus-annotations/train'), eval: join(root, 'corpus-annotations/eval')}
   const caTrained = new Set([...trained, ...inputs(CA.train).map(([t]) => loose(t)), ...[...sgTrain.keys()].map(loose)]), caEval = inputs(CA.eval)
   for (const [text, file] of caEval) if (caTrained.has(loose(text))) problems.push(`${relative(root, file)}: an input (held out) is also a training text: ${text.slice(0, 60)}`)
+  // syntactic-chunk/eval: no request held out is a request of its training tables (compressed CSV, the column `text`)
+  const chunkTexts = side => ['readings', 'names', 'settled'].map(d => join(root, 'syntactic-chunk', side, d)).filter(existsSync).flatMap(dir => readdirSync(dir).flatMap(name => {
+    const [h, ...rows] = parseCsv(gunzipSync(readFileSync(join(dir, name))).toString()), at = h.indexOf('text')
+    return rows.filter(r => r.length > 1).map(r => r[at])
+  }))
+  const chunkTrained = new Set(chunkTexts('train')), both = new Set(chunkTexts('eval').filter(text => chunkTrained.has(text)))
+  for (const text of both) problems.push(`syntactic-chunk/eval: a request (held out) is also in syntactic-chunk/train: ${text.slice(0, 60)}`)
   // every folder named eval is one of those checked here: a new one must get its check
-  const known = ['syntax/eval', 'semantic-goal/eval', 'corpus-annotations/eval'].map(dir => join(root, dir))
+  const known = ['syntax/eval', 'semantic-goal/eval', 'corpus-annotations/eval', 'syntactic-chunk/eval'].map(dir => join(root, dir))
   for (const dir of evalDirs(root)) if (!known.includes(dir)) problems.push(`${relative(root, dir)}: a folder named eval that tools/layers.mjs does not check yet`)
   // legacy/ never reaches training (tools/eval-rule.mjs): it is the one folder of that name, at the top, outside every
   // training folder
